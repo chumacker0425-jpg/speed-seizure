@@ -223,6 +223,9 @@
         <div id="garagePrompt" class="hidden hud-glass rounded-full px-4 py-1.5 text-xs font-bold text-amber-300 border-amber-400/70 pointer-events-auto cursor-pointer">
           🔧 抵達交流道休息站車庫：按 G 進入修車廠
         </div>
+        <div id="storyPrompt" class="hidden hud-glass rounded-full px-4 py-1.5 text-xs font-black text-fuchsia-200 border-fuchsia-400/80 bg-indigo-950/85 pointer-events-auto cursor-pointer shadow-lg">
+          📖 新劇情解鎖：點擊或按 E 觀看
+        </div>
       </div>
 
       <!-- Right: Minimap + Quick Buttons -->
@@ -232,6 +235,9 @@
           <div class="absolute top-2 left-2.5 text-xs font-bold text-slate-300 pointer-events-none">雷達</div>
         </div>
         <div class="flex items-center gap-1.5 pointer-events-auto">
+          <button id="btnOpenStory" class="btn-press hud-glass hover:bg-slate-800 px-2.5 py-1.5 rounded-lg text-xs font-bold text-fuchsia-300 cursor-pointer flex items-center gap-1" title="劇情劇場 (E)">
+            📖 劇情 <span id="badgeStoryDot" class="hidden w-2 h-2 rounded-full bg-fuchsia-400 animate-pulse"></span>
+          </button>
           <button id="btnOpenGarage" class="btn-press hud-glass hover:bg-slate-800 px-3 py-1.5 rounded-lg text-xs font-bold text-amber-300 cursor-pointer flex items-center gap-1">
             🔧 修車廠 <span id="badgeGarageDot" class="hidden w-2 h-2 rounded-full bg-amber-400"></span>
           </button>
@@ -250,6 +256,9 @@
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs text-slate-400">執勤警車</span>
             <span id="hudPlayerCar" class="text-xs font-black text-white">Crown Patrol</span>
+          </div>
+          <div id="hudCurseTag" class="hidden text-[11px] font-black text-cyan-300 bg-indigo-950/90 border border-cyan-400/50 rounded-md px-2 py-0.5 text-center">
+            🌀 M3 魔力侵蝕中 · 第 1 代幽靈
           </div>
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs text-slate-400">警車耐久</span>
@@ -371,6 +380,9 @@
         <button data-tab="dex" class="garage-tab px-3 py-2.5 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-slate-400 hover:text-white cursor-pointer whitespace-nowrap">
           🏆 車單與工具
         </button>
+        <button data-tab="story" class="garage-tab px-3 py-2.5 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-fuchsia-300 hover:text-white cursor-pointer whitespace-nowrap">
+          📖 劇情 (<span id="tabStoryNum">0/7</span>)
+        </button>
       </div>
 
       <!-- Tab Content Container -->
@@ -406,12 +418,50 @@
         <p class="text-sm text-sky-300 font-semibold">你已成功在全警局同事的圍搶中合法攔停並取得傳說戰車 OBSIDIAN PHANTOM (M3 GTR)！</p>
       </div>
       <div id="victoryStats" class="grid grid-cols-2 gap-2.5 text-xs"></div>
-      <div class="flex flex-wrap gap-3">
+      <div class="flex flex-wrap gap-2.5">
+        <button id="btnVictoryStory" class="btn-press w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-500 via-fuchsia-500 to-cyan-500 hover:brightness-110 text-white font-black text-sm cursor-pointer shadow-lg">
+          📖 觀看真相大反轉結局劇情（第 6–7 章）
+        </button>
         <button id="btnContinueFreeRoam" class="btn-press flex-1 py-3 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm cursor-pointer">
           前往修車廠整修 M3 GTR（無盡自由模式）
         </button>
         <button id="btnVictoryRestart" class="btn-press py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-600 cursor-pointer">
           重新挑戰
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE STORY CUTSCENE / RADIO THEATER MODAL -->
+  <div id="storyModal" class="fixed inset-0 z-[65] hidden items-end sm:items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md">
+    <div id="storyCard" class="w-full max-w-2xl hud-glass rounded-2xl p-4 sm:p-6 shadow-2xl border-sky-400/60 space-y-4 transition-colors duration-300">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="storyChapterBadge" class="text-[11px] font-black px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/40 shrink-0">第 1 章</span>
+          <span id="storyChapterTitle" class="text-sm sm:text-base font-black text-white truncate">零裝備菜鳥，開局就被坑</span>
+          <span id="storyLoopBadge" class="hidden text-[11px] font-black px-2 py-0.5 rounded-md bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/40 shrink-0">🌀 第 2 輪迴</span>
+        </div>
+        <button id="btnStorySkip" type="button" class="btn-press shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">
+          略過 ✕
+        </button>
+      </div>
+      <div class="flex items-start gap-3.5">
+        <div id="storyAvatar" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-900 border-2 border-sky-400/60 flex items-center justify-center text-3xl sm:text-4xl shrink-0 shadow-lg">
+          🥸
+        </div>
+        <div class="flex-1 min-w-0 space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="storySpeaker" class="text-sm sm:text-base font-black text-amber-300">錢局長</span>
+            <span id="storyRole" class="text-[11px] font-bold text-slate-400 bg-slate-900/90 px-2 py-0.5 rounded-md border border-slate-700/70">特勤高速局局長</span>
+          </div>
+          <div id="storyText" class="text-sm sm:text-[15px] text-slate-100 leading-relaxed min-h-[76px] whitespace-pre-line"></div>
+        </div>
+      </div>
+      <div id="storyChoices" class="hidden space-y-2 pt-1"></div>
+      <div id="storyFooter" class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+        <span id="storyStepInfo" class="text-xs font-mono text-slate-400">1 / 6</span>
+        <button id="btnStoryNext" type="button" class="btn-press px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs sm:text-sm cursor-pointer shadow-lg">
+          繼續 ▶
         </button>
       </div>
     </div>
@@ -3611,6 +3661,13 @@ function createInitialSave() {
       seized: 0, sold: 0, recruited: 0, stolenByCops: 0, stolenFromCops: 0,
       finesPaid: 0, copPenalties: 0, ammoSpent: 0, repairProfit: 0,
       startTime: Date.now(), won: false, winTimeSec: 0
+    },
+    story: {
+      seen: {},
+      choices: {},
+      endings: {},
+      loopCount: 1,
+      curseAutoGas: false
     }
   };
 }
@@ -3625,6 +3682,8 @@ let G = {
   turntableYaw: 0.65,
   shake: 0,
   touchControls: false,
+  storyOpen: false,
+  curseToastCd: 28,
 
   // Player vehicle physics on SplineRoad (true manual world heading — no auto-turn!)
   player: {
@@ -3768,6 +3827,14 @@ function sanitizeSave(parsed) {
   if (s.fleet.length === 0) s.fleet = createInitialSave().fleet;
   s.impound = Array.isArray(parsed.impound) ? parsed.impound.filter(i => i && CAR_MAP[i.carId] && i.parts) : [];
   s.capturedIds = (parsed.capturedIds && typeof parsed.capturedIds === 'object') ? parsed.capturedIds : {};
+  const ps = (parsed.story && typeof parsed.story === 'object') ? parsed.story : {};
+  s.story = {
+    seen: (ps.seen && typeof ps.seen === 'object') ? ps.seen : {},
+    choices: (ps.choices && typeof ps.choices === 'object') ? ps.choices : {},
+    endings: (ps.endings && typeof ps.endings === 'object') ? ps.endings : {},
+    loopCount: Math.max(1, Math.round(+ps.loopCount || 1)),
+    curseAutoGas: !!ps.curseAutoGas
+  };
   if (!s.fleet.some(f => f.uid === s.activeFleetUid)) s.activeFleetUid = s.fleet[0].uid;
   s.savedAt = +parsed.savedAt || 0;
   return s;
@@ -4454,8 +4521,25 @@ function stepWorld(world, dt, input) {
   const turboMult = p.turboTimer > 0 ? 1.38 : 1.0;
   const maxSpd = pStats.topSpeedMs * turboMult;
 
+  // M3 GTR Curse Flavor: optional cursed auto-throttle + eerie police radio chatter when speeding in M3 GTR!
+  const drivingM3 = pStats.base.id === 'obsidian_phantom';
+  const curseUnlocked = !!(G.save.story && G.save.story.seen && G.save.story.seen.ch6);
+  const cursedGas = drivingM3 && G.save.story && G.save.story.curseAutoGas && !input.brake;
+  if (drivingM3 && curseUnlocked && Math.abs(p.speed) * 3.6 > 240) {
+    G.curseToastCd -= dt;
+    if (G.curseToastCd <= 0) {
+      G.curseToastCd = 42 + Math.random() * 18;
+      const lines = [
+        '📻 錢局長：「各單位緊急注意！前任王牌又被 M3 GTR 魔力吞噬在高速狂飆了！」',
+        '📻 菜鳥交警：「長官！那台銀藍 M3 GTR 衝破 400 km/h，我們的老破車根本追不上啊！」',
+        '🌀 M3 GTR 低語：「別踩煞車……甩開他們……讓下一個菜鳥來接棒吧……」'
+      ];
+      showToast(lines[Math.floor(Math.random() * lines.length)], 'boss', 18);
+    }
+  }
+
   // Longitudinal Acceleration, Braking & Reverse (supports faster reverse gear too!)
-  if (input.gas || p.turboTimer > 0) {
+  if (input.gas || cursedGas || p.turboTimer > 0) {
     const acc = (pStats.accel / 3.6) * (p.turboTimer > 0 ? 2.1 : 1.0);
     p.speed += acc * dt;
   } else if (input.brake) {
@@ -5188,6 +5272,12 @@ function updateDrivingHud() {
   document.getElementById('hudRpmBar').style.width = clamp((kmh / (pStats.topSpeedKmh * 1.35)) * 100, 0, 100) + '%';
 
   document.getElementById('hudPlayerCar').textContent = pStats.base.name;
+  const curseEl = document.getElementById('hudCurseTag');
+  if (curseEl) {
+    const showCurse = pStats.base.id === 'obsidian_phantom' && !!(G.save.story && G.save.story.seen && G.save.story.seen.ch6);
+    curseEl.classList.toggle('hidden', !showCurse);
+    if (showCurse) curseEl.textContent = `🌀 M3 魔力侵蝕中 · 第 ${(G.save.story && G.save.story.loopCount) || 1} 代幽靈`;
+  }
   document.getElementById('hudPlayerHp').style.width = clamp((p.hp / p.maxHp) * 100, 0, 100) + '%';
   document.getElementById('hudFineTotal').textContent = fmtMoney(G.save.stats.finesPaid + G.save.stats.copPenalties);
 
@@ -5208,6 +5298,18 @@ function updateDrivingHud() {
     icEl.classList.add('hidden');
   }
   document.getElementById('garagePrompt').classList.toggle('hidden', !G.nearGarage);
+  const unreadCh = getNextUnreadStoryChapter();
+  const spEl = document.getElementById('storyPrompt');
+  const sDot = document.getElementById('badgeStoryDot');
+  if (sDot) sDot.classList.toggle('hidden', !unreadCh);
+  if (spEl) {
+    if (unreadCh && !G.storyOpen) {
+      spEl.classList.remove('hidden');
+      spEl.textContent = `📖 新劇情解鎖：第 ${unreadCh.num} 章《${unreadCh.title}》（點擊或按 E 觀看）`;
+    } else {
+      spEl.classList.add('hidden');
+    }
+  }
 
   // Radio Event Banner
   const rb = document.getElementById('radioBanner');
@@ -5343,6 +5445,8 @@ function renderGarageUI() {
   document.getElementById('garageCash').className = 'text-lg sm:text-xl font-black tabular-nums ' + (G.save.cash < 0 ? 'text-rose-400' : 'text-emerald-400');
   document.getElementById('tabImpoundNum').textContent = G.save.impound.length;
   document.getElementById('tabFleetNum').textContent = G.save.fleet.length;
+  const sNumEl = document.getElementById('tabStoryNum');
+  if (sNumEl) sNumEl.textContent = `${getStorySeenCount()}/${STORY_CHAPTERS.length}`;
 
   const bossPill = document.getElementById('bossStatusPill');
   if (G.save.stats.won) {
@@ -5366,6 +5470,7 @@ function renderGarageUI() {
   if (G.garageTab === 'impound') renderImpoundTab(body);
   else if (G.garageTab === 'armory') renderArmoryTab(body);
   else if (G.garageTab === 'fleet') renderFleetTab(body);
+  else if (G.garageTab === 'story') renderStoryTab(body);
   else renderDexTab(body);
 }
 
@@ -5881,6 +5986,475 @@ window.upgradeTools = () => {
   renderGarageUI();
 };
 
+// ============================================================================
+// STORY MODE: WORKPLACE COMEDY -> M3 GTR MAGIC CURSE TWIST & INFINITE LOOP
+// ============================================================================
+const STORY_CHARS = {
+  chief:    { name: '錢局長', role: '特勤高速局局長', avatar: '🥸', col: 'text-amber-300', border: 'border-amber-400/60' },
+  vulture:  { name: '阿鷹學長', role: '警局頭號禿鷹王', avatar: '🦅', col: 'text-rose-300', border: 'border-rose-400/60' },
+  mechanic: { name: '黑手伯', role: '交流道私人修車廠技師', avatar: '🔧', col: 'text-emerald-300', border: 'border-emerald-400/60' },
+  player:   { name: '你（菜鳥交警）', role: '特勤高速隊員', avatar: '🚔', col: 'text-sky-300', border: 'border-sky-400/60' },
+  phantom:  { name: 'Obsidian Phantom', role: '銀藍 M3 GTR 駕駛員', avatar: '👁️', col: 'text-cyan-300', border: 'border-cyan-400/80' },
+  rookie:   { name: '新來的菜鳥', role: '剛報到的實習交警', avatar: '🐣', col: 'text-slate-200', border: 'border-slate-400/60' },
+  narrator: { name: '旁白', role: '公路檔案紀錄', avatar: '📻', col: 'text-fuchsia-300', border: 'border-fuchsia-400/70' }
+};
+
+const STORY_ENDINGS = {
+  end_vault: {
+    id: 'end_vault', title: '結局 I：《失守的證物室》', tag: '正派執法分支',
+    desc: '你發誓把 M3 GTR 鎖死在證物室裡，卻在半夜夢遊坐上駕駛座——醒來時已在首都高 450 km/h 逆向狂飆。'
+  },
+  end_tycoon: {
+    id: 'end_tycoon', title: '結局 II：《億萬飆速暴君》', tag: '修車大亨分支',
+    desc: '你想開著 150 萬旗艦神車兜風炫耀一圈，油門卻像長在腳底般再也放不開，從億萬警官淪為全城懸賞最高的銀藍惡魔。'
+  },
+  end_phantom: {
+    id: 'end_phantom', title: '結局 III：《真・黑曜幽靈輪迴》', tag: '直面魔力分支',
+    desc: '你主動握緊方向盤迎向 M3 GTR 的魔力，銀藍車身化作午夜殘影——下一個世代的傳說，由你親手接棒。'
+  }
+};
+
+function getStoryMaxOwnedTier() {
+  let maxT = 0;
+  for (const f of G.save.fleet) maxT = Math.max(maxT, (CAR_MAP[f.carId] && CAR_MAP[f.carId].tier) || 0);
+  for (const i of G.save.impound) maxT = Math.max(maxT, (CAR_MAP[i.carId] && CAR_MAP[i.carId].tier) || 0);
+  return maxT;
+}
+function ownsM3Gtr() {
+  return G.save.stats.won ||
+    G.save.fleet.some(f => f.carId === 'obsidian_phantom') ||
+    G.save.impound.some(i => i.carId === 'obsidian_phantom') ||
+    !!G.save.capturedIds.obsidian_phantom;
+}
+function getStoryAlignment() {
+  const ch = (G.save.story && G.save.story.choices) || {};
+  let law = 0, greed = 0, tycoon = 0;
+  for (const v of Object.values(ch)) {
+    if (v === 'law') law++;
+    else if (v === 'greed') greed++;
+    else if (v === 'tycoon') tycoon++;
+  }
+  const loop = (G.save.story && G.save.story.loopCount) || 1;
+  if (G.save.story && G.save.story.seen && G.save.story.seen.ch7) {
+    return { title: `🌀 第 ${loop} 代黑曜幽靈`, sub: '已被 M3 GTR 魔力選中，永恆馳騁於午夜首都高' };
+  }
+  if (law >= greed && law >= tycoon && law > 0) return { title: '⚖️ 模範執法王牌', sub: '堅持程序正義的硬派交警（真的逃得過魔力嗎？）' };
+  if (tycoon >= greed && tycoon > 0) return { title: '💼 交流道修車大亨', sub: '把警局執勤做成上市汽車集團的商業鬼才' };
+  if (greed > 0) return { title: '🔥 法外狂飆惡警', sub: '搶尾刀、撞同事樣樣來，早已有飆仔體質' };
+  return { title: '🚔 零裝備實習菜鳥', sub: '剛領到一台老舊 Crown Patrol 的新鮮人' };
+}
+
+const STORY_CHAPTERS = [
+  {
+    id: 'ch1', num: 1, title: '零裝備菜鳥，開局就被坑', mood: 'comedy',
+    unlockHint: '開始執勤即可觀看',
+    isUnlocked: () => true,
+    buildSteps: () => {
+      const loop = G.save.story.loopCount || 1;
+      const steps = [
+        { who: 'chief', text: '歡迎來到特勤高速部門！根據最新通過的〈極速沒收法案〉——凡是超速者即刻喪失車輛所有權，誰給出最後一下攔停，車就歸誰！' },
+        { who: 'player', text: '聽起來福利不錯耶！那局長，我的渦輪、衝擊波、EMP 跟防彈超跑警車在哪裡領？' },
+        { who: 'chief', text: '哈哈哈哈！預算全被我拿去買茶葉了！你先開外面那台 20 年老爺 Crown Patrol 吧，武器庫存是 0，想要裝備就自己抓車修來賣！' },
+        { who: 'chief', text: '對了溫馨提醒：撞到守法民車要自負賠款喔，別把局裡搞破產了！' },
+        { who: 'vulture', text: '（無線電切入）喲～新來的菜鳥開老破車啊？加油把超速車撞殘喔，殘血的時候學長我會很貼心衝出來幫你「收尾」的，哈哈哈！' }
+      ];
+      if (loop >= 2) {
+        steps.push({ who: 'mechanic', text: `（黑手伯盯著你看了三秒，眉頭一皺）……奇怪，菜鳥，我怎麼覺得你握方向盤的樣子，跟我前 ${loop - 1} 任失蹤的王牌一模一樣……算了，應該是我老花眼。` });
+      }
+      steps.push({
+        who: 'player', text: '剛報到就被局長摳預算、又被學長嗆聲搶尾刀，你決定——',
+        choiceKey: 'c1',
+        choices: [
+          { label: '【正派執法】「放心局長，我靠純粹駕駛技術也能堂堂正正攔車！」', val: 'law',
+            reply: { who: 'chief', text: '好志氣！那你加油，罰單收據我先幫你印一疊備著！' } },
+          { label: '【黑吃黑反擊】「誰敢搶我尾刀，等我買了衝擊波連學長一起炸飛！」', val: 'greed',
+            reply: { who: 'vulture', text: '喲呵？脾氣挺沖嘛！那我們高速上見真章，別哭著回家修車啊！' } },
+          { label: '【修車大亨】「抓車只是副業，我要把交流道修車廠做成上市公司！」', val: 'tycoon',
+            reply: { who: 'mechanic', text: '哈哈！這孩子有商業頭腦！車拖回來我算你便宜點，咱們發大財！' } }
+        ]
+      });
+      return steps;
+    }
+  },
+  {
+    id: 'ch2', num: 2, title: '修車致富，打臉禿鷹同事', mood: 'comedy',
+    unlockHint: '條件：累計沒收 ≥ 1 台超速車或現金 ≥ $8,000',
+    isUnlocked: () => G.save.stats.seized >= 1 || G.save.stats.sold >= 1 || G.save.cash >= 8000,
+    buildSteps: () => [
+      { who: 'mechanic', text: '嘖嘖，菜鳥可以啊！開著零裝備老爺車竟然真的硬啃下一台超速車拖回來了！板金敲平、引擎校準再烤個鏡面漆，馬上身價翻倍！' },
+      { who: 'chief', text: '（推開修車廠大門）咳咳……聽說你已經賺到第一桶金了？那個……局裡最近飲水機壞了，要不要贊助一下……' },
+      { who: 'vulture', text: '切！不就抓了台 T1 買菜車嗎？等你在前面遇到幾十萬的名貴超跑，全警局的學長都會蜂擁而出搶人頭，到時候我看你怎麼辦！' },
+      {
+        who: 'mechanic', text: '小子，手上有點啟動資金了，接下來打算怎麼對付這幫貪財同事？',
+        choiceKey: 'c2',
+        choices: [
+          { label: '【技術翻身】「升級修車工具、把好車收編成警車，用實力碾壓他們！」', val: 'law',
+            reply: { who: 'mechanic', text: '內行！把抓來的超跑加裝紅藍警燈反過來執法，這才是本法案最爽的地方！' } },
+          { label: '【軍火批發】「直接去軍火庫批發一打 EMP 跟渦輪，讓同事連車尾燈都看不到！」', val: 'greed',
+            reply: { who: 'vulture', text: '喂！你買那麼多武器是打算掃蕩整條環狀線嗎？！' } }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'ch3', num: 3, title: '超跑反殺！與車庫裡的禁忌傳聞', mood: 'shift',
+    unlockHint: '條件：擁有 T2 以上警車／扣押車，或累計沒收 ≥ 5 台',
+    isUnlocked: () => getStoryMaxOwnedTier() >= 2 || G.save.stats.seized >= 5,
+    buildSteps: () => [
+      { who: 'vulture', text: '（氣喘吁吁）喂……菜鳥……你剛剛開的是什麼鬼警車？！我渦輪全開還被你拉開五百公尺？！' },
+      { who: 'chief', text: '（瞬間換上諂媚笑容）哎呀呀～我的金牌愛將！當初我就說你天生是當特勤王牌的料！以後局裡茶葉無限量供應給你！' },
+      { who: 'player', text: '局長，你變臉的速度比我過彎還快耶……' },
+      { who: 'mechanic', text: '（突然關掉電焊機，神情難得嚴肅起來）……小子，你升階的速度太快了。有件事，我得趁你還沒開上頂級超跑前告訴你。' },
+      { who: 'mechanic', text: '我們分局以前出過好幾位「全圖鑑王牌」。每一個都跟你一樣，從破車起家、把貪財同事踩在腳底……最後全都在午夜首都高遇見了那台銀藍寬體的【Obsidian Phantom — M3 GTR】。' },
+      { who: 'mechanic', text: '然後——沒有一個回來過。有人說他們發財退休了，但我親耳聽過那台車的 V8 引擎聲……那聲音不對勁，像是在「呼喚」下一個車主。' },
+      {
+        who: 'player', text: '聽完黑手伯毛骨悚然的往事，你的反應是——',
+        choiceKey: 'c3',
+        choices: [
+          { label: '【冷靜懷疑】「一台改裝車哪來的魔力？肯定是前輩們抓到車後私吞跑路了。」', val: 'law',
+            reply: { who: 'mechanic', text: '……希望你說得對。但如果哪天你真的攔下了它，答應我，千萬別坐進駕駛座。' } },
+          { label: '【熱血無懼】「估價 150 萬的傳說 M3 GTR？越邪門我越想親手抓來開開看！」', val: 'greed',
+            reply: { who: 'mechanic', text: '（嘆了口氣）……唉，上一任王牌出發前，講的也是這句一模一樣的話。' } }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'ch4', num: 4, title: '午夜加密頻道：消失的王牌前輩', mood: 'eerie',
+    unlockHint: '條件：擁有 T4 以上超跑，或累計沒收 ≥ 12 台',
+    isUnlocked: () => getStoryMaxOwnedTier() >= 4 || G.save.stats.seized >= 12,
+    buildSteps: () => [
+      { who: 'narrator', text: '【滋——沙沙——】深夜兩點，你的警用無線電突然跳出一段被局長封鎖的舊加密頻段。' },
+      { who: 'vulture', text: '（聲音劇烈發抖，背景全是刺耳胎噪）救命……有人聽到嗎？！別去追首都高那台銀藍 M3 GTR！！' },
+      { who: 'player', text: '阿鷹學長？！你不是最愛搶貴車尾刀嗎，發生什麼事了？' },
+      { who: 'vulture', text: '我剛剛超車貼近那台 M3 GTR 的車窗……我看見裡面坐著的駕駛員了……他穿著我們分局三年前的王牌制服！！' },
+      { who: 'vulture', text: '他眼睛發著怪異的藍光，一邊狂笑一邊把油門踩穿底板——他明明已經把車抓到了，卻像中邪一樣停不下來，一直在高速公路上非法狂飆！！' },
+      { who: 'chief', text: '（強制切斷加密頻道）胡說八道！阿鷹一定是熬夜加班產生幻覺了！全體人員別聽信謠言，繼續專心執勤！' },
+      {
+        who: 'player', text: '錢局長急著掩蓋真相，而無線電裡還殘留著 M3 GTR 低沉的排氣回音……',
+        choiceKey: 'c4',
+        choices: [
+          { label: '【追查真相】「那台車真的有問題……我要升級到 T5 超跑，把前輩從車裡救出來！」', val: 'law',
+            reply: { who: 'mechanic', text: '如果你非去不可，至少把工具跟車隊調校升滿。那台車的速度已經超出常理了。' } },
+          { label: '【無視警告】「前輩停不下來是他技術差！等我入手 T5 超跑，親自去馴服這台神車！」', val: 'greed',
+            reply: { who: 'narrator', text: '遠方的午夜首都高上，一道銀藍色的尾燈彷彿聽見了你的宣言，突然加速劃破夜空……' } }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'ch5', num: 5, title: '幽靈的低語：這台車不肯停下', mood: 'eerie',
+    unlockHint: '條件：擁有 T5 Valkyrie RS 或 Chiron X（解鎖 Boss）',
+    isUnlocked: () => hasBossUnlockCar() || ownsM3Gtr(),
+    buildSteps: () => [
+      { who: 'narrator', text: '【全頻段緊急警報】你取得 T5 頂級超跑的瞬間，雷達上出現了一個紅藍交錯的異常高速光點——時速突破 450 km/h！' },
+      { who: 'phantom', text: '（無線電自己開啟，傳來沙啞卻瘋狂的笑聲）……終於來了嗎，菜鳥？開著 T5 超跑來抓我了？' },
+      { who: 'player', text: '你就是三年前失蹤的王牌前輩？！立刻靠邊停車！' },
+      { who: 'phantom', text: '哈哈哈哈……停車？你以為我不想停嗎？！我也曾經跟你一樣，開著破 Crown Patrol 起家、被錢局長扣罰款、修車翻身、打臉禿鷹同事……' },
+      { who: 'phantom', text: '直到我贏了那場追逐，坐進這台銀藍 M3 GTR 的那一秒——方向盤自己鎖住了我的雙手，V8 的魔力直衝腦門，腦子裡只剩下一個念頭：踩死油門、甩開所有人、永遠別停下來！' },
+      { who: 'phantom', text: '求求你，用你最強的武器把我撞停吧……只有下一個人「拿到」它，這股魔力才會放開我……' },
+      { who: 'mechanic', text: '（在耳機裡大吼）聽見沒！攔停它之後絕對不要開上路！馬上把它拖進車庫鎖起來！' }
+    ]
+  },
+  {
+    id: 'ch6', num: 6, title: '反轉真相：M3 GTR 的魔力', mood: 'twist',
+    unlockHint: '條件：成功攔獲終極 Boss Obsidian Phantom (M3 GTR)',
+    isUnlocked: () => ownsM3Gtr(),
+    buildSteps: () => {
+      const loop = G.save.story.loopCount || 1;
+      const steps = [
+        { who: 'narrator', text: '刺耳的煞車聲劃破午夜首都高。在全警局同事的圍搶下，你給出了決定性的最後一擊——銀藍寬體的 Obsidian Phantom 終於停在了護欄邊。' },
+        { who: 'phantom', text: '（車門彈開，前任王牌跌出駕駛座，仰望夜空長長吐出一口氣）……結束了。整整三年沒熄過火……我終於自由了。' },
+        { who: 'phantom', text: '（他回頭看了你一眼，眼神滿是同情）恭喜你，新王牌。記得我的忠告……這台車是有魔力的。只要拿到它，就沒有人能抗拒非法飆車的衝動。' },
+        { who: 'narrator', text: '凌晨三點，拖吊車把 Obsidian Phantom 送進了你的私人修車廠。黑手伯已經下班，偌大的車庫裡只剩下你，和轉盤上那台泛著銀藍冷光的 M3 GTR。' },
+        { who: 'narrator', text: '明明鑰匙還沒插上，M3 GTR 的天使眼頭燈卻突然閃爍了一下。空氣中迴盪起一陣令人心跳加速的低頻 V8 轟鳴——彷彿正直接對你的大腦低語：「發動我……開出去吧……」' }
+      ];
+      if (loop >= 2) {
+        steps.push({ who: 'narrator', text: `（你的腦海閃過一絲詭異的既視感——這已經是第 ${loop} 次，你站在這台銀藍 M3 GTR 面前做選擇了……）` });
+      }
+      steps.push({
+        who: 'player', text: '面對散發詭異魔力的傳說 M3 GTR，你的最終決定是——',
+        choiceKey: 'final_choice',
+        choices: [
+          {
+            label: '【結局 I · 正派執法】「絕不碰方向盤！立刻把 M3 GTR 鎖進證物室最深處！」',
+            val: 'law', endingId: 'end_vault',
+            reply: { who: 'narrator', text: '你親手上了三道鋼鎖，安心地回宿舍睡覺。\n……直到半夜四點，你在震耳欲聾的 V8 咆哮聲中猛然驚醒——你雙手正死死握著 M3 GTR 的方向盤，時速表指向 452 km/h，身後是一整排閃著紅藍燈的警車！\n「不……我明明鎖起來了……怎麼停不下來？！」你的嘴角，卻不受控制地揚起瘋狂的弧度。' }
+          },
+          {
+            label: '【結局 II · 修車大亨】「詛咒都是騙人的！我要把這台 150 萬神車改裝成旗艦出去炫耀一圈！」',
+            val: 'tycoon', endingId: 'end_tycoon',
+            reply: { who: 'narrator', text: '你得意地發動引擎，想開上跨海大橋讓錢局長跟阿鷹看看什麼叫頂尖富豪警官。\n然而當指針衝破 300、400、甚至 700 km/h——你的右腳像被魔力焊死在油門上，再也移不開！\n無線電傳來錢局長崩潰的尖叫：「喂！你怎麼逆向衝破所有測速照相了？！快停車啊！」你大笑著一把扯掉警徽。' }
+          },
+          {
+            label: '【結局 III · 直面魔力】「如果誰拿到它都會飆車……那就讓我親眼見證這股魔力的極限！」',
+            val: 'greed', endingId: 'end_phantom',
+            reply: { who: 'narrator', text: '你沒有逃避，平靜地拉開車門坐進賽車桶椅。握住方向盤的那一刻，車窗倒影裡你的雙眼亮起與前任王牌一模一樣的幽藍光芒。\n警笛聲從四面八方逼近，你掛入一檔、全油門衝破車庫鐵捲門，銀藍車影瞬間消失在午夜高速公路的盡頭——\n從今以後，你就是新的 Obsidian Phantom。' }
+          }
+        ]
+      });
+      return steps;
+    },
+    autoNext: 'ch7'
+  },
+  {
+    id: 'ch7', num: 7, title: '終章：無限重複的銀藍宿命', mood: 'twist',
+    unlockHint: '條件：完成第 6 章真相反轉劇情',
+    isUnlocked: () => !!(G.save.story && G.save.story.seen && G.save.story.seen.ch6),
+    buildSteps: () => {
+      const loop = G.save.story.loopCount || 1;
+      return [
+        { who: 'narrator', text: `【三個月後 · 交流道特勤高速分局 · 第 ${loop} 輪迴尾聲】` },
+        { who: 'chief', text: '歡迎來到特勤高速部門！根據〈極速沒收法案〉，誰給出最後一下攔停，車就歸誰！你先開外面那台零裝備老爺 Crown Patrol 吧，撞民車自負賠款喔！' },
+        { who: 'rookie', text: '是、是的局長！對了，外面大家都在傳，午夜首都高最近出現了一台飆到 700 km/h、連全警局都抓不到的銀藍 M3 GTR……那是真的嗎？' },
+        { who: 'mechanic', text: '（擦著滿是機油的手，看著遠方高速公路緩緩點頭）……是真的。而且那台車裡坐著的，就是上一任把所有貪財同事都打爆的「傳奇王牌」。' },
+        { who: 'narrator', text: '【轟——————！！】\n一聲撕裂空氣的 V8 音爆掠過交流道高架橋！一台銀藍寬體的 M3 GTR 拖著耀眼的藍色渦輪尾焰呼嘯而過，全警局的無線電同時爆出雜訊——' },
+        { who: 'phantom', text: '（那熟悉的聲音，正是曾經的你，帶著既瘋狂又期盼的笑聲）\n「哈囉，新來的菜鳥！裝備庫存是 0 對吧？快點抓車、修車、變強追上來吧……」' },
+        { who: 'phantom', text: '「等你親手把我撞停、拿到這台 M3 GTR 的那天……下一棒，就交給你了！」' },
+        { who: 'narrator', text: `——《極速沒收 SPEED SEIZURE》第 ${loop} 輪迴完 ——\n（在修車廠「📖 劇情」頁籤可重播任意章節收集全部 3 種結局，或開啟第 ${loop + 1} 輪迴並解鎖隱藏輪迴台詞，也可體驗「🌀 M3 GTR 魔力強制加速模式」！）` }
+      ];
+    }
+  }
+];
+
+let _storyState = null; // { ch, steps, idx, awaitingChoice }
+
+function getNextUnreadStoryChapter() {
+  const seen = (G.save.story && G.save.story.seen) || {};
+  for (const ch of STORY_CHAPTERS) {
+    if (ch.isUnlocked() && !seen[ch.id]) return ch;
+  }
+  return null;
+}
+function getStorySeenCount() {
+  const seen = (G.save.story && G.save.story.seen) || {};
+  return STORY_CHAPTERS.filter(ch => !!seen[ch.id]).length;
+}
+
+function openStoryChapter(chId) {
+  const ch = STORY_CHAPTERS.find(c => c.id === chId);
+  if (!ch) return;
+  if (typeof clearAllInputs === 'function') clearAllInputs();
+  const steps = ch.buildSteps();
+  _storyState = { ch, steps, idx: 0, awaitingChoice: false };
+  G.storyOpen = true;
+  const modal = document.getElementById('storyModal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  AudioSys.alert();
+  renderStoryStep();
+}
+
+function renderStoryStep() {
+  if (!_storyState) return;
+  const { ch, steps, idx } = _storyState;
+  const st = steps[idx];
+  if (!st) { finishStoryChapter(); return; }
+  const char = STORY_CHARS[st.who] || STORY_CHARS.narrator;
+  const loop = (G.save.story && G.save.story.loopCount) || 1;
+
+  const card = document.getElementById('storyCard');
+  const isDark = ch.mood === 'eerie' || ch.mood === 'twist';
+  card.className = 'w-full max-w-2xl hud-glass rounded-2xl p-4 sm:p-6 shadow-2xl space-y-4 transition-colors duration-300 ' +
+    (isDark ? 'border-cyan-400/75 bg-slate-950/95 shadow-cyan-500/20' : 'border-sky-400/60');
+
+  const badge = document.getElementById('storyChapterBadge');
+  badge.textContent = `第 ${ch.num} 章`;
+  badge.className = 'text-[11px] font-black px-2 py-0.5 rounded-md shrink-0 border ' +
+    (isDark ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400/50' : 'bg-sky-500/20 text-sky-300 border-sky-400/40');
+  document.getElementById('storyChapterTitle').textContent = ch.title;
+
+  const loopBadge = document.getElementById('storyLoopBadge');
+  loopBadge.textContent = `🌀 第 ${loop} 輪迴`;
+  loopBadge.classList.toggle('hidden', loop < 2 && ch.num < 6);
+
+  const av = document.getElementById('storyAvatar');
+  av.textContent = char.avatar;
+  av.className = `w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-900 border-2 ${char.border} flex items-center justify-center text-3xl sm:text-4xl shrink-0 shadow-lg`;
+
+  const spk = document.getElementById('storySpeaker');
+  spk.textContent = char.name;
+  spk.className = `text-sm sm:text-base font-black ${char.col}`;
+  document.getElementById('storyRole').textContent = char.role;
+  document.getElementById('storyText').textContent = st.text;
+  document.getElementById('storyStepInfo').textContent = `${idx + 1} / ${steps.length}`;
+
+  const chBox = document.getElementById('storyChoices');
+  const footer = document.getElementById('storyFooter');
+  if (st.choices && st.choices.length) {
+    _storyState.awaitingChoice = true;
+    chBox.innerHTML = '';
+    st.choices.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-press w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-900/90 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-400 text-xs sm:text-sm font-bold text-slate-100 cursor-pointer transition';
+      btn.textContent = opt.label;
+      btn.onclick = () => pickStoryChoice(i);
+      chBox.appendChild(btn);
+    });
+    chBox.classList.remove('hidden');
+    footer.classList.add('hidden');
+  } else {
+    _storyState.awaitingChoice = false;
+    chBox.classList.add('hidden');
+    footer.classList.remove('hidden');
+    document.getElementById('btnStoryNext').textContent = (idx >= steps.length - 1)
+      ? (ch.autoNext ? '進入終章 ▶' : '完成本章 ✓')
+      : '繼續 ▶';
+  }
+}
+
+function pickStoryChoice(choiceIdx) {
+  if (!_storyState) return;
+  const st = _storyState.steps[_storyState.idx];
+  if (!st || !st.choices || !st.choices[choiceIdx]) return;
+  const opt = st.choices[choiceIdx];
+  if (!G.save.story) G.save.story = createInitialSave().story;
+  if (st.choiceKey) G.save.story.choices[st.choiceKey] = opt.val;
+  if (opt.endingId) {
+    G.save.story.endings[opt.endingId] = true;
+    const endMeta = STORY_ENDINGS[opt.endingId];
+    if (endMeta) showToast(`🎬 已解鎖 ${endMeta.title}！`, 'boss', 16);
+  }
+  AudioSys.repairTick();
+  persistSave();
+  // Insert reply right after current choice step and advance to it
+  if (opt.reply) {
+    _storyState.steps.splice(_storyState.idx + 1, 0, opt.reply);
+  }
+  _storyState.idx++;
+  _storyState.awaitingChoice = false;
+  renderStoryStep();
+}
+
+function advanceStoryStep() {
+  if (!_storyState || _storyState.awaitingChoice) return;
+  _storyState.idx++;
+  if (_storyState.idx >= _storyState.steps.length) {
+    finishStoryChapter();
+  } else {
+    AudioSys.repairTick();
+    renderStoryStep();
+  }
+}
+
+function finishStoryChapter(skipped = false) {
+  if (!_storyState) { closeStoryModal(); return; }
+  const ch = _storyState.ch;
+  if (!G.save.story) G.save.story = createInitialSave().story;
+  G.save.story.seen[ch.id] = true;
+  persistSave();
+  const nextId = (!skipped && ch.autoNext) ? ch.autoNext : null;
+  closeStoryModal();
+  if (G.mode === 'garage') renderGarageUI();
+  if (nextId) {
+    openStoryChapter(nextId);
+  } else if (ch.id === 'ch7') {
+    showToast(`🌀 第 ${G.save.story.loopCount} 輪迴主線完成！隨時可在「📖 劇情」收集全部 3 結局或開啟下一輪迴！`, 'boss', 18);
+  }
+}
+
+function closeStoryModal() {
+  _storyState = null;
+  G.storyOpen = false;
+  const modal = document.getElementById('storyModal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function renderStoryTab(container) {
+  const st = G.save.story || createInitialSave().story;
+  const align = getStoryAlignment();
+  const endCount = Object.keys(STORY_ENDINGS).filter(k => st.endings && st.endings[k]).length;
+  const clearedLoop = !!(st.seen && st.seen.ch7);
+
+  const chapterCards = STORY_CHAPTERS.map(ch => {
+    const unlocked = ch.isUnlocked();
+    const seen = !!(st.seen && st.seen[ch.id]);
+    const isTwist = ch.mood === 'eerie' || ch.mood === 'twist';
+    return `
+      <div class="bg-slate-900/85 border ${seen ? (isTwist ? 'border-cyan-500/60' : 'border-emerald-500/40') : (unlocked ? 'border-fuchsia-400/70' : 'border-slate-800 opacity-65')} rounded-xl p-3 flex items-center justify-between gap-2.5">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[11px] font-black px-1.5 py-0.5 rounded ${isTwist ? 'bg-cyan-500/20 text-cyan-300' : 'bg-sky-500/20 text-sky-300'}">第 ${ch.num} 章</span>
+            <span class="text-xs font-black text-white truncate">${ch.title}</span>
+            ${unlocked && !seen ? '<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-fuchsia-500 text-white">NEW</span>' : ''}
+            ${seen ? '<span class="text-[10px] font-bold text-emerald-400">✓ 已觀看</span>' : ''}
+          </div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${unlocked ? '已解鎖 · 可隨時重播並重新選擇分支' : '🔒 ' + ch.unlockHint}</div>
+        </div>
+        ${unlocked
+          ? `<button onclick="openStoryChapter('${ch.id}')" class="btn-press shrink-0 px-3 py-1.5 rounded-lg ${seen ? 'bg-slate-700 hover:bg-slate-600 text-slate-100' : 'bg-fuchsia-500 hover:bg-fuchsia-400 text-slate-950'} font-black text-xs cursor-pointer">${seen ? '重播' : '▶ 播放'}</button>`
+          : `<span class="text-xs text-slate-600 font-bold shrink-0">未解鎖</span>`}
+      </div>`;
+  }).join('');
+
+  const endingCards = Object.values(STORY_ENDINGS).map(ed => {
+    const got = !!(st.endings && st.endings[ed.id]);
+    return `
+      <div class="bg-slate-900/80 border ${got ? 'border-cyan-400/60' : 'border-slate-800'} rounded-xl p-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-black ${got ? 'text-cyan-300' : 'text-slate-500'}">${got ? ed.title : '🔒 尚未解鎖的分支結局'}</span>
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${ed.tag}</span>
+        </div>
+        <p class="text-[11px] ${got ? 'text-slate-300' : 'text-slate-500'} mt-1 leading-relaxed">${got ? ed.desc : '在第 6 章《反轉真相：M3 GTR 的魔力》選擇對應選項即可解鎖。'}</p>
+      </div>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="bg-gradient-to-br from-indigo-950/90 via-slate-900/90 to-slate-950 border border-fuchsia-500/40 rounded-xl p-3.5 space-y-2">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <div class="text-[11px] font-bold text-fuchsia-300">目前稱號 · 第 ${st.loopCount || 1} 輪迴</div>
+          <div class="text-base font-black text-white">${align.title}</div>
+          <div class="text-xs text-slate-300">${align.sub}</div>
+        </div>
+        <div class="text-right">
+          <div class="text-[11px] text-slate-400">結局收集</div>
+          <div class="text-lg font-black text-cyan-300">${endCount} / 3</div>
+        </div>
+      </div>
+      ${clearedLoop ? `
+      <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+        <label class="flex items-center gap-2 text-xs font-bold text-cyan-200 cursor-pointer">
+          <input type="checkbox" ${st.curseAutoGas ? 'checked' : ''} onchange="toggleM3CurseAutoGas(this.checked)" class="w-4 h-4 accent-cyan-400 cursor-pointer" />
+          🌀 M3 GTR 魔力強制狂飆（開 M3 時自動拉滿油門！）
+        </label>
+        <button onclick="startNextStoryLoop()" class="btn-press px-3 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-black text-xs cursor-pointer">
+          🔁 開啟第 ${(st.loopCount || 1) + 1} 輪迴（保留全車庫）
+        </button>
+      </div>` : ''}
+    </div>
+
+    <div class="space-y-1.5">
+      <div class="text-xs font-black text-slate-300">📖 主線劇情章節（前段搞笑職場逆襲 → 後段 M3 GTR 魔力反轉輪迴）</div>
+      ${chapterCards}
+    </div>
+
+    <div class="space-y-1.5">
+      <div class="text-xs font-black text-cyan-300">🎬 分支結局收藏（重播第 6 章可體驗全部 3 條結局路線）</div>
+      ${endingCards}
+    </div>
+  `;
+}
+
+window.openStoryChapter = openStoryChapter;
+window.toggleM3CurseAutoGas = (checked) => {
+  if (!G.save.story) G.save.story = createInitialSave().story;
+  G.save.story.curseAutoGas = !!checked;
+  persistSave();
+  showToast(checked ? '🌀 M3 GTR 魔力強制加速已開啟！坐上 M3 就停不下來囉！' : '✅ M3 GTR 魔力強制加速已關閉（恢復手動油門）', 'info', 22);
+};
+window.startNextStoryLoop = () => {
+  if (!G.save.story) G.save.story = createInitialSave().story;
+  G.save.story.loopCount = (G.save.story.loopCount || 1) + 1;
+  G.save.story.seen = {};
+  persistSave();
+  renderGarageUI();
+  showToast(`🌀 已進入第 ${G.save.story.loopCount} 輪迴！全部車輛與資產保留，解鎖輪迴專屬隱藏台詞！`, 'boss', 18);
+  openStoryChapter('ch1');
+};
+
 // --- Victory Modal ---
 function openVictoryModal() {
   G.mode = 'victory';
@@ -5957,6 +6531,11 @@ function bindControls() {
       if (e.key === 'Escape') { sm.classList.add('hidden'); sm.classList.remove('flex'); }
       return;
     }
+    if (G.storyOpen) {
+      if (e.key === 'Escape') { e.preventDefault(); finishStoryChapter(true); }
+      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); advanceStoryStep(); }
+      return;
+    }
     if (tag === 'input' || tag === 'textarea') return;
     const k = e.key.toLowerCase();
     if (k === 'w' || e.key === 'ArrowUp') KeyInput.gas = true;
@@ -5972,6 +6551,7 @@ function bindControls() {
       if (k === '4') useWeapon(world, 'emp');
       if (k === 'q') switchInterchange();
       if (k === 'g') openGarage();
+      if (k === 'e') openNextStoryOrTheater();
       if (k === 'c') { G.camMode = (G.camMode + 1) % 3; }
     } else if (G.mode === 'garage') {
       if (k === 'g' || e.key === 'Escape') {
@@ -6157,6 +6737,27 @@ function bindControls() {
     showToast(`✅ 存檔匯入成功！現金 $${Math.round(G.save.cash).toLocaleString()} · 警車 ${G.save.fleet.length} 台`, 'good', 20);
   };
 
+  // Story Theater & Cutscene Buttons
+  window.openNextStoryOrTheater = () => {
+    AudioSys.resume();
+    const unread = getNextUnreadStoryChapter();
+    if (unread) {
+      openStoryChapter(unread.id);
+    } else {
+      G.garageTab = 'story';
+      openGarage();
+    }
+  };
+  document.getElementById('btnOpenStory').onclick = () => {
+    AudioSys.resume();
+    G.garageTab = 'story';
+    openGarage();
+  };
+  document.getElementById('storyPrompt').onclick = () => window.openNextStoryOrTheater();
+  document.getElementById('btnStoryNext').onclick = () => advanceStoryStep();
+  document.getElementById('btnStorySkip').onclick = () => finishStoryChapter(true);
+  document.getElementById('storyText').onclick = () => advanceStoryStep();
+
   // Title & Victory Buttons
   document.getElementById('btnStartGame').onclick = () => {
     AudioSys.resume();
@@ -6167,6 +6768,9 @@ function bindControls() {
       showToast(`💾 已接續存檔：現金 $${Math.round(G.save.cash).toLocaleString()} · 警車 ${G.save.fleet.length} 台 · 扣押 ${G.save.impound.length} 台`, 'good', 22);
     } else {
       showToast('🚔 開局零裝備！先去攔停一台 T1 超速車拖回修車廠賺第一桶金！', 'info', 22);
+      if (!G.save.story || !G.save.story.seen || !G.save.story.seen.ch1) {
+        openStoryChapter('ch1');
+      }
     }
   };
   document.getElementById('btnResetSave').onclick = () => {
@@ -6177,6 +6781,15 @@ function bindControls() {
     initTrafficAndSpeeders(world);
     refreshSaveStatusUI();
     showToast('🔄 存檔已重置，白手起家重新開始！', 'warn', 24);
+  };
+  document.getElementById('btnVictoryStory').onclick = () => {
+    document.getElementById('victoryModal').classList.add('hidden');
+    document.getElementById('victoryModal').classList.remove('flex');
+    const impM3 = G.save.impound.find(x => x.carId === 'obsidian_phantom');
+    G.garageTab = 'story';
+    if (impM3) G.selectedImpoundUid = impM3.uid;
+    openGarage();
+    openStoryChapter('ch6');
   };
   document.getElementById('btnContinueFreeRoam').onclick = () => {
     document.getElementById('victoryModal').classList.add('hidden');
@@ -6246,16 +6859,16 @@ function boot() {
 
     try {
       if (G.mode === 'driving') {
-        stepWorld(world, dt, Input);
+        if (!G.storyOpen) stepWorld(world, dt, Input);
         renderDrivingScene();
         renderMinimap();
         updateDrivingHud();
         const pStats = getActivePatrolStats();
         AudioSys.updateEngine(
-          clamp(Math.abs(G.player.speed) / pStats.topSpeedMs, 0, 1.3),
-          G.player.turboTimer > 0,
-          !!G.engagedTarget,
-          false,
+          G.storyOpen ? 0 : clamp(Math.abs(G.player.speed) / pStats.topSpeedMs, 0, 1.3),
+          !G.storyOpen && G.player.turboTimer > 0,
+          !G.storyOpen && !!G.engagedTarget,
+          G.storyOpen,
           G.time
         );
       } else if (G.mode === 'garage' || G.mode === 'victory') {
