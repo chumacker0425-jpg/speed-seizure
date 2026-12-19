@@ -97,6 +97,18 @@
         💾 正在檢查存檔…
       </div>
 
+      <!-- Difficulty Mode Selector -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btnModeNormal" type="button" class="btn-press text-left rounded-xl p-2.5 border-2 border-sky-400 bg-sky-500/15 cursor-pointer transition">
+          <div class="text-xs sm:text-sm font-black text-sky-300">🚔 普通模式</div>
+          <div class="text-[11px] text-slate-300 mt-0.5">平衡同事人數與傷害 · 合理罰款</div>
+        </button>
+        <button id="btnModeHard" type="button" class="btn-press text-left rounded-xl p-2.5 border-2 border-slate-700 bg-slate-900/80 hover:border-rose-400/70 cursor-pointer transition">
+          <div class="text-xs sm:text-sm font-black text-rose-400">🔥 困難模式（瘋狗模式）</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">最多 6 名瘋狗同事狂搶尾刀 · 高額重罰</div>
+        </button>
+      </div>
+
       <div class="flex flex-wrap items-center gap-2.5 pt-1">
         <button id="btnStartGame" class="btn-press flex-1 min-w-[180px] py-3.5 px-6 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-base tracking-wide shadow-lg cursor-pointer transition">
           開始執勤巡邏
@@ -168,6 +180,7 @@
             <div class="text-xs text-slate-400 leading-none">待修車庫</div>
             <div id="hudImpoundCount" class="text-sm font-bold text-amber-300 leading-tight">0 台</div>
           </div>
+          <span id="hudModeBadge" class="hidden text-[11px] font-black px-2 py-0.5 rounded-md bg-rose-600/85 text-white border border-rose-400/70 shrink-0">🔥 瘋狗</span>
         </div>
 
         <!-- Live Target Pursuit Card -->
@@ -356,6 +369,9 @@
           </button>
           <button id="btnSaveManagerGarage" class="btn-press px-3.5 py-3 rounded-xl bg-emerald-700/85 hover:bg-emerald-600 text-white font-bold text-xs border border-emerald-500/60 shadow-lg cursor-pointer transition">
             💾 存檔 / 備份
+          </button>
+          <button id="btnModeToggleGarage" class="btn-press px-3.5 py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-sky-300 font-black text-xs border border-sky-400/50 shadow-lg cursor-pointer transition">
+            🚔 普通模式
           </button>
         </div>
         <div id="bossStatusPill" class="hud-glass rounded-xl px-3 py-2 text-xs font-bold text-slate-200">
@@ -3668,7 +3684,8 @@ function createInitialSave() {
       endings: {},
       loopCount: 1,
       curseAutoGas: false
-    }
+    },
+    difficulty: 'normal' // 'normal' | 'hard' (瘋狗模式)
   };
 }
 
@@ -3835,9 +3852,45 @@ function sanitizeSave(parsed) {
     loopCount: Math.max(1, Math.round(+ps.loopCount || 1)),
     curseAutoGas: !!ps.curseAutoGas
   };
+  s.difficulty = parsed.difficulty === 'hard' ? 'hard' : 'normal';
   if (!s.fleet.some(f => f.uid === s.activeFleetUid)) s.activeFleetUid = s.fleet[0].uid;
   s.savedAt = +parsed.savedAt || 0;
   return s;
+}
+function isHardMode() {
+  return !!(G.save && G.save.difficulty === 'hard');
+}
+function refreshDifficultyUI() {
+  const hard = isHardMode();
+  const bNorm = document.getElementById('btnModeNormal');
+  const bHard = document.getElementById('btnModeHard');
+  if (bNorm) {
+    bNorm.className = 'btn-press text-left rounded-xl p-2.5 border-2 cursor-pointer transition ' +
+      (!hard ? 'border-sky-400 bg-sky-500/15 shadow-md shadow-sky-500/15' : 'border-slate-700 bg-slate-900/80 hover:border-sky-400/60 opacity-75');
+  }
+  if (bHard) {
+    bHard.className = 'btn-press text-left rounded-xl p-2.5 border-2 cursor-pointer transition ' +
+      (hard ? 'border-rose-500 bg-rose-500/20 shadow-md shadow-rose-500/25' : 'border-slate-700 bg-slate-900/80 hover:border-rose-400/70 opacity-75');
+  }
+  const gBtn = document.getElementById('btnModeToggleGarage');
+  if (gBtn) {
+    gBtn.textContent = hard ? '🔥 困難（瘋狗模式）' : '🚔 普通模式';
+    gBtn.className = 'btn-press px-3.5 py-3 rounded-xl font-black text-xs border shadow-lg cursor-pointer transition ' +
+      (hard ? 'bg-rose-700/90 hover:bg-rose-600 text-white border-rose-400/70' : 'bg-slate-800/90 hover:bg-slate-700 text-sky-300 border-sky-400/50');
+  }
+  const hBadge = document.getElementById('hudModeBadge');
+  if (hBadge) hBadge.classList.toggle('hidden', !hard);
+}
+function setDifficultyMode(mode, silent = false) {
+  G.save.difficulty = mode === 'hard' ? 'hard' : 'normal';
+  persistSave();
+  refreshDifficultyUI();
+  if (!silent) {
+    showToast(isHardMode()
+      ? '🔥 已切換為【困難模式（瘋狗模式）】：6 名瘋狗同事狂搶尾刀＋重罰啟用！'
+      : '🚔 已切換為【普通模式】：平衡同事與合理罰款！',
+      isHardMode() ? 'fine' : 'info', 22);
+  }
 }
 function parseSaveRaw(raw) {
   try { return sanitizeSave(JSON.parse(raw)); } catch (e) { return null; }
@@ -3846,6 +3899,7 @@ function applyLoadedSave(s) {
   G.save = s;
   G.selectedImpoundUid = null;
   try { G.player.hp = getActivePatrolStats().maxHp; } catch (e) {}
+  refreshDifficultyUI();
 }
 function loadSave() {
   let best = null;
@@ -3943,9 +3997,10 @@ function fmtMoney(n) {
 
 // Greed Heat: Car Value -> Number of Rival Cops!
 function getGreedHeat(effectivePrice, isBoss = false) {
-  if (isBoss || effectivePrice >= 500000) return { stars: 5, copCount: 4, label: '★★★★★ 全員瘋搶' };
-  if (effectivePrice >= 200000) return { stars: 4, copCount: 3, label: '★★★★☆ 王牌圍搶' };
-  if (effectivePrice >= 80000)  return { stars: 3, copCount: 2, label: '★★★☆☆ 多警夾擊' };
+  const hard = isHardMode();
+  if (isBoss || effectivePrice >= 500000) return { stars: 5, copCount: hard ? 6 : 4, label: hard ? '★★★★★ 瘋狗全員瘋搶' : '★★★★★ 全員瘋搶' };
+  if (effectivePrice >= 200000) return { stars: 4, copCount: hard ? 4 : 3, label: '★★★★☆ 王牌圍搶' };
+  if (effectivePrice >= 80000)  return { stars: 3, copCount: hard ? 3 : 2, label: '★★★☆☆ 多警夾擊' };
   if (effectivePrice >= 25000)  return { stars: 2, copCount: 1, label: '★★☆☆☆ 同事盯上' };
   return { stars: 1, copCount: 0, label: '★☆☆☆☆ 無人理會' };
 }
@@ -4150,18 +4205,23 @@ function syncRivalCopsForTarget(world, target) {
   const needed = heat.copCount - existing.length;
   if (needed <= 0) return;
 
+  const hard = isHardMode();
   const personalities = ['vulture', 'bruiser', 'ace'];
   for (let i = 0; i < needed; i++) {
     let role = 'vulture';
     if (heat.stars >= 4 && i === 0) role = 'ace';
     else if (i % 2 === 1) role = 'bruiser';
     else role = personalities[i % 2];
-    if (target.isBoss && i < 2) role = 'ace';
+    if (target.isBoss && i < (hard ? 3 : 2)) role = 'ace';
 
     const road = world.roads[target.roadId];
-    const spawnS = road.wrapS(target.s - (110 + i * 65 + Math.random() * 45));
-    const aceTop = Math.max(target.topMs * 1.00, 96);
-    const copTop = role === 'ace' ? aceTop : (role === 'vulture' ? Math.max(target.topMs * 0.96, 82) : Math.max(target.topMs * 0.93, 74));
+    const spawnS = road.wrapS(target.s - (hard ? (95 + i * 55 + Math.random() * 40) : (110 + i * 65 + Math.random() * 45)));
+    const aceTop = hard ? Math.max(target.topMs * 1.07, 105) : Math.max(target.topMs * 1.00, 96);
+    const copTop = role === 'ace'
+      ? aceTop
+      : (role === 'vulture'
+        ? (hard ? Math.max(target.topMs * 1.04, 88) : Math.max(target.topMs * 0.96, 82))
+        : (hard ? Math.max(target.topMs * 0.98, 78) : Math.max(target.topMs * 0.93, 74)));
     G.cops.push({
       uid: 'cop_' + Math.random().toString(36).slice(2, 8),
       role, // 'vulture' | 'bruiser' | 'ace'
@@ -4170,11 +4230,11 @@ function syncRivalCopsForTarget(world, target) {
       roadId: target.roadId,
       s: spawnS,
       lateral: [2.6, 6.2, 9.8][i % 3],
-      speed: copTop * 0.80,
+      speed: copTop * (hard ? 0.85 : 0.80),
       topMs: copTop,
       turboCd: 0,
       stunTimer: 0,
-      hitCd: 0.8,
+      hitCd: hard ? 0 : 0.8,
       x: 0, y: 0, z: 0, yaw: 0, pitch: 0
     });
   }
@@ -4372,8 +4432,11 @@ function findEmpTarget(world) {
 
 // --- Fines, Damage, Overkill & Confiscation ---
 function applyCivilianFine(civ, severity = 1.0) {
-  const base = civ.isLuxury ? 1200 : (civ.kind === 'truck' ? 800 : 400);
-  const fine = Math.round(clamp(base * severity, 100, 3000) / 100) * 100;
+  const hard = isHardMode();
+  const base = hard
+    ? (civ.isLuxury ? 3600 : (civ.kind === 'truck' ? 2400 : 1200))
+    : (civ.isLuxury ? 1200 : (civ.kind === 'truck' ? 800 : 400));
+  const fine = Math.round(clamp(base * severity, hard ? 400 : 100, hard ? 12000 : 3000) / 100) * 100;
   G.save.cash -= fine;
   G.save.stats.finesPaid += fine;
   AudioSys.fine();
@@ -4384,8 +4447,9 @@ function applyCivilianFine(civ, severity = 1.0) {
 
 function applyCopPenalty(reason) {
   if (G.player.copPenaltyCooldown > 0) return;
-  G.player.copPenaltyCooldown = 3.6;
-  const fine = 800;
+  const hard = isHardMode();
+  G.player.copPenaltyCooldown = hard ? 2.4 : 3.6;
+  const fine = hard ? 3000 : 800;
   G.save.cash -= fine;
   G.save.stats.copPenalties += fine;
   AudioSys.fine();
@@ -4658,8 +4722,9 @@ function stepWorld(world, dt, input) {
       const hitW = civ.kind === 'truck' ? 1.92 : 1.72;
       const hitL = civ.kind === 'truck' ? 5.10 : 4.05;
       if (latDiff < hitW && ds < hitL) {
-        civ.hitCooldown = 2.8;
-        p.civFineCooldown = 1.8;
+        const hard = isHardMode();
+        civ.hitCooldown = hard ? 2.4 : 2.8;
+        p.civFineCooldown = hard ? 1.1 : 1.8;
         const relSpd = Math.abs(p.speed - civ.speed);
         const sev = clamp(relSpd / 32, 0.35, 2.8);
         applyCivilianFine(civ, sev);
@@ -4809,7 +4874,8 @@ function stepWorld(world, dt, input) {
     }
   }
 
-  // --- Update Rival AI Cops (Greed Heat Kill-Stealers!) ---
+  // --- Update Rival AI Cops (Greed Heat Kill-Stealers! Normal vs Hard "Mad Dog" Mode) ---
+  const hardCops = isHardMode();
   for (const cop of [...G.cops]) {
     if (!cop || !G.cops.includes(cop)) continue;
     const target = G.speeders.find(s => s.uid === cop.targetUid);
@@ -4821,39 +4887,38 @@ function stepWorld(world, dt, input) {
       cop.stunTimer -= dt;
       cop.speed = lerp(cop.speed, 18, dt * 3);
     } else {
-      if (cop.roadId !== target.roadId) { cop.roadId = target.roadId; cop.s = target.s - 95; }
+      if (cop.roadId !== target.roadId) { cop.roadId = target.roadId; cop.s = target.s - (hardCops ? 90 : 95); }
       let ds = target.s - cop.s;
       if (r.closed) {
         if (ds < -r.totalLen * 0.5) ds += r.totalLen;
         if (ds > r.totalLen * 0.5) ds -= r.totalLen;
       }
       const hpRatio = target.hp / target.maxHp;
+      const vultureTrig = hardCops ? 0.28 : 0.18;
       let wantSOffset = 0;
-      let spdMult = 0.96;
+      let spdMult = hardCops ? 1.0 : 0.96;
 
       if (cop.role === 'vulture') {
-        // VULTURE COP: lurks behind until HP < 18%, then tries a moderate sprint to steal the takedown
-        if (hpRatio > 0.18) {
-          wantSOffset = -32;
-          spdMult = ds > 32 ? 0.98 : 0.85;
+        if (hpRatio > vultureTrig) {
+          wantSOffset = hardCops ? -28 : -32;
+          spdMult = ds > (hardCops ? 28 : 32) ? (hardCops ? 1.04 : 0.98) : (hardCops ? 0.88 : 0.85);
         } else {
           wantSOffset = 0;
-          spdMult = 1.10;
-          if (Math.random() < 0.20) spawnParticles(cop.x, cop.y + 0.5, cop.z, 0x3b82f6, 1, 3);
+          spdMult = hardCops ? 1.24 : 1.10;
+          if (Math.random() < (hardCops ? 0.25 : 0.20)) spawnParticles(cop.x, cop.y + 0.5, cop.z, 0x3b82f6, 1, 3);
         }
       } else if (cop.role === 'bruiser') {
         wantSOffset = 0;
-        spdMult = ds > 0 ? 1.00 : 0.86;
+        spdMult = ds > 0 ? (hardCops ? 1.08 : 1.00) : (hardCops ? 0.90 : 0.86);
       } else {
-        // Ace Cop intercepts steadily without rubber-band teleporting
         wantSOffset = 0;
-        spdMult = ds > 0 ? 1.05 : 0.90;
+        spdMult = ds > 0 ? (hardCops ? 1.15 : 1.05) : (hardCops ? 0.94 : 0.90);
       }
 
-      const targetSpd = (ds > wantSOffset ? cop.topMs * spdMult : target.speed * 0.88);
-      cop.speed = lerp(cop.speed, clamp(targetSpd, 20, cop.topMs * 1.08), clamp(dt * 1.8, 0, 1));
-      const wantLat = (cop.role === 'vulture' && hpRatio > 0.18) ? clamp(target.lateral + 3.4, -10, 10) : target.lateral;
-      cop.lateral = lerp(cop.lateral, wantLat, clamp(dt * 1.9, 0, 1));
+      const targetSpd = (ds > wantSOffset ? cop.topMs * spdMult : target.speed * (hardCops ? 0.90 : 0.88));
+      cop.speed = lerp(cop.speed, clamp(targetSpd, 20, cop.topMs * (hardCops ? 1.22 : 1.08)), clamp(dt * (hardCops ? 2.2 : 1.8), 0, 1));
+      const wantLat = (cop.role === 'vulture' && hpRatio > vultureTrig) ? clamp(target.lateral + (hardCops ? 3.2 : 3.4), -10, 10) : target.lateral;
+      cop.lateral = lerp(cop.lateral, wantLat, clamp(dt * (hardCops ? 2.8 : 1.9), 0, 1));
     }
 
     cop.s = r.wrapS(cop.s + cop.speed * dt);
@@ -4864,32 +4929,37 @@ function stepWorld(world, dt, input) {
     for (const sk of G.spikes) {
       if (sk.roadId === cop.roadId && Math.hypot(cop.x - sk.x, cop.z - sk.z) < 3.4) {
         sk.life = 0;
-        cop.stunTimer = 4.2;
+        cop.stunTimer = hardCops ? 3.5 : 4.2;
         cop.speed *= 0.35;
         applyCopPenalty('釘刺帶陰到自己同事');
         break;
       }
     }
 
-    // Rival Cop <-> Target Collision (now has hit cooldown & toned-down damage so cops don't shred targets!)
-    if (cop.stunTimer <= 0 && (cop.hitCd || 0) <= 0 && Math.hypot(cop.x - target.x, cop.z - target.z) < 2.75) {
-      cop.hitCd = 1.8;
-      const dmg = cop.role === 'bruiser' ? 11 : (cop.role === 'vulture' ? 15 : 13);
-      cop.lateral = clamp(cop.lateral + (cop.lateral >= target.lateral ? 2.8 : -2.8), -11, 11);
-      cop.speed *= 0.80;
+    // Rival Cop <-> Target Collision (Mad Dog Hard Mode = relentless pre-nerf aggression; Normal = cooldown & lighter hits)
+    const canHit = hardCops || (cop.hitCd || 0) <= 0;
+    if (cop.stunTimer <= 0 && canHit && Math.hypot(cop.x - target.x, cop.z - target.z) < (hardCops ? 2.8 : 2.75)) {
+      cop.hitCd = hardCops ? 0 : 1.8;
+      const dmg = hardCops
+        ? (cop.role === 'bruiser' ? 24 : (cop.role === 'vulture' ? 34 : 26))
+        : (cop.role === 'bruiser' ? 11 : (cop.role === 'vulture' ? 15 : 13));
+      cop.lateral = clamp(cop.lateral + (cop.lateral >= target.lateral ? (hardCops ? 2.4 : 2.8) : -(hardCops ? 2.4 : 2.8)), -11, 11);
+      cop.speed *= (hardCops ? 0.84 : 0.80);
       spawnParticles(target.x, target.y + 0.9, target.z, 0x60a5fa, 8, 7);
-      damageSpeeder(target, dmg, { body: 8, paint: 7, engine: 2, tires: 1 }, cop.uid, false);
+      const pDmg = hardCops ? { body: 14, paint: 12, engine: 4, tires: 2 } : { body: 8, paint: 7, engine: 2, tires: 1 };
+      damageSpeeder(target, dmg, pDmg, cop.uid, false);
     }
 
-    // Player <-> Rival Cop Collision (Gentle blocking legal; only heavy ram triggers discipline fine!)
+    // Player <-> Rival Cop Collision
     if (Math.hypot(p.x - cop.x, p.z - cop.z) < 2.55) {
       const rel = Math.abs(p.speed - cop.speed) + Math.abs(p.steerAngle) * 10;
       const push = p.lateral >= cop.lateral ? 1 : -1;
-      cop.lateral = clamp(cop.lateral - push * 2.2, -11.5, 11.5);
+      cop.lateral = clamp(cop.lateral - push * (hardCops ? 2.0 : 2.2), -11.5, 11.5);
       p.lateral = clamp(p.lateral + push * 1.1, -maxLat, maxLat);
-      if (rel > 26 || (p.turboTimer > 0 && rel > 16)) {
-        cop.stunTimer = 2.4;
-        cop.speed *= 0.62;
+      const fineHit = hardCops ? (rel > 18 || p.turboTimer > 0) : (rel > 26 || (p.turboTimer > 0 && rel > 16));
+      if (fineHit) {
+        cop.stunTimer = hardCops ? 2.0 : 2.4;
+        cop.speed *= (hardCops ? 0.65 : 0.62);
         applyCopPenalty('蓄意猛撞同事警車');
       }
       AudioSys.crash(false);
@@ -6461,6 +6531,10 @@ function openVictoryModal() {
   const st = G.save.stats;
   const mins = Math.floor(st.winTimeSec / 60), secs = st.winTimeSec % 60;
   document.getElementById('victoryStats').innerHTML = `
+    <div class="col-span-2 bg-slate-900/90 border ${isHardMode() ? 'border-rose-500/70' : 'border-sky-500/50'} rounded-xl px-3 py-2 flex items-center justify-between">
+      <span class="text-slate-400">通關難度模式</span>
+      <span class="text-sm font-black ${isHardMode() ? 'text-rose-400' : 'text-sky-300'}">${isHardMode() ? '🔥 困難模式（瘋狗模式）' : '🚔 普通模式'}</span>
+    </div>
     <div class="bg-slate-900/85 border border-slate-700 rounded-xl p-3"><div class="text-slate-400">通關耗時</div><div class="text-lg font-black text-white">${mins} 分 ${secs} 秒</div></div>
     <div class="bg-slate-900/85 border border-slate-700 rounded-xl p-3"><div class="text-slate-400">累計沒收車輛</div><div class="text-lg font-black text-sky-300">${st.seized} 台</div></div>
     <div class="bg-slate-900/85 border border-slate-700 rounded-xl p-3"><div class="text-slate-400">賣車翻新總額</div><div class="text-lg font-black text-emerald-400">${fmtMoney(st.repairProfit)}</div></div>
@@ -6758,28 +6832,37 @@ function bindControls() {
   document.getElementById('btnStorySkip').onclick = () => finishStoryChapter(true);
   document.getElementById('storyText').onclick = () => advanceStoryStep();
 
+  // Difficulty Mode Buttons (Title Screen & Garage)
+  document.getElementById('btnModeNormal').onclick = () => setDifficultyMode('normal');
+  document.getElementById('btnModeHard').onclick = () => setDifficultyMode('hard');
+  document.getElementById('btnModeToggleGarage').onclick = () => setDifficultyMode(isHardMode() ? 'normal' : 'hard');
+
   // Title & Victory Buttons
   document.getElementById('btnStartGame').onclick = () => {
     AudioSys.resume();
     document.getElementById('titleOverlay').classList.add('hidden');
     closeGarage();
+    refreshDifficultyUI();
     const hasProg = G.save.cash > 0 || G.save.fleet.length > 1 || G.save.impound.length > 0 || G.save.stats.seized > 0;
     if (hasProg) {
-      showToast(`💾 已接續存檔：現金 $${Math.round(G.save.cash).toLocaleString()} · 警車 ${G.save.fleet.length} 台 · 扣押 ${G.save.impound.length} 台`, 'good', 22);
+      showToast(`💾 已接續存檔（${isHardMode() ? '🔥 瘋狗模式' : '🚔 普通模式'}）：現金 $${Math.round(G.save.cash).toLocaleString()} · 警車 ${G.save.fleet.length} 台`, 'good', 22);
     } else {
-      showToast('🚔 開局零裝備！先去攔停一台 T1 超速車拖回修車廠賺第一桶金！', 'info', 22);
+      showToast(`🚔 ${isHardMode() ? '🔥 困難（瘋狗模式）啟動！' : '普通模式開局！'}零裝備起步，攔停超速車賺第一桶金！`, isHardMode() ? 'fine' : 'info', 22);
       if (!G.save.story || !G.save.story.seen || !G.save.story.seen.ch1) {
         openStoryChapter('ch1');
       }
     }
   };
   document.getElementById('btnResetSave').onclick = () => {
+    const keepDiff = G.save.difficulty;
     wipeSave();
+    G.save.difficulty = keepDiff;
     G.bossAlerted = false;
     G.selectedImpoundUid = null;
     G.player.hp = getActivePatrolStats().maxHp;
     initTrafficAndSpeeders(world);
     refreshSaveStatusUI();
+    refreshDifficultyUI();
     showToast('🔄 存檔已重置，白手起家重新開始！', 'warn', 24);
   };
   document.getElementById('btnVictoryStory').onclick = () => {
@@ -6834,6 +6917,7 @@ function switchInterchange() {
 function boot() {
   loadSave();
   refreshSaveStatusUI();
+  refreshDifficultyUI();
   renderer = new WebGL3D(document.getElementById('gameCanvas'));
   world = createHighwayNetwork(renderer);
   fxMeshes = createFxMeshes(renderer);
