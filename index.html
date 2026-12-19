@@ -408,7 +408,7 @@
       <div id="victoryStats" class="grid grid-cols-2 gap-2.5 text-xs"></div>
       <div class="flex flex-wrap gap-3">
         <button id="btnContinueFreeRoam" class="btn-press flex-1 py-3 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm cursor-pointer">
-          繼續無盡自由模式（開 M3 GTR 巡邏！）
+          前往修車廠整修 M3 GTR（無盡自由模式）
         </button>
         <button id="btnVictoryRestart" class="btn-press py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-600 cursor-pointer">
           重新挑戰
@@ -3759,6 +3759,12 @@ function sanitizeSave(parsed) {
   s.toolsLevel = clamp(Math.round(+s.toolsLevel || 0), 0, 5);
   s.tuningLevel = clamp(Math.round(+s.tuningLevel || 0), 0, 5);
   s.fleet = parsed.fleet.filter(f => f && CAR_MAP[f.carId]);
+  // Clean up duplicate auto-gifted boss_m3gtr from earlier version if player also recruited their captured M3 GTR
+  const recruitedM3 = s.fleet.find(f => f.carId === 'obsidian_phantom' && f.uid !== 'boss_m3gtr');
+  if (recruitedM3 && s.fleet.some(f => f.uid === 'boss_m3gtr')) {
+    s.fleet = s.fleet.filter(f => f.uid !== 'boss_m3gtr');
+    if (s.activeFleetUid === 'boss_m3gtr') s.activeFleetUid = recruitedM3.uid;
+  }
   if (s.fleet.length === 0) s.fleet = createInitialSave().fleet;
   s.impound = Array.isArray(parsed.impound) ? parsed.impound.filter(i => i && CAR_MAP[i.carId] && i.parts) : [];
   s.capturedIds = (parsed.capturedIds && typeof parsed.capturedIds === 'object') ? parsed.capturedIds : {};
@@ -3870,9 +3876,9 @@ function fmtMoney(n) {
 
 // Greed Heat: Car Value -> Number of Rival Cops!
 function getGreedHeat(effectivePrice, isBoss = false) {
-  if (isBoss || effectivePrice >= 500000) return { stars: 5, copCount: 6, label: '★★★★★ 全員瘋搶' };
-  if (effectivePrice >= 200000) return { stars: 4, copCount: 4, label: '★★★★☆ 王牌圍搶' };
-  if (effectivePrice >= 80000)  return { stars: 3, copCount: 3, label: '★★★☆☆ 多警夾擊' };
+  if (isBoss || effectivePrice >= 500000) return { stars: 5, copCount: 4, label: '★★★★★ 全員瘋搶' };
+  if (effectivePrice >= 200000) return { stars: 4, copCount: 3, label: '★★★★☆ 王牌圍搶' };
+  if (effectivePrice >= 80000)  return { stars: 3, copCount: 2, label: '★★★☆☆ 多警夾擊' };
   if (effectivePrice >= 25000)  return { stars: 2, copCount: 1, label: '★★☆☆☆ 同事盯上' };
   return { stars: 1, copCount: 0, label: '★☆☆☆☆ 無人理會' };
 }
@@ -4083,12 +4089,12 @@ function syncRivalCopsForTarget(world, target) {
     if (heat.stars >= 4 && i === 0) role = 'ace';
     else if (i % 2 === 1) role = 'bruiser';
     else role = personalities[i % 2];
-    if (target.isBoss && i < 3) role = 'ace';
+    if (target.isBoss && i < 2) role = 'ace';
 
     const road = world.roads[target.roadId];
-    const spawnS = road.wrapS(target.s - (95 + i * 55 + Math.random() * 40));
-    const aceTop = Math.max(target.topMs * 1.07, 105);
-    const copTop = role === 'ace' ? aceTop : (role === 'vulture' ? Math.max(target.topMs * 1.04, 88) : Math.max(target.topMs * 0.98, 78));
+    const spawnS = road.wrapS(target.s - (110 + i * 65 + Math.random() * 45));
+    const aceTop = Math.max(target.topMs * 1.00, 96);
+    const copTop = role === 'ace' ? aceTop : (role === 'vulture' ? Math.max(target.topMs * 0.96, 82) : Math.max(target.topMs * 0.93, 74));
     G.cops.push({
       uid: 'cop_' + Math.random().toString(36).slice(2, 8),
       role, // 'vulture' | 'bruiser' | 'ace'
@@ -4097,16 +4103,17 @@ function syncRivalCopsForTarget(world, target) {
       roadId: target.roadId,
       s: spawnS,
       lateral: [2.6, 6.2, 9.8][i % 3],
-      speed: copTop * 0.85,
+      speed: copTop * 0.80,
       topMs: copTop,
       turboCd: 0,
       stunTimer: 0,
+      hitCd: 0.8,
       x: 0, y: 0, z: 0, yaw: 0, pitch: 0
     });
   }
   if (existing.length === 0 && heat.copCount > 0) {
     if (target.isBoss) {
-      showToast('🚨 財富自由緊急總動員！6 名同事蜂擁而上搶奪 M3 GTR！', 'boss', 18);
+      showToast(`🚨 財富自由緊急總動員！${heat.copCount} 名同事蜂擁而上搶奪 M3 GTR！`, 'boss', 18);
     } else if (heat.copCount >= 3) {
       showToast(`🚔 目標估價 ${fmtMoney(target.effPrice)}！${heat.copCount} 名貪財同事從交流道殺出！`, 'warn', 20);
     } else {
@@ -4298,8 +4305,8 @@ function findEmpTarget(world) {
 
 // --- Fines, Damage, Overkill & Confiscation ---
 function applyCivilianFine(civ, severity = 1.0) {
-  const base = civ.isLuxury ? 3600 : (civ.kind === 'truck' ? 2400 : 1200);
-  const fine = Math.round(clamp(base * severity, 400, 12000) / 100) * 100;
+  const base = civ.isLuxury ? 1200 : (civ.kind === 'truck' ? 800 : 400);
+  const fine = Math.round(clamp(base * severity, 100, 3000) / 100) * 100;
   G.save.cash -= fine;
   G.save.stats.finesPaid += fine;
   AudioSys.fine();
@@ -4310,8 +4317,8 @@ function applyCivilianFine(civ, severity = 1.0) {
 
 function applyCopPenalty(reason) {
   if (G.player.copPenaltyCooldown > 0) return;
-  G.player.copPenaltyCooldown = 2.4;
-  const fine = 3000;
+  G.player.copPenaltyCooldown = 3.6;
+  const fine = 800;
   G.save.cash -= fine;
   G.save.stats.copPenalties += fine;
   AudioSys.fine();
@@ -4403,15 +4410,10 @@ function resolveSpeederTakedown(sp, winner, overkill = false) {
   const stealTag = hadCopHelp ? '【成功反搶同事尾刀！】' : '';
   showToast(`🚔 ${stealTag}合法沒收 ${sp.spec.name}（車況 ${item.origAvg}%）已拖回修車廠${bonusMsg}！`, 'good', 16);
 
-  // Check Endgame Boss Victory!
+  // Check Endgame Boss Victory! (Seized M3 GTR goes to Impound Bay cleanly — no duplicate free fleet copy!)
   if (sp.isBoss) {
-    // Also auto-add a pristine recruitable or ready-to-drive copy notice and trigger Victory!
     G.save.stats.won = true;
     G.save.stats.winTimeSec = Math.round((Date.now() - G.save.stats.startTime) / 1000);
-    // Add Obsidian Phantom straight to police fleet as well so player can immediately patrol in M3 GTR!
-    if (!G.save.fleet.some(f => f.carId === 'obsidian_phantom')) {
-      G.save.fleet.push({ uid: 'boss_m3gtr', carId: 'obsidian_phantom', paintHex: null, affix: null });
-    }
     persistSave();
     openVictoryModal();
     return;
@@ -4572,8 +4574,8 @@ function stepWorld(world, dt, input) {
       const hitW = civ.kind === 'truck' ? 1.92 : 1.72;
       const hitL = civ.kind === 'truck' ? 5.10 : 4.05;
       if (latDiff < hitW && ds < hitL) {
-        civ.hitCooldown = 2.4;
-        p.civFineCooldown = 1.1;
+        civ.hitCooldown = 2.8;
+        p.civFineCooldown = 1.8;
         const relSpd = Math.abs(p.speed - civ.speed);
         const sev = clamp(relSpd / 32, 0.35, 2.8);
         applyCivilianFine(civ, sev);
@@ -4730,11 +4732,12 @@ function stepWorld(world, dt, input) {
     if (!target) { G.cops = G.cops.filter(c => c.uid !== cop.uid); continue; }
 
     const r = world.roads[cop.roadId];
+    if ((cop.hitCd || 0) > 0) cop.hitCd -= dt;
     if (cop.stunTimer > 0) {
       cop.stunTimer -= dt;
       cop.speed = lerp(cop.speed, 18, dt * 3);
     } else {
-      if (cop.roadId !== target.roadId) { cop.roadId = target.roadId; cop.s = target.s - 90; }
+      if (cop.roadId !== target.roadId) { cop.roadId = target.roadId; cop.s = target.s - 95; }
       let ds = target.s - cop.s;
       if (r.closed) {
         if (ds < -r.totalLen * 0.5) ds += r.totalLen;
@@ -4742,31 +4745,31 @@ function stepWorld(world, dt, input) {
       }
       const hpRatio = target.hp / target.maxHp;
       let wantSOffset = 0;
-      let spdMult = 1.0;
+      let spdMult = 0.96;
 
       if (cop.role === 'vulture') {
-        // VULTURE COP: lurks 28m behind until HP < 28%, then TURBOS IN TO STEAL YOUR KILL!
-        if (hpRatio > 0.28) {
-          wantSOffset = -28;
-          spdMult = ds > 28 ? 1.04 : 0.88;
+        // VULTURE COP: lurks behind until HP < 18%, then tries a moderate sprint to steal the takedown
+        if (hpRatio > 0.18) {
+          wantSOffset = -32;
+          spdMult = ds > 32 ? 0.98 : 0.85;
         } else {
           wantSOffset = 0;
-          spdMult = 1.24; // Kill-steal sprint!
-          if (Math.random() < 0.25) spawnParticles(cop.x, cop.y + 0.5, cop.z, 0x3b82f6, 1, 3);
+          spdMult = 1.10;
+          if (Math.random() < 0.20) spawnParticles(cop.x, cop.y + 0.5, cop.z, 0x3b82f6, 1, 3);
         }
       } else if (cop.role === 'bruiser') {
         wantSOffset = 0;
-        spdMult = ds > 0 ? 1.08 : 0.90;
+        spdMult = ds > 0 ? 1.00 : 0.86;
       } else {
-        // Ace Cop aggressively intercepts
+        // Ace Cop intercepts steadily without rubber-band teleporting
         wantSOffset = 0;
-        spdMult = ds > 0 ? 1.15 : 0.94;
+        spdMult = ds > 0 ? 1.05 : 0.90;
       }
 
-      const targetSpd = (ds > wantSOffset ? cop.topMs * spdMult : target.speed * 0.90);
-      cop.speed = lerp(cop.speed, clamp(targetSpd, 20, cop.topMs * 1.22), clamp(dt * 2.2, 0, 1));
-      const wantLat = (cop.role === 'vulture' && hpRatio > 0.28) ? clamp(target.lateral + 3.2, -10, 10) : target.lateral;
-      cop.lateral = lerp(cop.lateral, wantLat, clamp(dt * 2.8, 0, 1));
+      const targetSpd = (ds > wantSOffset ? cop.topMs * spdMult : target.speed * 0.88);
+      cop.speed = lerp(cop.speed, clamp(targetSpd, 20, cop.topMs * 1.08), clamp(dt * 1.8, 0, 1));
+      const wantLat = (cop.role === 'vulture' && hpRatio > 0.18) ? clamp(target.lateral + 3.4, -10, 10) : target.lateral;
+      cop.lateral = lerp(cop.lateral, wantLat, clamp(dt * 1.9, 0, 1));
     }
 
     cop.s = r.wrapS(cop.s + cop.speed * dt);
@@ -4777,31 +4780,32 @@ function stepWorld(world, dt, input) {
     for (const sk of G.spikes) {
       if (sk.roadId === cop.roadId && Math.hypot(cop.x - sk.x, cop.z - sk.z) < 3.4) {
         sk.life = 0;
-        cop.stunTimer = 3.5;
+        cop.stunTimer = 4.2;
         cop.speed *= 0.35;
         applyCopPenalty('釘刺帶陰到自己同事');
         break;
       }
     }
 
-    // Rival Cop <-> Target Collision (CAN STEAL KILL!)
-    if (cop.stunTimer <= 0 && Math.hypot(cop.x - target.x, cop.z - target.z) < 2.8) {
-      const dmg = cop.role === 'bruiser' ? 24 : (cop.role === 'vulture' ? 34 : 26);
-      cop.lateral = clamp(cop.lateral + (cop.lateral >= target.lateral ? 2.4 : -2.4), -11, 11);
-      cop.speed *= 0.84;
+    // Rival Cop <-> Target Collision (now has hit cooldown & toned-down damage so cops don't shred targets!)
+    if (cop.stunTimer <= 0 && (cop.hitCd || 0) <= 0 && Math.hypot(cop.x - target.x, cop.z - target.z) < 2.75) {
+      cop.hitCd = 1.8;
+      const dmg = cop.role === 'bruiser' ? 11 : (cop.role === 'vulture' ? 15 : 13);
+      cop.lateral = clamp(cop.lateral + (cop.lateral >= target.lateral ? 2.8 : -2.8), -11, 11);
+      cop.speed *= 0.80;
       spawnParticles(target.x, target.y + 0.9, target.z, 0x60a5fa, 8, 7);
-      damageSpeeder(target, dmg, { body: 14, paint: 12, engine: 4, tires: 2 }, cop.uid, false);
+      damageSpeeder(target, dmg, { body: 8, paint: 7, engine: 2, tires: 1 }, cop.uid, false);
     }
 
-    // Player <-> Rival Cop Collision (Gentle blocking legal; hard ram = discipline fine!)
+    // Player <-> Rival Cop Collision (Gentle blocking legal; only heavy ram triggers discipline fine!)
     if (Math.hypot(p.x - cop.x, p.z - cop.z) < 2.55) {
       const rel = Math.abs(p.speed - cop.speed) + Math.abs(p.steerAngle) * 10;
       const push = p.lateral >= cop.lateral ? 1 : -1;
-      cop.lateral = clamp(cop.lateral - push * 2.0, -11.5, 11.5);
+      cop.lateral = clamp(cop.lateral - push * 2.2, -11.5, 11.5);
       p.lateral = clamp(p.lateral + push * 1.1, -maxLat, maxLat);
-      if (rel > 18 || p.turboTimer > 0) {
-        cop.stunTimer = 2.0;
-        cop.speed *= 0.65;
+      if (rel > 26 || (p.turboTimer > 0 && rel > 16)) {
+        cop.stunTimer = 2.4;
+        cop.speed *= 0.62;
         applyCopPenalty('蓄意猛撞同事警車');
       }
       AudioSys.crash(false);
@@ -6177,10 +6181,17 @@ function bindControls() {
   document.getElementById('btnContinueFreeRoam').onclick = () => {
     document.getElementById('victoryModal').classList.add('hidden');
     document.getElementById('victoryModal').classList.remove('flex');
-    G.save.activeFleetUid = 'boss_m3gtr';
-    persistSave();
-    closeGarage();
-    showToast('👑 已駕駛傳說級 OBSIDIAN PHANTOM 警車進入自由巡邏！', 'boss', 20);
+    const impM3 = G.save.impound.find(x => x.carId === 'obsidian_phantom');
+    if (impM3) {
+      G.garageTab = 'impound';
+      G.selectedImpoundUid = impM3.uid;
+      openGarage();
+      showToast('👑 傳說級 OBSIDIAN PHANTOM 已拖進修車廠！修好即可收編成專屬警車！', 'boss', 18);
+    } else {
+      persistSave();
+      closeGarage();
+      showToast('👑 已進入無盡自由巡邏模式！', 'boss', 20);
+    }
   };
   document.getElementById('btnVictoryRestart').onclick = () => {
     wipeSave();
