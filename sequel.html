@@ -4161,6 +4161,10 @@ function finishRace(place) {
     $('btnEndKeep').onclick = () => triggerEnding('ending_3');
     return;
   }
+  if (race.isFinal && place !== 1) {
+    triggerEnding('ending_1');
+    return;
+  }
 
   let cashEarned = place === 1 ? race.rewardCash : Math.round(race.rewardCash * 0.25);
   const wonCarsHtml = [];
@@ -4357,7 +4361,7 @@ function renderRaceMenu() {
             ${bpDone ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/40">🧬 藍圖已取得</span>' : ''}
           </div>
           <div class="text-xs text-slate-300">城區：${r.district} · 獎金 <strong class="text-emerald-300">${fmtCash(r.rewardCash)}</strong> · 賽後熱度 Lv.${r.heatGain}</div>
-          <div class="text-[11px] text-cyan-300">${r.isFinal ? '⚔️ 宿命對決：被抓觸發結局 I · 奪冠後抉擇結局 II / III' : `🚗 第 1 名通吃對手車：${oppNames}${bp ? ` · 🧬 藍圖：${bp.name}` : ''}`}</div>
+          <div class="text-[11px] text-cyan-300">${r.isFinal ? '⚔️ 宿命對決：輸掉比賽或被抓皆觸發結局 I · 奪冠後抉擇結局 II / III' : `🚗 第 1 名通吃對手車：${oppNames}${bp ? ` · 🧬 藍圖：${bp.name}` : ''}`}</div>
         </div>
         <button data-race="${r.id}" ${!unlocked ? 'disabled' : ''} class="btn-start-race btn-press shrink-0 px-4 py-2.5 rounded-xl font-black text-xs cursor-pointer transition ${!unlocked ? 'bg-slate-800 text-slate-400 cursor-not-allowed' : (r.isFinal ? 'bg-fuchsia-500 hover:bg-fuchsia-400 text-slate-950' : (r.kind === 'boss' ? 'bg-amber-400 hover:bg-amber-300 text-slate-950' : 'bg-sky-400 hover:bg-sky-300 text-slate-950'))}">
           ${!unlocked ? `🔒 ${lockMsg}` : '立即開賽 →'}
@@ -4704,7 +4708,7 @@ function renderGarage() {
     }
   } else if (state.garageTab === 'story') {
     const endings = [
-      { id: 'ending_1', title: '結局 I《初代幽靈的誕生（正史）》', hint: '在最終決戰中（或駕駛 Obsidian Phantom 於 Heat Lv.5）被第一代王牌抓到' },
+      { id: 'ending_1', title: '結局 I《初代幽靈的誕生（正史）》', hint: '在最終決戰中輸掉比賽、或被第一代王牌抓到（或駕駛 Obsidian Phantom 於 Heat Lv.5 被捕）' },
       { id: 'ending_2', title: '結局 II《斷鏈者》', hint: '駕駛 Obsidian Phantom 贏得最終決戰，並在賽後選擇「銷毀」超頻核心' },
       { id: 'ending_3', title: '結局 III《黑曜接棒》', hint: '駕駛 Obsidian Phantom 贏得最終決戰，並在賽後選擇「不銷毀」超頻核心' }
     ];
@@ -5418,7 +5422,7 @@ function updateHud() {
     const mins = Math.floor(activeRace.timer / 60), secs = (activeRace.timer % 60).toFixed(1).padStart(4, '0');
     $('raceTimerHud').textContent = `${String(mins).padStart(2, '0')}:${secs}`;
     $('raceStakesHud').textContent = activeRace.race.isFinal
-      ? '⚔️ 宿命對決：奪冠選擇結局 II/III · 被抓觸發結局 I'
+      ? '⚔️ 宿命對決：奪冠選擇結局 II/III · 輸掉或被抓觸發結局 I'
       : (bustedRivals > 0
         ? `🚔 警察已搶走 ${bustedRivals} 台對手車！剩餘 ${aliveRivals} 台可搶（非第 1 愛車被搶）`
         : '🏆 第 1 名實車全收 · 🚔 警車同步搶車中 · ⚠️ 非第 1 愛車被搶');
