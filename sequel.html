@@ -396,8 +396,9 @@
         <button id="btnCloseRaceMenu" class="btn-press px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">關閉 ✕</button>
       </div>
       <div class="text-xs text-slate-300 bg-slate-900/75 border border-slate-700/60 rounded-xl px-3 py-2">
-        鐵則：奪得 <strong class="text-emerald-300">第 1 名</strong> 即可<strong class="text-amber-300">一次收編該場所有對手車輛</strong>（重複車輛自動換算現金＋研發點），並奪取對應的《幽靈計畫》核心藍圖！
+        鐵則：每個階級須先在 <strong class="text-sky-300">2 場前置小比賽</strong>奪得第 1 名，才能挑戰該區 <strong class="text-amber-300">勢力頭目戰</strong>並取得《幽靈計畫》核心藍圖；凡奪第 1 名皆可<strong class="text-emerald-300">通吃全場對手車輛</strong>！
       </div>
+      <div id="raceTierTabs" class="flex flex-wrap gap-1.5"></div>
       <div id="raceMenuList" class="flex-1 overflow-y-auto scroll-thin space-y-2.5 pr-1"></div>
     </div>
   </div>
@@ -1874,80 +1875,178 @@ const PHANTOM_BLUEPRINTS = [
 
 const RACES = [
   {
-    id: 'race_t1', tier: 1, name: 'T1 港區試車賽 · 頭目「鐵錨」',
-    district: '工業港區與貨櫃場', rewardCash: 8500, blueprintId: 'bp_chassis', heatGain: 1,
-    portal: { x: 600, z: 120 },
+    id: 'race_t1_p1', tier: 1, kind: 'prelim', name: 'T1 小比賽①：港區貨櫃衝刺賽',
+    district: '工業港區與貨櫃場', rewardCash: 5500, blueprintId: null, heatGain: 1,
+    portal: { x: 600, z: -120 },
     opponents: [
-      { carId: 'swift_r', driver: '港區車手・阿凱', speedMul: 0.90 },
-      { carId: 'drift_k', driver: '甩尾狂・小K', speedMul: 0.94 },
-      { carId: 'drift_k', driver: '👑 頭目「鐵錨」', speedMul: 0.99, paintHex: 0x06b6d4, spoiler: 'gt_carbon' }
+      { carId: 'swift_r', driver: '港區車手・阿凱', speedMul: 0.85 },
+      { carId: 'swift_r', driver: '碼頭小子・阿哲', speedMul: 0.89, paintHex: 0xfacc15 }
     ],
-    checkpoints: [
-      [600, 360], [600, 600], [840, 600], [840, 120], [840, -360], [600, -360], [600, 120]
-    ]
+    checkpoints: [[600, 120], [600, 360], [840, 360], [840, -120], [600, -120]]
   },
   {
-    id: 'race_t2', tier: 2, name: 'T2 工業區極速夜賽 · 頭目「赤紅」',
-    district: '工業港區與市中心', rewardCash: 16500, blueprintId: 'bp_engine', heatGain: 2,
+    id: 'race_t1_p2', tier: 1, kind: 'prelim', name: 'T1 小比賽②：碼頭夜影繞圈賽',
+    district: '工業港區與貨櫃場', rewardCash: 7000, blueprintId: null, heatGain: 1,
+    portal: { x: 840, z: 360 },
+    opponents: [
+      { carId: 'swift_r', driver: '飛毛腿・阿豪', speedMul: 0.89 },
+      { carId: 'drift_k', driver: '甩尾狂・小K', speedMul: 0.93 }
+    ],
+    checkpoints: [[840, 600], [600, 600], [600, 120], [840, 120], [840, 360]]
+  },
+  {
+    id: 'race_t1', tier: 1, kind: 'boss', requires: ['race_t1_p1', 'race_t1_p2'],
+    name: '👑 T1 頭目戰：港區頭目「鐵錨」',
+    district: '工業港區與貨櫃場', rewardCash: 10500, blueprintId: 'bp_chassis', heatGain: 2,
+    portal: { x: 600, z: 120 },
+    opponents: [
+      { carId: 'swift_r', driver: '港區護衛・阿凱', speedMul: 0.91 },
+      { carId: 'drift_k', driver: '港區副手・小K', speedMul: 0.95 },
+      { carId: 'drift_k', driver: '👑 頭目「鐵錨」', speedMul: 0.99, paintHex: 0x06b6d4, spoiler: 'gt_carbon' }
+    ],
+    checkpoints: [[600, 360], [600, 600], [840, 600], [840, 120], [840, -360], [600, -360], [600, 120]]
+  },
+
+  {
+    id: 'race_t2_p1', tier: 2, kind: 'prelim', name: 'T2 小比賽①：工業大道極速戰',
+    district: '工業港區與市中心', rewardCash: 11500, blueprintId: null, heatGain: 1,
+    portal: { x: 360, z: 120 },
+    opponents: [
+      { carId: 'vortex_4', driver: '拉力手・大森', speedMul: 0.90 },
+      { carId: 'sakura_gt', driver: '櫻花・美咲', speedMul: 0.94 }
+    ],
+    checkpoints: [[360, 360], [600, 360], [600, -120], [360, -120], [360, 120]]
+  },
+  {
+    id: 'race_t2_p2', tier: 2, kind: 'prelim', name: 'T2 小比賽②：高架交匯夜賽',
+    district: '工業港區與市中心', rewardCash: 14000, blueprintId: null, heatGain: 2,
+    portal: { x: 600, z: -360 },
+    opponents: [
+      { carId: 'sakura_gt', driver: '櫻花・美咲', speedMul: 0.94 },
+      { carId: 'kuro_coupe', driver: '黑曜街車・健司', speedMul: 0.98 }
+    ],
+    checkpoints: [[360, -360], [360, -600], [840, -600], [840, -120], [600, -120], [600, -360]]
+  },
+  {
+    id: 'race_t2', tier: 2, kind: 'boss', requires: ['race_t2_p1', 'race_t2_p2'],
+    name: '👑 T2 頭目戰：工業區頭目「赤紅」',
+    district: '工業港區與市中心', rewardCash: 19500, blueprintId: 'bp_engine', heatGain: 2,
     portal: { x: 360, z: -360 },
     opponents: [
       { carId: 'vortex_4', driver: '拉力手・大森', speedMul: 0.93 },
       { carId: 'sakura_gt', driver: '櫻花・美咲', speedMul: 0.97 },
       { carId: 'kuro_coupe', driver: '👑 頭目「赤紅」', speedMul: 1.02, paintHex: 0xdc2626, spoiler: 'arch_wing' }
     ],
-    checkpoints: [
-      [360, -120], [360, 360], [600, 360], [600, -120], [840, -120], [840, -600], [360, -600], [360, -360]
-    ]
+    checkpoints: [[360, -120], [360, 360], [600, 360], [600, -120], [840, -120], [840, -600], [360, -600], [360, -360]]
+  },
+
+  {
+    id: 'race_t3_p1', tier: 3, kind: 'prelim', name: 'T3 小比賽①：松林彎道試煉',
+    district: '山道彎區', rewardCash: 21000, blueprintId: null, heatGain: 2,
+    portal: { x: -600, z: 120 },
+    opponents: [
+      { carId: 'vipera_v8', driver: '毒牙・雷歐', speedMul: 0.92 },
+      { carId: 'solaris_v10', driver: '烈陽・艾倫', speedMul: 0.96 }
+    ],
+    checkpoints: [[-600, 360], [-840, 360], [-840, -120], [-600, -120], [-600, 120]]
   },
   {
-    id: 'race_t3', tier: 3, name: 'T3 山道髮夾生死戰 · 頭目「霜刃」',
-    district: '山道彎區', rewardCash: 30000, blueprintId: 'bp_aero', heatGain: 2,
+    id: 'race_t3_p2', tier: 3, kind: 'prelim', name: 'T3 小比賽②：山嶺髮夾生死線',
+    district: '山道彎區', rewardCash: 25500, blueprintId: null, heatGain: 2,
+    portal: { x: -360, z: -360 },
+    opponents: [
+      { carId: 'solaris_v10', driver: '烈陽・艾倫', speedMul: 0.96 },
+      { carId: 'nord_rs', driver: '山道幽影・凜', speedMul: 1.00 }
+    ],
+    checkpoints: [[-360, -600], [-840, -600], [-840, -360], [-600, -360], [-600, -120], [-360, -120], [-360, -360]]
+  },
+  {
+    id: 'race_t3', tier: 3, kind: 'boss', requires: ['race_t3_p1', 'race_t3_p2'],
+    name: '👑 T3 頭目戰：山道頭目「霜刃」',
+    district: '山道彎區', rewardCash: 34000, blueprintId: 'bp_aero', heatGain: 3,
     portal: { x: -600, z: -120 },
     opponents: [
       { carId: 'vipera_v8', driver: '毒牙・雷歐', speedMul: 0.95 },
       { carId: 'solaris_v10', driver: '烈陽・艾倫', speedMul: 0.99 },
       { carId: 'nord_rs', driver: '👑 頭目「霜刃」', speedMul: 1.04, paintHex: 0x38bdf8, spoiler: 'swan_neck' }
     ],
-    checkpoints: [
-      [-600, -360], [-840, -360], [-840, -840], [-360, -840], [-360, -360], [-600, -360], [-600, 360], [-840, 360], [-840, -120], [-600, -120]
-    ]
+    checkpoints: [[-600, -360], [-840, -360], [-840, -840], [-360, -840], [-360, -360], [-600, -360], [-600, 360], [-840, 360], [-840, -120], [-600, -120]]
+  },
+
+  {
+    id: 'race_t4_p1', tier: 4, kind: 'prelim', name: 'T4 小比賽①：霓虹十字街頭戰',
+    district: '商業霓虹市中心', rewardCash: 36000, blueprintId: null, heatGain: 2,
+    portal: { x: -120, z: 120 },
+    opponents: [
+      { carId: 'aero_7', driver: '風洞・克里斯', speedMul: 0.94 },
+      { carId: 'bastion_6x', driver: '鐵壁・巴頓', speedMul: 0.97 }
+    ],
+    checkpoints: [[120, 120], [120, -120], [-120, -120], [-360, -120], [-360, 120], [-120, 120]]
   },
   {
-    id: 'race_t4', tier: 4, name: 'T4 霓虹市中心大逃殺 · 頭目「夜梟」',
-    district: '商業霓虹市中心', rewardCash: 52000, blueprintId: 'bp_awd', heatGain: 3,
+    id: 'race_t4_p2', tier: 4, kind: 'prelim', name: 'T4 小比賽②：商業中樞午夜狂飆',
+    district: '商業霓虹市中心', rewardCash: 43000, blueprintId: null, heatGain: 3,
+    portal: { x: 120, z: 360 },
+    opponents: [
+      { carId: 'bastion_6x', driver: '鐵壁・巴頓', speedMul: 0.97 },
+      { carId: 'scarlet_gt', driver: '緋紅・維拉', speedMul: 1.01 }
+    ],
+    checkpoints: [[360, 360], [360, -360], [-120, -360], [-120, 360], [120, 360]]
+  },
+  {
+    id: 'race_t4', tier: 4, kind: 'boss', requires: ['race_t4_p1', 'race_t4_p2'],
+    name: '👑 T4 頭目戰：市中心頭目「夜梟」',
+    district: '商業霓虹市中心', rewardCash: 58000, blueprintId: 'bp_awd', heatGain: 3,
     portal: { x: 120, z: 120 },
     opponents: [
       { carId: 'aero_7', driver: '風洞・克里斯', speedMul: 0.96 },
-      { carId: 'bastion_6x', driver: '鐵壁・巴頓', speedMul: 0.98 },
+      { carId: 'bastion_6x', driver: '鐵壁・巴頓', speedMul: 0.99 },
       { carId: 'scarlet_gt', driver: '👑 頭目「夜梟」', speedMul: 1.05, paintHex: 0x9333ea, spoiler: 'swan_neck' }
     ],
-    checkpoints: [
-      [120, -120], [-120, -120], [-120, -360], [360, -360], [360, 360], [-360, 360], [-360, 120], [120, 120]
-    ]
+    checkpoints: [[120, -120], [-120, -120], [-120, -360], [360, -360], [360, 360], [-360, 360], [-360, 120], [120, 120]]
+  },
+
+  {
+    id: 'race_t5_p1', tier: 5, kind: 'prelim', name: 'T5 小比賽①：外環灣岸極速試煉',
+    district: '外環灣岸高速', rewardCash: 65000, blueprintId: null, heatGain: 3,
+    portal: { x: 360, z: 840 },
+    opponents: [
+      { carId: 'aether_x', driver: '蒼穹・維克多', speedMul: 0.96 },
+      { carId: 'hyperion_w16', driver: '巨神・馬可', speedMul: 0.99 }
+    ],
+    checkpoints: [[840, 840], [840, -120], [600, -120], [600, 840], [360, 840]]
   },
   {
-    id: 'race_t5', tier: 5, name: 'T5 灣岸黑名單終極賽 · 頭目「白銀」',
-    district: '外環灣岸高速', rewardCash: 95000, blueprintId: 'bp_core', heatGain: 4,
+    id: 'race_t5_p2', tier: 5, kind: 'prelim', name: 'T5 小比賽②：跨海星光長途賽',
+    district: '外環灣岸高速', rewardCash: 78000, blueprintId: null, heatGain: 3,
+    portal: { x: -360, z: -840 },
+    opponents: [
+      { carId: 'aether_x', driver: '蒼穹・維克多', speedMul: 0.98 },
+      { carId: 'hyperion_w16', driver: '巨神・馬可', speedMul: 1.02 }
+    ],
+    checkpoints: [[840, -840], [840, 360], [360, 360], [360, -840], [-360, -840]]
+  },
+  {
+    id: 'race_t5', tier: 5, kind: 'boss', requires: ['race_t5_p1', 'race_t5_p2'],
+    name: '👑 T5 頭目戰：灣岸頭目「白銀」',
+    district: '外環灣岸高速', rewardCash: 105000, blueprintId: 'bp_core', heatGain: 4,
     portal: { x: -120, z: 840 },
     opponents: [
       { carId: 'aether_x', driver: '蒼穹・維克多', speedMul: 0.98 },
       { carId: 'hyperion_w16', driver: '巨神・馬可', speedMul: 1.01 },
       { carId: 'hyperion_w16', driver: '👑 頭目「白銀」', speedMul: 1.06, paintHex: 0xf8fafc, spoiler: 'swan_neck' }
     ],
-    checkpoints: [
-      [360, 840], [840, 840], [840, 120], [840, -840], [120, -840], [-840, -840], [-840, 120], [-840, 840], [-120, 840]
-    ]
+    checkpoints: [[360, 840], [840, 840], [840, 120], [840, -840], [120, -840], [-840, -840], [-840, 120], [-840, 840], [-120, 840]]
   },
+
   {
-    id: 'race_final', tier: 6, name: '⚔️ 最終決戰：第一代王牌・宿命交會',
+    id: 'race_final', tier: 6, kind: 'final', name: '⚔️ 最終決戰：第一代王牌・宿命交會',
     district: '全城封鎖環線', rewardCash: 250000, blueprintId: null, heatGain: 5, isFinal: true,
     portal: { x: -120, z: -120 },
     opponents: [
       { carId: 'obsidian_phantom', driver: '⚡ 第一代王牌・鐵腕', speedMul: 1.04, isAceRival: true }
     ],
-    checkpoints: [
-      [120, -120], [360, -120], [360, 360], [840, 360], [840, -840], [-120, -840], [-840, -840], [-840, 600], [-360, 600], [-360, -120], [-120, -120]
-    ]
+    checkpoints: [[120, -120], [360, -120], [360, 360], [840, 360], [840, -840], [-120, -840], [-840, -840], [-840, 600], [-360, 600], [-360, -120], [-120, -120]]
   }
 ];
 
@@ -2342,6 +2441,7 @@ function createInitialSave() {
     fleet: [starter],
     activeUid: starter.uid,
     blueprints: {},
+    completedRaces: {},
     phantomBuilt: false,
     story: { seen: {}, choices: {}, endings: {} },
     stats: { racesWon: 0, carsWon: 0, carsLost: 0, escapes: 0, maxSpeed: 0 },
@@ -2363,6 +2463,13 @@ function sanitizeSave(p) {
   if (s.fleet.length === 0) s.fleet = createInitialSave().fleet;
   if (!s.fleet.some(f => f.uid === s.activeUid)) s.activeUid = s.fleet[0].uid;
   s.blueprints = (p.blueprints && typeof p.blueprints === 'object') ? p.blueprints : {};
+  s.completedRaces = (p.completedRaces && typeof p.completedRaces === 'object') ? p.completedRaces : {};
+  for (const r of RACES) {
+    if (r.blueprintId && s.blueprints[r.blueprintId]) {
+      s.completedRaces[r.id] = true;
+      if (r.requires) for (const req of r.requires) s.completedRaces[req] = true;
+    }
+  }
   s.phantomBuilt = !!p.phantomBuilt;
   const ps = (p.story && typeof p.story === 'object') ? p.story : {};
   s.story = { seen: ps.seen || {}, choices: ps.choices || {}, endings: ps.endings || {} };
@@ -2500,10 +2607,41 @@ const chase = {
   bustMeter: 0,
   cooldownMeter: 0,
   evading: false,
+  graceTimer: 0,
   blockSpawnTimer: 6
 };
 
+const patrolUnits = [];
+function spawnOnePatrol(farFromPlayer = true) {
+  const dirs = [0, Math.PI * 0.5, Math.PI, -Math.PI * 0.5];
+  for (let tries = 0; tries < 20; tries++) {
+    const onNS = Math.random() < 0.5;
+    const rc = ROAD_COORDS[Math.floor(Math.random() * ROAD_COORDS.length)];
+    const along = (Math.random() * 1440) - 720;
+    const x = onNS ? rc + (Math.random() < 0.5 ? 4.5 : -4.5) : along;
+    const z = onNS ? along : rc + (Math.random() < 0.5 ? 4.5 : -4.5);
+    const d = Math.hypot(x - player.x, z - player.z);
+    if (!farFromPlayer || (d > 115 && d < 560)) {
+      const yaw = onNS ? (Math.random() < 0.5 ? 0 : Math.PI) : (Math.random() < 0.5 ? Math.PI * 0.5 : -Math.PI * 0.5);
+      return {
+        spec: Math.random() < 0.35 ? POLICE_SPECS.interceptor : POLICE_SPECS.patrol,
+        role: Math.random() < 0.35 ? 'interceptor' : 'patrol',
+        x, z, yaw, speed: 18 + Math.random() * 8, turnCd: 2
+      };
+    }
+  }
+  return { spec: POLICE_SPECS.patrol, role: 'patrol', x: 360, z: 120, yaw: dirs[0], speed: 20, turnCd: 2 };
+}
+
+function ensurePatrolUnits(resetAll = false) {
+  if (resetAll) patrolUnits.length = 0;
+  while (patrolUnits.length < 8) {
+    patrolUnits.push(spawnOnePatrol(true));
+  }
+}
+
 let activeRace = null;
+let raceMenuTier = 1;
 let storyQueue = [];
 let activeStory = null;
 let storyLineIdx = 0;
@@ -2609,22 +2747,27 @@ function clearChase() {
   chase.bustMeter = 0;
   chase.cooldownMeter = 0;
   chase.evading = false;
+  chase.graceTimer = 0;
+  ensurePatrolUnits(true);
 }
 
-function escalateHeat(targetLevel) {
+function escalateHeat(targetLevel, opts = {}) {
   const hard = save.difficulty === 'hard';
   const nextLv = clamp(Math.max(chase.heat, targetLevel), 0, 5);
   if (nextLv > chase.heat) {
     chase.heat = nextLv;
-    toast(`🚨 通緝熱度升至 HEAT LV.${nextLv}！`, 'rose');
-    audio.beep(720, 0.18, 'square', 0.1);
+    if (!opts.silent) {
+      toast(`🚨 通緝熱度升至 HEAT LV.${nextLv}！`, 'rose');
+      audio.beep(720, 0.18, 'square', 0.1);
+    }
   }
+  if (opts.graceSec) chase.graceTimer = Math.max(chase.graceTimer, opts.graceSec);
   const desiredCops = Math.min(5, chase.heat + (hard ? 1 : 0));
   while (chase.cops.length < desiredCops) {
     const isAceSlot = chase.heat >= 5 && !chase.cops.some(c => c.isAce);
     const role = isAceSlot ? 'ace' : (chase.heat >= 4 ? 'heavy' : (chase.heat >= 2 ? 'interceptor' : 'patrol'));
-    const ang = player.yaw + Math.PI + (Math.random() - 0.5) * 1.4;
-    const dist = 58 + Math.random() * 45;
+    const ang = player.yaw + Math.PI + (Math.random() - 0.5) * 0.9;
+    const dist = (opts.postRace ? 120 : 88) + Math.random() * 48;
     chase.cops.push({
       role,
       spec: POLICE_SPECS[role],
@@ -2632,18 +2775,18 @@ function escalateHeat(targetLevel) {
       x: clamp(player.x + Math.sin(ang) * dist, -850, 850),
       z: clamp(player.z + Math.cos(ang) * dist, -850, 850),
       yaw: player.yaw,
-      speed: Math.max(40, player.speed * 0.85),
-      empCd: 6 + Math.random() * 4,
-      ramCd: 0
+      speed: Math.max(30, player.speed * 0.75),
+      empCd: 8 + Math.random() * 4,
+      ramCd: 1.5
     });
   }
   if (chase.heat >= 3 && !chase.heli.active) {
     chase.heli.active = true;
-    chase.heli.x = player.x;
-    chase.heli.z = player.z - 45;
-    chase.heli.spotX = player.x;
-    chase.heli.spotZ = player.z;
-    toast('🚁 警告！警用直升機升空，探照燈開始追蹤！', 'rose');
+    chase.heli.x = player.x - Math.sin(player.yaw) * 85;
+    chase.heli.z = player.z - Math.cos(player.yaw) * 85;
+    chase.heli.spotX = chase.heli.x;
+    chase.heli.spotZ = chase.heli.z;
+    if (!opts.silent) toast('🚁 警告！警用直升機升空，探照燈開始追蹤！', 'rose');
   }
 }
 
@@ -2825,6 +2968,21 @@ function handleBusted() {
   $('bustedModal').classList.add('flex');
 }
 
+function isRaceUnlocked(r) {
+  if (!r) return false;
+  if (r.isFinal) return getActiveEntry().carId === 'obsidian_phantom';
+  if (r.requires && r.requires.length) {
+    return r.requires.every(reqId => !!save.completedRaces[reqId]);
+  }
+  return true;
+}
+
+function getTierPrelimDone(tier) {
+  const prelims = RACES.filter(r => r.tier === tier && r.kind === 'prelim');
+  const done = prelims.filter(r => !!save.completedRaces[r.id]).length;
+  return { done, total: prelims.length };
+}
+
 function startRace(raceId) {
   const race = RACES.find(r => r.id === raceId);
   if (!race) return;
@@ -2832,9 +2990,16 @@ function startRace(raceId) {
     toast('⚠️ 最終決戰必須駕駛親手組裝的 Obsidian Phantom 出戰！', 'amber');
     return;
   }
+  if (race.requires && !isRaceUnlocked(race)) {
+    const p = getTierPrelimDone(race.tier);
+    toast(`🔒 請先在 T${race.tier} 的 2 場前置小比賽奪得第 1 名（目前 ${p.done}/${p.total}）！`, 'amber');
+    return;
+  }
   $('raceMenuModal').classList.add('hidden');
   $('raceMenuModal').classList.remove('flex');
   $('garageOverlay').classList.add('hidden');
+  $('drivingHud').classList.remove('hidden');
+  $('drivingHud').classList.add('flex');
   state.mode = 'driving';
   applyTouchVisibility();
 
@@ -2884,9 +3049,9 @@ function startRace(raceId) {
     playerPos: 1
   };
 
+  clearChase();
   if (race.isFinal) {
-    clearChase();
-    escalateHeat(5);
+    escalateHeat(5, { postRace: true, graceSec: 5.0 });
     toast('⚔️ 最終決戰開始！贏下比賽決定核心命運，若被第一代王牌抓到則觸發結局 I！', 'rose');
   } else {
     toast(`🏁 ${race.name} 開跑！奪第 1 名全拿對手車！`, 'amber');
@@ -2903,6 +3068,7 @@ function finishRace(place) {
 
   if (race.isFinal && place === 1) {
     save.stats.racesWon++;
+    save.completedRaces[race.id] = true;
     save.cash += race.rewardCash;
     saveNow();
     state.mode = 'result';
@@ -2930,9 +3096,15 @@ function finishRace(place) {
   let cashEarned = place === 1 ? race.rewardCash : Math.round(race.rewardCash * 0.25);
   const wonCarsHtml = [];
   let bpUnlocked = null;
+  let bossJustUnlocked = null;
 
   if (place === 1) {
+    const prevPrelimDone = race.kind === 'prelim' ? getTierPrelimDone(race.tier).done : 0;
     save.stats.racesWon++;
+    save.completedRaces[race.id] = true;
+    if (race.kind === 'prelim' && prevPrelimDone < 2 && getTierPrelimDone(race.tier).done >= 2) {
+      bossJustUnlocked = RACES.find(r => r.tier === race.tier && r.kind === 'boss');
+    }
     for (const op of race.opponents) {
       if (op.isAceRival) continue;
       const spec = CAR_MAP[op.carId];
@@ -2952,7 +3124,12 @@ function finishRace(place) {
       save.blueprints[race.blueprintId] = true;
       bpUnlocked = PHANTOM_BLUEPRINTS.find(b => b.id === race.blueprintId);
     }
-    escalateHeat(race.heatGain);
+    player.hp = Math.max(player.hp, Math.round(player.maxHp * 0.78));
+    player.spikeTimer = 0;
+    player.empTimer = 0;
+    chase.bustMeter = 0;
+    chase.cops = [];
+    escalateHeat(race.heatGain, { postRace: true, graceSec: 6.0, silent: true });
   }
 
   save.cash += cashEarned;
@@ -2969,8 +3146,9 @@ function finishRace(place) {
       <strong class="text-emerald-400 text-base tabular-nums">+${fmtCash(cashEarned)}</strong>
     </div>
     ${wonCarsHtml.length ? `<div class="space-y-1.5"><div class="text-xs font-bold text-cyan-300">🚗 沒收對手車輛戰利品：</div><div class="flex flex-wrap gap-1.5">${wonCarsHtml.join('')}</div></div>` : '<p class="text-xs text-slate-400">唯有奪得第 1 名才能通吃對手車輛與頭目藍圖，改裝升級後再戰吧！</p>'}
+    ${bossJustUnlocked ? `<div class="bg-amber-950/65 border border-amber-400/70 rounded-xl p-3 text-xs text-amber-200 font-bold">🔓 本區 2 場前置小比賽已全勝！已解鎖【${bossJustUnlocked.name}】！</div>` : ''}
     ${bpUnlocked ? `<div class="bg-fuchsia-950/60 border border-fuchsia-400/60 rounded-xl p-3 text-xs text-fuchsia-200 font-bold">🧬 解鎖《幽靈計畫》核心藍圖：${bpUnlocked.name}（目前 ${Object.keys(save.blueprints).length} / 5）！</div>` : ''}
-    ${place === 1 ? `<div class="text-xs text-rose-300 font-bold">🚨 賽事引擎聲已驚動警方（Heat Lv.${chase.heat}）！快甩開追捕或開進綠色安全屋！</div>` : ''}
+    ${place === 1 ? `<div class="text-xs text-rose-300 font-bold">🚨 警隊正從後方趕來（Heat Lv.${chase.heat}）！出發後享有 6 秒脫逃緩衝，踩緊油門甩開或衝進綠色安全屋！</div>` : ''}
   `;
   $('rrActions').innerHTML = `
     <button id="btnRrContinue" class="btn-press flex-1 py-3 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs sm:text-sm cursor-pointer">${place === 1 ? '踩油門甩開警察！' : '返回自由駕駛'}</button>
@@ -2982,6 +3160,11 @@ function finishRace(place) {
     $('raceResultModal').classList.add('hidden');
     $('raceResultModal').classList.remove('flex');
     state.mode = 'driving';
+    if (place === 1) {
+      player.speed = Math.max(player.speed, 36);
+      chase.bustMeter = 0;
+      chase.graceTimer = 6.0;
+    }
     applyTouchVisibility();
     if (storyQueue.length > 0) openStoryChapter(storyQueue.shift());
   };
@@ -2992,30 +3175,78 @@ function finishRace(place) {
   };
 }
 
-function openRaceMenu() {
+function openRaceMenu(tierOpt = null) {
   if (activeRace) { toast('🏁 比賽進行中！', 'amber'); return; }
+  if (tierOpt != null) {
+    raceMenuTier = tierOpt;
+  } else {
+    const bpOrder = ['bp_chassis', 'bp_engine', 'bp_aero', 'bp_awd', 'bp_core'];
+    let suggested = 1;
+    for (let i = 0; i < bpOrder.length; i++) {
+      if (save.blueprints[bpOrder[i]]) suggested = Math.min(6, i + 2);
+    }
+    raceMenuTier = suggested;
+  }
   state.mode = 'racemenu';
   applyTouchVisibility();
+  renderRaceMenu();
+  $('raceMenuModal').classList.remove('hidden');
+  $('raceMenuModal').classList.add('flex');
+}
+
+function renderRaceMenu() {
+  const tabsEl = $('raceTierTabs');
+  const tierLabels = [
+    { t: 1, lbl: 'T1 港區' }, { t: 2, lbl: 'T2 工業區' }, { t: 3, lbl: 'T3 山道' },
+    { t: 4, lbl: 'T4 市中心' }, { t: 5, lbl: 'T5 灣岸' }, { t: 6, lbl: '⚔️ 最終決戰' }
+  ];
+  tabsEl.innerHTML = tierLabels.map(item => {
+    const on = raceMenuTier === item.t;
+    const boss = RACES.find(r => r.tier === item.t && r.kind === 'boss');
+    const cleared = boss && boss.blueprintId && !!save.blueprints[boss.blueprintId];
+    return `<button data-rtier="${item.t}" class="btn-rtier btn-press px-3 py-1.5 rounded-lg text-xs cursor-pointer transition ${on ? (item.t === 6 ? 'bg-fuchsia-500 text-slate-950 font-black' : 'bg-amber-400 text-slate-950 font-black') : 'bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold'}">${item.lbl}${cleared ? ' ✓' : ''}</button>`;
+  }).join('');
+  tabsEl.querySelectorAll('.btn-rtier').forEach(b => b.onclick = () => {
+    raceMenuTier = parseInt(b.dataset.rtier, 10);
+    renderRaceMenu();
+  });
+
   const list = $('raceMenuList');
   const activeSpec = CAR_MAP[getActiveEntry().carId];
-  list.innerHTML = RACES.map(r => {
+  const tierRaces = RACES.filter(r => r.tier === raceMenuTier);
+  const pProg = raceMenuTier <= 5 ? getTierPrelimDone(raceMenuTier) : null;
+
+  list.innerHTML = (pProg ? `
+    <div class="flex items-center justify-between bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2 text-xs">
+      <span class="text-slate-300 font-bold">T${raceMenuTier} 前置小比賽完成進度</span>
+      <span class="font-black ${pProg.done >= pProg.total ? 'text-emerald-300' : 'text-amber-300'}">${pProg.done} / ${pProg.total} ${pProg.done >= pProg.total ? '（👑 頭目戰已解鎖！）' : '（須完成 2 場小比賽解鎖頭目）'}</span>
+    </div>
+  ` : '') + tierRaces.map(r => {
     const bp = r.blueprintId ? PHANTOM_BLUEPRINTS.find(b => b.id === r.blueprintId) : null;
     const bpDone = r.blueprintId && !!save.blueprints[r.blueprintId];
-    const lockedFinal = r.isFinal && activeSpec.id !== 'obsidian_phantom';
+    const raceDone = !!save.completedRaces[r.id];
+    const unlocked = isRaceUnlocked(r);
     const oppNames = r.opponents.map(o => o.isAceRival ? '第一代王牌' : CAR_MAP[o.carId].name).join(' · ');
+    const badgeCol = r.isFinal ? 'bg-fuchsia-500 text-slate-950' : (r.kind === 'boss' ? 'bg-amber-400 text-slate-950' : 'bg-sky-500 text-slate-950');
+    const badgeTxt = r.isFinal ? 'FINAL' : (r.kind === 'boss' ? `T${r.tier} BOSS` : `T${r.tier} 小比賽`);
+    let lockMsg = '';
+    if (!unlocked) {
+      lockMsg = r.isFinal ? '需組裝並駕駛 Obsidian Phantom' : `需先完成 T${r.tier} 兩場小比賽 (${pProg ? pProg.done : 0}/2)`;
+    }
     return `
-      <div class="rounded-xl p-3.5 bg-slate-900/85 border ${r.isFinal ? 'border-fuchsia-400/70' : 'border-slate-700/70'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="rounded-xl p-3.5 bg-slate-900/85 border ${r.isFinal ? 'border-fuchsia-400/70' : (r.kind === 'boss' ? (unlocked ? 'border-amber-400/70' : 'border-slate-800 opacity-85') : 'border-slate-700/70')} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[11px] font-black px-1.5 py-0.5 rounded ${r.isFinal ? 'bg-fuchsia-500 text-slate-950' : 'bg-amber-500 text-slate-950'}">${r.isFinal ? 'FINAL' : 'T' + r.tier}</span>
+            <span class="text-[11px] font-black px-1.5 py-0.5 rounded ${badgeCol}">${badgeTxt}</span>
             <span class="text-sm font-black text-white">${r.name}</span>
-            ${bpDone ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">✓ 藍圖已取得</span>' : ''}
+            ${raceDone ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">✓ 已奪冠</span>' : ''}
+            ${bpDone ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/40">🧬 藍圖已取得</span>' : ''}
           </div>
-          <div class="text-xs text-slate-300">城區：${r.district} · 獎金 <strong class="text-emerald-300">${fmtCash(r.rewardCash)}</strong> · 熱度 +Lv.${r.heatGain}</div>
-          <div class="text-[11px] text-cyan-300">${r.isFinal ? '⚔️ 宿命對決：被抓觸發結局 I · 奪冠後抉擇結局 II / III' : `🚗 對手戰利品：${oppNames}${bp ? ` · 藍圖：${bp.name}` : ''}`}</div>
+          <div class="text-xs text-slate-300">城區：${r.district} · 獎金 <strong class="text-emerald-300">${fmtCash(r.rewardCash)}</strong> · 賽後熱度 Lv.${r.heatGain}</div>
+          <div class="text-[11px] text-cyan-300">${r.isFinal ? '⚔️ 宿命對決：被抓觸發結局 I · 奪冠後抉擇結局 II / III' : `🚗 第 1 名通吃對手車：${oppNames}${bp ? ` · 🧬 藍圖：${bp.name}` : ''}`}</div>
         </div>
-        <button data-race="${r.id}" ${lockedFinal ? 'disabled' : ''} class="btn-start-race btn-press shrink-0 px-4 py-2.5 rounded-xl font-black text-xs cursor-pointer transition ${lockedFinal ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : (r.isFinal ? 'bg-fuchsia-500 hover:bg-fuchsia-400 text-slate-950' : 'bg-amber-400 hover:bg-amber-300 text-slate-950')}">
-          ${lockedFinal ? '需組裝並駕駛 Obsidian Phantom' : '立即開賽 →'}
+        <button data-race="${r.id}" ${!unlocked ? 'disabled' : ''} class="btn-start-race btn-press shrink-0 px-4 py-2.5 rounded-xl font-black text-xs cursor-pointer transition ${!unlocked ? 'bg-slate-800 text-slate-400 cursor-not-allowed' : (r.isFinal ? 'bg-fuchsia-500 hover:bg-fuchsia-400 text-slate-950' : (r.kind === 'boss' ? 'bg-amber-400 hover:bg-amber-300 text-slate-950' : 'bg-sky-400 hover:bg-sky-300 text-slate-950'))}">
+          ${!unlocked ? `🔒 ${lockMsg}` : '立即開賽 →'}
         </button>
       </div>
     `;
@@ -3023,8 +3254,6 @@ function openRaceMenu() {
   list.querySelectorAll('.btn-start-race').forEach(btn => {
     btn.onclick = () => startRace(btn.dataset.race);
   });
-  $('raceMenuModal').classList.remove('hidden');
-  $('raceMenuModal').classList.add('flex');
 }
 
 function openGarage(tab = 'fleet') {
@@ -3509,15 +3738,59 @@ function updateDriving(dt) {
     save.stats.maxSpeed = Math.round(Math.abs(speedKmh));
   }
 
-  if (!activeRace && chase.heat === 0 && Math.abs(speedKmh) > 250 && Math.random() < dt * (save.difficulty === 'hard' ? 0.14 : 0.06)) {
-    escalateHeat(1);
-    toast('🚨 超速雷達鎖定！特勤巡邏車開始追捕！', 'rose');
-  }
-
   updateRaceLogic(dt);
+  if (state.mode !== 'driving') return;
+  updatePatrolUnits(dt, speedKmh);
   updatePoliceLogic(dt, st);
 
   audio.update(speedKmh, nitroOn, turboOn, chase.heat, state.time, true);
+}
+
+function updatePatrolUnits(dt, playerSpeedKmh) {
+  ensurePatrolUnits(false);
+  for (let i = patrolUnits.length - 1; i >= 0; i--) {
+    const p = patrolUnits[i];
+    p.x += Math.sin(p.yaw) * p.speed * dt;
+    p.z += Math.cos(p.yaw) * p.speed * dt;
+    p.turnCd = Math.max(0, p.turnCd - dt);
+
+    if (p.x < -850 || p.x > 850 || p.z < -850 || p.z > 850) {
+      p.yaw = wrapAngle(p.yaw + Math.PI);
+      p.x = clamp(p.x, -845, 845);
+      p.z = clamp(p.z, -845, 845);
+      p.turnCd = 3;
+    } else if (p.turnCd <= 0) {
+      const nearX = ROAD_COORDS.some(rc => Math.abs(p.x - rc) < 6);
+      const nearZ = ROAD_COORDS.some(rc => Math.abs(p.z - rc) < 6);
+      if (nearX && nearZ && Math.random() < 0.45) {
+        p.yaw = wrapAngle(p.yaw + (Math.random() < 0.5 ? Math.PI * 0.5 : -Math.PI * 0.5));
+        p.turnCd = 4.5;
+      }
+    }
+
+    const d = Math.hypot(player.x - p.x, player.z - p.z);
+    if (d > 780) {
+      patrolUnits[i] = spawnOnePatrol(true);
+      continue;
+    }
+    if (chase.heat === 0 && !activeRace && ((d < 46 && Math.abs(playerSpeedKmh) > 130) || d < 9.5)) {
+      patrolUnits.splice(i, 1);
+      chase.cops.push({
+        role: p.role,
+        spec: p.spec,
+        isAce: false,
+        x: p.x,
+        z: p.z,
+        yaw: Math.atan2(player.x - p.x, player.z - p.z),
+        speed: Math.max(26, Math.abs(player.speed) * 0.8),
+        empCd: 8,
+        ramCd: 1.5
+      });
+      escalateHeat(1, { graceSec: 2.5 });
+      toast('🚨 巡邏警車發現違規飆車！鳴笛展開追捕！', 'rose');
+      break;
+    }
+  }
 }
 
 function updateRaceLogic(dt) {
@@ -3688,14 +3961,24 @@ function updatePoliceLogic(dt, playerSt) {
     if (Math.hypot(player.x - h.spotX, player.z - h.spotZ) < 11) inHeliSpot = true;
   }
 
+  if (chase.graceTimer > 0) {
+    chase.graceTimer = Math.max(0, chase.graceTimer - dt);
+  }
+
   const speedKmh = Math.abs(player.speed * 3.6);
-  if (player.hp <= 0) {
-    chase.bustMeter = 100;
-  } else if (closeCops > 0 && speedKmh < 58) {
-    const rate = (22 + closeCops * 9) * (hard ? 1.35 : 1.0) / playerSt.bustResist;
+  if (player.hp <= 0 && Math.abs(player.speed) > 14) {
+    player.speed = lerp(player.speed, Math.sign(player.speed) * 13.5, dt * 3);
+  }
+
+  if (chase.graceTimer > 0) {
+    chase.bustMeter = 0;
+  } else if (player.hp <= 0 && closestDist < 34) {
+    chase.bustMeter = Math.min(100, chase.bustMeter + 38 * dt);
+  } else if (closeCops > 0 && speedKmh < 38) {
+    const rate = (14 + closeCops * 6) * (hard ? 1.30 : 1.0) / playerSt.bustResist;
     chase.bustMeter = Math.min(100, chase.bustMeter + rate * dt);
   } else {
-    chase.bustMeter = Math.max(0, chase.bustMeter - 26 * dt);
+    chase.bustMeter = Math.max(0, chase.bustMeter - 28 * dt);
   }
 
   if (chase.bustMeter >= 100) {
@@ -3758,7 +4041,9 @@ function updateHud() {
   $('heatCard').classList.toggle('hidden', !inChase);
   if (inChase) {
     $('heatLevelBadge').textContent = `HEAT LV.${chase.heat}`;
-    $('heatStatusText').textContent = chase.evading ? '甩開視線中…' : '警方圍捕中！';
+    $('heatStatusText').textContent = chase.graceTimer > 0
+      ? `脫逃緩衝 ${chase.graceTimer.toFixed(1)}s`
+      : (chase.evading ? '甩開視線中…' : '警方圍捕中！');
     $('heatCopsText').textContent = `警車 ${chase.cops.length}`;
     $('heatHeliBadge').classList.toggle('hidden', !chase.heli.active);
     $('heatAceBadge').classList.toggle('hidden', chase.heat < 5);
@@ -3784,7 +4069,7 @@ function updateHud() {
   $('safeHousePrompt').classList.toggle('hidden', !nearSh || !!activeRace);
   if (nearSh) $('safeHousePrompt').textContent = `🏠 ${nearSh.name}：點擊或按 G 進入車庫${chase.heat > 0 ? '並消星' : ''}`;
 
-  const nearPortal = !activeRace ? RACES.find(r => Math.hypot(player.x - r.portal.x, player.z - r.portal.z) < 30) : null;
+  const nearPortal = !activeRace ? RACES.find(r => isRaceUnlocked(r) && Math.hypot(player.x - r.portal.x, player.z - r.portal.z) < 30) : null;
   $('portalPrompt').classList.toggle('hidden', !nearPortal);
   if (nearPortal) $('portalPrompt').textContent = `🏁 ${nearPortal.name}：點擊或按 R 開賽`;
 
@@ -3818,9 +4103,10 @@ function drawMinimap() {
   }
   if (!activeRace) {
     for (const r of RACES) {
+      if (!isRaceUnlocked(r)) continue;
       const [mx, my] = toMap(r.portal.x, r.portal.z);
-      miniCtx.fillStyle = r.isFinal ? '#e879f9' : '#facc15';
-      miniCtx.beginPath(); miniCtx.arc(mx, my, 4, 0, Math.PI * 2); miniCtx.fill();
+      miniCtx.fillStyle = r.isFinal ? '#e879f9' : (r.kind === 'boss' ? '#facc15' : '#38bdf8');
+      miniCtx.beginPath(); miniCtx.arc(mx, my, r.kind === 'boss' || r.isFinal ? 4.5 : 3.2, 0, Math.PI * 2); miniCtx.fill();
     }
   } else {
     const cps = activeRace.race.checkpoints;
@@ -3845,6 +4131,11 @@ function drawMinimap() {
     }
   }
 
+  for (const p of patrolUnits) {
+    const [mx, my] = toMap(p.x, p.z);
+    miniCtx.fillStyle = '#60a5fa';
+    miniCtx.beginPath(); miniCtx.arc(mx, my, 3, 0, Math.PI * 2); miniCtx.fill();
+  }
   for (const cop of chase.cops) {
     const [mx, my] = toMap(cop.x, cop.z);
     miniCtx.fillStyle = (Math.floor(state.time * 8) % 2 === 0) ? '#ef4444' : '#3b82f6';
@@ -3972,12 +4263,18 @@ function render3DScene(env) {
     }
   } else {
     for (const r of RACES) {
+      if (!isRaceUnlocked(r)) continue;
       if (Math.hypot(r.portal.x - player.x, r.portal.z - player.z) > 360) continue;
       Mat4.fromTransform(m, r.portal.x, 0, r.portal.z, 0, 0, 0, 0.85, 0.85, 0.85);
-      renderer.drawMesh(staticMeshes.gate, m, r.isFinal ? [1.0, 0.4, 1.0] : [1.0, 0.9, 0.35]);
+      renderer.drawMesh(staticMeshes.gate, m, r.isFinal ? [1.0, 0.4, 1.0] : (r.kind === 'boss' ? [1.0, 0.85, 0.25] : [0.3, 0.85, 1.0]));
     }
   }
 
+  for (const p of patrolUnits) {
+    if (Math.hypot(p.x - player.x, p.z - player.z) > 420) continue;
+    Mat4.fromTransform(m, p.x, 0.08, p.z, p.yaw, 0, 0, 1, 1, 1);
+    renderer.drawMesh(getCarMeshCached(p.spec, {}, true), m);
+  }
   for (const cop of chase.cops) {
     Mat4.fromTransform(m, cop.x, 0.08, cop.z, cop.yaw, 0, 0, 1, 1, 1);
     renderer.drawMesh(getCarMeshCached(cop.spec, {}, true), m);
@@ -4245,6 +4542,7 @@ SaveStore.readIdb().then(raw => {
 
 bindEvents();
 syncPlayerStats(true);
+ensurePatrolUnits(true);
 updateTitleUI();
 
 let lastTs = null;
