@@ -1285,7 +1285,8 @@ class MeshBuilder {
       hardRings,
       colFn: opts.colFn || null,
       vertColFn: opts.vertColFn || null,
-      tileFn: (i, j) => {
+      tileFn: (i, j, t0) => {
+        if (opts.hoodCarbon && t0 >= 0.65 && t0 <= 0.96 && j >= 6 && j <= 9) return TEX.CARBON;
         if ((j >= 2 && j <= sideTopJ) || (j >= sideLeftMinJ && j <= 13)) return sideTile;
         return topTile;
       },
@@ -1947,7 +1948,7 @@ const CAR_CATALOG = [
   { id: 'valkyrie_rs', name: 'Valkyrie RS', tier: 5, price: 380000, topSpeed: 416, accel: 108, handling: 1.38, hp: 640, weight: 1.15, color: 0xf1f5f9, secondary: 0x10b981, style: 'valkyrie', desc: '戰鬥機氣泡座艙＋中央直立魚鰭＋倒掛巨型主動尾翼。' },
   { id: 'chiron_x', name: 'Chiron X', tier: 5, price: 460000, topSpeed: 436, accel: 114, handling: 1.30, hp: 760, weight: 1.48, color: 0x1d4ed8, secondary: 0x0f172a, style: 'chironx', desc: '銀色 C 字側拱＋馬蹄格柵＋貫穿超寬紅線尾燈。' },
 
-  { id: 'obsidian_phantom', name: 'Obsidian Phantom', tier: 6, price: 850000, topSpeed: 468, accel: 126, handling: 1.46, hp: 920, weight: 1.42, color: 0xcbd5e1, secondary: 0x1d4ed8, style: 'phantom', desc: '《幽靈計畫》銀底皇家藍斜切寬體戰車＋碳纖百葉蓋＋側出雙排氣＋神經超頻核心！' }
+  { id: 'obsidian_phantom', name: 'Obsidian Phantom', tier: 6, price: 2500000, topSpeed: 468, accel: 126, handling: 1.46, hp: 920, weight: 1.42, color: 0xcbd5e1, secondary: 0x1d4ed8, style: 'phantom', desc: '《幽靈計畫》銀底皇家藍斜切寬體戰車＋碳纖百葉蓋＋側出雙排氣＋神經超頻核心！' }
 ];
 const CAR_MAP = Object.fromEntries(CAR_CATALOG.map(c => [c.id, c]));
 
@@ -1967,25 +1968,11 @@ const POLICE_SPECS = {
 };
 
 function buildCarMesh(renderer, spec, custom = {}, isPolice = false) {
-  const opts = { isPolice, paintHex: custom.paintHex };
-  const b = new MeshBuilder();
-  const _origOrganicBody = b.addOrganicBody.bind(b);
-  b.addOrganicBody = (st, col, o = {}) => {
-    const no = Object.assign({}, o);
-    if (livery === 'slash') { no.sideTile = TEX.SLASH; no.sideUpToShoulder = true; }
-    else if (livery === 'checker') { no.sideTile = TEX.CHECKER; no.sideUpToShoulder = true; }
-    else if (livery === 'phantom') { no.sideTile = TEX.PHANTOM; no.sideUpToShoulder = true; }
-    else if (livery === 'carbon_hood') { no.topTile = TEX.CARBON; }
-    else if (livery === 'stripes' && !no.colFn && !no.vertColFn) {
-      const bRgb = Array.isArray(col) ? col : hexToRgb(col);
-      const sRgb = hexToRgb(primary === 0xf8fafc ? 0x1d4ed8 : 0xf8fafc);
-      no.colFn = (i, j) => (j >= 7 && j <= 9) ? sRgb : bRgb;
-    }
-    return _origOrganicBody(st, col, no);
-  };
-  const livery = (!isPolice && spec.style !== 'phantom') ? (custom.livery || 'none') : 'none';
-  const customSpoiler = (!isPolice && custom.spoiler && custom.spoiler !== 'stock') ? custom.spoiler : null;
-  const customCol = opts.paintHex != null ? opts.paintHex : spec.color;
+  const isPhantom = (spec.style === 'phantom' || spec.id === 'obsidian_phantom');
+  const effCustom = (isPolice || isPhantom) ? {} : (custom || {});
+  const livery = effCustom.livery || 'none';
+  const customSpoiler = (effCustom.spoiler && effCustom.spoiler !== 'stock') ? effCustom.spoiler : null;
+  const customCol = effCustom.paintHex != null ? effCustom.paintHex : spec.color;
   const primary = isPolice && spec.style === 'crown' ? 0xf8fafc : customCol;
   const sec = spec.secondary || 0x111827;
   const dark = 0x111827;
@@ -1993,6 +1980,52 @@ function buildCarMesh(renderer, spec, custom = {}, isPolice = false) {
   const glass = 0xcbd5e1;
   const chrome = 0xe2e8f0;
   const headCol = 0xffffff;
+  const stripeHex = (primary === 0xf8fafc || primary === 0xe2e8f0) ? 0x1d4ed8 : 0xf8fafc;
+
+  const b = new MeshBuilder();
+  const _origOrganicBody = b.addOrganicBody.bind(b);
+  b.addOrganicBody = (st, col, o = {}) => {
+    if (!o.wheels || o.topTile === TEX.GLASS || o.sideTile === TEX.GLASS || livery === 'none') {
+      return _origOrganicBody(st, col, o);
+    }
+    const no = Object.assign({}, o);
+    let bodyCol = col;
+    if (livery === 'slash') {
+      no.sideTile = TEX.SLASH;
+      no.sideUpToShoulder = true;
+    } else if (livery === 'checker') {
+      no.sideTile = TEX.CHECKER;
+      no.sideUpToShoulder = true;
+    } else if (livery === 'phantom') {
+      bodyCol = 0xf1f5f9;
+      no.sideTile = TEX.PHANTOM;
+      no.sideUpToShoulder = true;
+      no.vertColFn = null;
+    } else if (livery === 'carbon_hood') {
+      no.hoodCarbon = true;
+      if (!no.vertColFn) {
+        const origColFn = no.colFn;
+        const bRgb = Array.isArray(bodyCol) ? bodyCol : hexToRgb(bodyCol);
+        const cRgb = hexToRgb(0x64748b);
+        no.colFn = (i, j, t0, t1, yAvg, zAvg) => {
+          if (t0 >= 0.65 && t0 <= 0.96 && j >= 6 && j <= 9) return cRgb;
+          return origColFn ? origColFn(i, j, t0, t1, yAvg, zAvg) : bRgb;
+        };
+      }
+    } else if (livery === 'stripes' && !no.colFn && !no.vertColFn) {
+      const bRgb = Array.isArray(bodyCol) ? bodyCol : hexToRgb(bodyCol);
+      const sRgb = hexToRgb(stripeHex);
+      no.colFn = (i, j, t0) => ((j === 7 || j === 8) && t0 >= 0.04 && t0 <= 0.96) ? sRgb : bRgb;
+    }
+    return _origOrganicBody(st, bodyCol, no);
+  };
+  const _origGreenhouse = b.addOrganicGreenhouse.bind(b);
+  b.addOrganicGreenhouse = (cfg) => {
+    if (livery === 'stripes' && !cfg.bubble && cfg.roofCol !== glass && cfg.roofStripeCol == null) {
+      return _origGreenhouse(Object.assign({}, cfg, { roofStripeCol: stripeHex, roofStripeW: 0.42 }));
+    }
+    return _origGreenhouse(cfg);
+  };
   const drlCol = 0xe0f2fe;
   const tailCol = 0xff3040;
   const style = spec.style;
@@ -2025,7 +2058,7 @@ function buildCarMesh(renderer, spec, custom = {}, isPolice = false) {
   };
 
   const add4Wheels = (xOff, zF, zR, r = 0.36, w = 0.28, rim = chrome, cal = 0xdc2626, rimStyle = '5spoke') => {
-    if (custom.rimHex != null) rim = custom.rimHex;
+    if (effCustom.rimHex != null) rim = effCustom.rimHex;
     b.addWheel(-xOff, r, zF, r, w, rim, cal, rimStyle);
     b.addWheel( xOff, r, zF, r, w, rim, cal, rimStyle);
     b.addWheel(-xOff, r, zR, r, w, rim, cal, rimStyle);
@@ -2101,10 +2134,12 @@ function buildCarMesh(renderer, spec, custom = {}, isPolice = false) {
     b.addAeroMirrors(0.97, 0.87, 0.64, dark);
     b.addConformalStrip(-0.58,  0.58, 0.37, 2.20, 0.18, 0.94, 0.19, 0.06, 'front', 0xcbd5e1, 0, TEX.GRILLE);
     b.addBox(0, 0.51, 2.21, 0.15, 0.11, 0.05, 0xdc2626, 0.5);
-    for (const sx of [-1, 1]) {
-      b.addCurvedTube([[sx * 0.74, 0.80, -1.84], [sx * 0.78, 1.08, -1.94], [sx * 0.76, 1.32, -1.96]], 0.030, 0.060, 6, carbon, 0, TEX.CARBON);
+    if (!customSpoiler) {
+      for (const sx of [-1, 1]) {
+        b.addCurvedTube([[sx * 0.74, 0.80, -1.84], [sx * 0.78, 1.08, -1.94], [sx * 0.76, 1.32, -1.96]], 0.030, 0.060, 6, carbon, 0, TEX.CARBON);
+      }
+      b.addAirfoilWing(1.33, -1.96, 1.68, 0.28, 0.05, -7, primary, TEX.PAINT, primary, 0.22);
     }
-    b.addAirfoilWing(1.33, -1.96, 1.68, 0.28, 0.05, -7, primary, TEX.PAINT, primary, 0.22);
     b.addConformalStrip(-0.82, -0.42, 0.53, 2.18, 0.18, 0.94, 0.11, 0.06, 'front', headCol, 0.95, TEX.HEADLIGHT);
     b.addConformalStrip( 0.42,  0.82, 0.53, 2.18, 0.18, 0.94, 0.11, 0.06, 'front', headCol, 0.95, TEX.HEADLIGHT);
     b.addConformalStrip(-0.82, -0.40, 0.63, -2.07, -0.14, 0.94, 0.14, 0.06, 'rear', tailCol, 0.95, TEX.TAILLIGHT);
@@ -2135,7 +2170,7 @@ function buildCarMesh(renderer, spec, custom = {}, isPolice = false) {
     });
     addAeroKit(-2.14, 2.18, 1.94, 0.16, 0.20, -0.15, -1.32, 1.34);
     b.addAeroMirrors(0.93, 0.79, 0.48, primary);
-    b.addAirfoilWing(0.81, -2.06, 1.64, 0.22, 0.045, -18, carbon, TEX.CARBON);
+    if (!customSpoiler) b.addAirfoilWing(0.81, -2.06, 1.64, 0.22, 0.045, -18, carbon, TEX.CARBON);
     b.addConformalStrip(-0.54,  0.54, 0.34, 2.24, 0.20, 0.90, 0.16, 0.06, 'front', 0xcbd5e1, 0, TEX.GRILLE);
     b.addConformalStrip(-0.80, -0.42, 0.50, 2.21, 0.20, 0.90, 0.11, 0.06, 'front', headCol, 0.95, TEX.HEADLIGHT);
     b.addConformalStrip( 0.42,  0.80, 0.50, 2.21, 0.20, 0.90, 0.11, 0.06, 'front', headCol, 0.95, TEX.HEADLIGHT);
@@ -2213,10 +2248,12 @@ function buildCarMesh(renderer, spec, custom = {}, isPolice = false) {
     });
     addAeroKit(-2.24, 2.26, 2.02, 0.18, 0.18, -0.14, -1.36, 1.38);
     b.addAeroMirrors(0.97, 0.90, 0.64, primary);
-    for (const sx of [-1, 1]) {
-      b.addCurvedTube([[sx * 0.82, 0.82, -1.96], [sx * 0.84, 1.08, -2.04], [sx * 0.83, 1.30, -2.06]], 0.034, 0.070, 6, primary, 0);
+    if (!customSpoiler) {
+      for (const sx of [-1, 1]) {
+        b.addCurvedTube([[sx * 0.82, 0.82, -1.96], [sx * 0.84, 1.08, -2.04], [sx * 0.83, 1.30, -2.06]], 0.034, 0.070, 6, primary, 0);
+      }
+      b.addAirfoilWing(1.31, -2.06, 1.74, 0.28, 0.04, -5, primary, TEX.PAINT, primary, 0.26);
     }
-    b.addAirfoilWing(1.31, -2.06, 1.74, 0.28, 0.04, -5, primary, TEX.PAINT, primary, 0.26);
     b.addConformalStrip(-0.54,  0.54, 0.44, 2.32, 0.18, 0.96, 0.19, 0.06, 'front', 0xcbd5e1, 0, TEX.GRILLE);
     b.addConformalStrip(-0.84, -0.44, 0.57, 2.29, 0.18, 0.96, 0.13, 0.06, 'front', headCol, 0.95, TEX.HEADLIGHT);
     b.addConformalStrip( 0.44,  0.84, 0.57, 2.29, 0.18, 0.96, 0.13, 0.06, 'front', headCol, 0.95, TEX.HEADLIGHT);
@@ -2246,15 +2283,17 @@ function buildCarMesh(renderer, spec, custom = {}, isPolice = false) {
     });
     addAeroKit(-2.22, 2.28, 1.98, 0.16, 0.22, -0.20, -1.30, 1.38);
     b.addAeroMirrors(0.95, 0.83, 0.40, primary);
-    b.addCurvedTube([
-      [-0.86, 0.74, -1.76],
-      [-0.82, 0.96, -1.88],
-      [-0.64, 1.15, -1.96],
-      [ 0.00, 1.20, -1.99],
-      [ 0.64, 1.15, -1.96],
-      [ 0.82, 0.96, -1.88],
-      [ 0.86, 0.74, -1.76]
-    ], 0.048, 0.125, 10, primary, 0);
+    if (!customSpoiler) {
+      b.addCurvedTube([
+        [-0.86, 0.74, -1.76],
+        [-0.82, 0.96, -1.88],
+        [-0.64, 1.15, -1.96],
+        [ 0.00, 1.20, -1.99],
+        [ 0.64, 1.15, -1.96],
+        [ 0.82, 0.96, -1.88],
+        [ 0.86, 0.74, -1.76]
+      ], 0.048, 0.125, 10, primary, 0);
+    }
     b.addConformalStrip(-0.56,  0.56, 0.35, 2.34, 0.22, 0.96, 0.17, 0.06, 'front', 0xe2e8f0, 0, TEX.GRILLE);
     b.addConformalStrip(-0.77, -0.40, 0.54, 2.27, 0.26, 0.92, 0.125, 0.055, 'front', headCol, 0.95, TEX.HEADLIGHT);
     b.addConformalStrip( 0.40,  0.77, 0.54, 2.27, 0.26, 0.92, 0.125, 0.055, 'front', headCol, 0.95, TEX.HEADLIGHT);
@@ -2264,10 +2303,11 @@ function buildCarMesh(renderer, spec, custom = {}, isPolice = false) {
       b.addCylinder(x, 0.60, tz, 0.064, 0.064, 0.05, 14, 'z', tailCol, 1.0);
     }
     b.addExhaustTip(0.58, 0.26, -2.29, 0.095, 0.24, 'z', chrome);
-    b.addWheel(-0.92, 0.36,  1.38, 0.36, 0.29, chrome, 0xef4444, 'deepdish');
-    b.addWheel( 0.92, 0.36,  1.38, 0.36, 0.29, chrome, 0xef4444, 'deepdish');
-    b.addWheel(-0.96, 0.36, -1.30, 0.36, 0.31, chrome, 0xef4444, 'deepdish');
-    b.addWheel( 0.96, 0.36, -1.30, 0.36, 0.31, chrome, 0xef4444, 'deepdish');
+    const rjRim = effCustom.rimHex != null ? effCustom.rimHex : chrome;
+    b.addWheel(-0.92, 0.36,  1.38, 0.36, 0.29, rjRim, 0xef4444, 'deepdish');
+    b.addWheel( 0.92, 0.36,  1.38, 0.36, 0.29, rjRim, 0xef4444, 'deepdish');
+    b.addWheel(-0.96, 0.36, -1.30, 0.36, 0.31, rjRim, 0xef4444, 'deepdish');
+    b.addWheel( 0.96, 0.36, -1.30, 0.36, 0.31, rjRim, 0xef4444, 'deepdish');
     addPoliceKit(1.29, -0.38, 2.32, 2.04);
 
   } else if (style === 'autobahn') {
@@ -2298,7 +2338,7 @@ function buildCarMesh(renderer, spec, custom = {}, isPolice = false) {
     b.addConformalStrip( 0.44,  0.84, 0.55, 2.36, 0.18, 0.94, 0.11, 0.06, 'front', drlCol, 0.95, TEX.HEADLIGHT);
     b.addConformalStrip(-0.86, -0.40, 0.62, -2.35, -0.14, 0.96, 0.12, 0.06, 'rear', tailCol, 0.95, TEX.TAILLIGHT);
     b.addConformalStrip( 0.40,  0.86, 0.62, -2.35, -0.14, 0.96, 0.12, 0.06, 'rear', tailCol, 0.95, TEX.TAILLIGHT);
-    b.addAirfoilWing(0.84, -2.26, 1.66, 0.15, 0.035, -14, carbon, TEX.CARBON);
+    if (!customSpoiler) b.addAirfoilWing(0.84, -2.26, 1.66, 0.15, 0.035, -14, carbon, TEX.CARBON);
     for (const x of [-0.54, -0.38, 0.38, 0.54]) b.addExhaustTip(x, 0.25, -2.36, 0.052, 0.16, 'z', chrome);
     add4Wheels(0.93, 1.42, -1.38, 0.36, 0.28, 0x475569, 0x3b82f6, 'yspoke');
     addPoliceKit(1.33, -0.25, 2.36, 2.02);
@@ -2328,8 +2368,10 @@ function buildCarMesh(renderer, spec, custom = {}, isPolice = false) {
     b.addConformalStrip(-0.56,  0.56, 0.43, 2.41, 0.18, 0.98, 0.29, 0.06, 'front', 0xe2e8f0, 0, TEX.GRILLE);
     b.addConformalStrip(-0.88, -0.50, 0.58, 2.38, 0.18, 0.98, 0.14, 0.06, 'front', headCol, 0.95, TEX.HEADLIGHT);
     b.addConformalStrip( 0.50,  0.88, 0.58, 2.38, 0.18, 0.98, 0.14, 0.06, 'front', headCol, 0.95, TEX.HEADLIGHT);
-    for (const sx of [-1, 1]) b.addCurvedTube([[sx * 0.74, 0.84, -2.14], [sx * 0.75, 1.02, -2.20]], 0.034, 0.062, 6, primary, 0);
-    b.addAirfoilWing(1.03, -2.20, 1.82, 0.26, 0.035, -5, primary, TEX.PAINT);
+    if (!customSpoiler) {
+      for (const sx of [-1, 1]) b.addCurvedTube([[sx * 0.74, 0.84, -2.14], [sx * 0.75, 1.02, -2.20]], 0.034, 0.062, 6, primary, 0);
+      b.addAirfoilWing(1.03, -2.20, 1.82, 0.26, 0.035, -5, primary, TEX.PAINT);
+    }
     for (const [lx, lr] of [[-0.74, 0.125], [-0.45, 0.098], [0.45, 0.098], [0.74, 0.125]]) {
       const tz = -2.39 + 0.14 * Math.pow(Math.abs(lx) / 1.00, 2);
       b.addCylinder(lx, 0.66, tz + 0.015, lr + 0.022, lr + 0.022, 0.05, 16, 'z', dark, 0);
@@ -2428,15 +2470,17 @@ function buildCarMesh(renderer, spec, custom = {}, isPolice = false) {
       b.addCylinder(sx * 0.72, 0.56, 2.05, 0.114, 0.114, 0.11, 18, 'z', headCol, 1.0);
     }
     b.addConformalStrip(-0.92, 0.92, 0.59, -2.33, -0.22, 0.98, 0.075, 0.06, 'rear', tailCol, 1.0);
-    for (const sx of [-1, 1]) {
-      b.addCurvedTube([
-        [sx * 0.44, 0.76, -1.86],
-        [sx * 0.45, 1.18, -1.96],
-        [sx * 0.45, 1.39, -2.02],
-        [sx * 0.45, 1.34, -2.08]
-      ], 0.028, 0.068, 7, carbon, 0, TEX.CARBON);
+    if (!customSpoiler) {
+      for (const sx of [-1, 1]) {
+        b.addCurvedTube([
+          [sx * 0.44, 0.76, -1.86],
+          [sx * 0.45, 1.18, -1.96],
+          [sx * 0.45, 1.39, -2.02],
+          [sx * 0.45, 1.34, -2.08]
+        ], 0.028, 0.068, 7, carbon, 0, TEX.CARBON);
+      }
+      b.addAirfoilWing(1.33, -2.10, 2.02, 0.34, 0.055, -8, carbon, TEX.CARBON, sec, 0.30);
     }
-    b.addAirfoilWing(1.33, -2.10, 2.02, 0.34, 0.055, -8, carbon, TEX.CARBON, sec, 0.30);
     b.addExhaustTip(-0.11, 0.25, -2.33, 0.060, 0.16, 'z', chrome);
     b.addExhaustTip( 0.11, 0.25, -2.33, 0.060, 0.16, 'z', chrome);
     add4Wheels(0.94, 1.38, -1.34, 0.36, 0.29, sec, 0xeab308, 'yspoke');
@@ -2468,7 +2512,7 @@ function buildCarMesh(renderer, spec, custom = {}, isPolice = false) {
     b.addConformalStrip( 0.46,  0.82, 0.44, 2.33, 0.34, 0.92, 0.05, 0.06, 'front', drlCol, 1.0);
     b.addConformalStrip(-0.88, -0.40, 0.56, -2.35, -0.20, 0.98, 0.055, 0.06, 'rear', tailCol, 1.0);
     b.addConformalStrip( 0.40,  0.88, 0.56, -2.35, -0.20, 0.98, 0.055, 0.06, 'rear', tailCol, 1.0);
-    b.addAirfoilWing(0.79, -2.18, 1.66, 0.24, 0.04, -10, carbon, TEX.CARBON);
+    if (!customSpoiler) b.addAirfoilWing(0.79, -2.18, 1.66, 0.24, 0.04, -10, carbon, TEX.CARBON);
     b.addExhaustTip(-0.26, 0.54, -2.36, 0.068, 0.16, 'z', chrome);
     b.addExhaustTip( 0.26, 0.54, -2.36, 0.068, 0.16, 'z', chrome);
     add4Wheels(0.96, 1.40, -1.36, 0.36, 0.30, 0x334155, 0xf97316, 'yspoke');
@@ -2509,10 +2553,10 @@ function buildCarMesh(renderer, spec, custom = {}, isPolice = false) {
     }
     b.addConformalStrip(-0.96, -0.60, 0.96, -2.74, -0.05, 1.08, 0.22, 0.06, 'rear', tailCol, 0.95, TEX.TAILLIGHT);
     b.addConformalStrip( 0.60,  0.96, 0.96, -2.74, -0.05, 1.08, 0.22, 0.06, 'rear', tailCol, 0.95, TEX.TAILLIGHT);
-    const r = 0.48, w = 0.34;
+    const r = 0.48, w = 0.34, tRim = effCustom.rimHex != null ? effCustom.rimHex : 0x64748b;
     for (const z of [1.85, -0.78, -1.95]) {
-      b.addWheel(-1.05, r, z, r, w, 0x64748b, 0xef4444, 'offroad');
-      b.addWheel( 1.05, r, z, r, w, 0x64748b, 0xef4444, 'offroad');
+      b.addWheel(-1.05, r, z, r, w, tRim, 0xef4444, 'offroad');
+      b.addWheel( 1.05, r, z, r, w, tRim, 0xef4444, 'offroad');
     }
     addPoliceKit(2.00, 0.35, 3.00, 2.26, true);
 
@@ -2576,15 +2620,17 @@ function buildCarMesh(renderer, spec, custom = {}, isPolice = false) {
       { z: -1.55, yBot: 0.76, yTop: 1.24, wBot: 0.08, wMid: 0.08, wTop: 0.03, crown: 0.01 },
       { z: -0.82, yBot: 0.86, yTop: 1.14, wBot: 0.10, wMid: 0.10, wTop: 0.04, crown: 0.01 }
     ], primary, { slices: 10, topTile: TEX.PAINT, sideTile: TEX.PAINT, roundEnds: false });
-    for (const sx of [-1, 1]) {
-      b.addCurvedTube([
-        [sx * 0.46, 0.78, -1.96],
-        [sx * 0.48, 1.28, -2.10],
-        [sx * 0.48, 1.54, -2.18],
-        [sx * 0.48, 1.48, -2.24]
-      ], 0.032, 0.075, 7, carbon, 0, TEX.CARBON);
+    if (!customSpoiler) {
+      for (const sx of [-1, 1]) {
+        b.addCurvedTube([
+          [sx * 0.46, 0.78, -1.96],
+          [sx * 0.48, 1.28, -2.10],
+          [sx * 0.48, 1.54, -2.18],
+          [sx * 0.48, 1.48, -2.24]
+        ], 0.032, 0.075, 7, carbon, 0, TEX.CARBON);
+      }
+      b.addAirfoilWing(1.47, -2.25, 2.14, 0.38, 0.065, -9, carbon, TEX.CARBON, sec, 0.34);
     }
-    b.addAirfoilWing(1.47, -2.25, 2.14, 0.38, 0.065, -9, carbon, TEX.CARBON, sec, 0.34);
     b.addConformalStrip(-0.84, -0.44, 0.45, 2.38, 0.36, 0.92, 0.09, 0.08, 'front', drlCol, 0.95, TEX.HEADLIGHT);
     b.addConformalStrip( 0.44,  0.84, 0.45, 2.38, 0.36, 0.92, 0.09, 0.08, 'front', drlCol, 0.95, TEX.HEADLIGHT);
     b.addConformalStrip(-0.88, -0.38, 0.55, -2.44, -0.22, 1.00, 0.10, 0.06, 'rear', tailCol, 0.95, TEX.TAILLIGHT);
@@ -2712,24 +2758,59 @@ function buildCarMesh(renderer, spec, custom = {}, isPolice = false) {
     addPoliceKit(1.35, -0.25, 2.40, 2.08);
   }
 
-  if (customSpoiler) {
-    const wY = style === 'titan6x6' ? 1.85 : 0.86;
-    const wZ = -2.14;
+  if (customSpoiler && !isPhantom) {
+    const SPOILER_DECK = {
+      crown:     { y: 0.83, z: -2.26, span: 1.78 },
+      hatch:     { y: 0.86, z: -1.92, span: 1.76 },
+      coupe86:   { y: 0.78, z: -2.02, span: 1.72 },
+      muscle:    { y: 0.88, z: -2.24, span: 1.88 },
+      rally:     { y: 0.87, z: -2.08, span: 1.82 },
+      ryujin:    { y: 0.79, z: -2.04, span: 1.82 },
+      autobahn:  { y: 0.84, z: -2.16, span: 1.82 },
+      kaiju:     { y: 0.89, z: -2.18, span: 1.90 },
+      venom:     { y: 0.75, z: -2.12, span: 1.88 },
+      toro:      { y: 0.76, z: -2.16, span: 1.92 },
+      stuttgart: { y: 0.79, z: -2.08, span: 1.86 },
+      apex720:   { y: 0.75, z: -2.14, span: 1.86 },
+      titan6x6:  { y: 1.30, z: -2.48, span: 2.04 },
+      rosso:     { y: 0.74, z: -2.18, span: 1.90 },
+      valkyrie:  { y: 0.77, z: -2.20, span: 1.94 },
+      chironx:   { y: 0.82, z: -2.10, span: 1.94 }
+    };
+    const dk = SPOILER_DECK[style] || { y: 0.82, z: -2.10, span: 1.82 };
+    const wY = dk.y, wZ = dk.z, span = dk.span;
     if (customSpoiler === 'ducktail') {
-      b.addAirfoilWing(wY + 0.06, wZ, 1.72, 0.22, 0.02, 18, primary, TEX.PAINT, null);
+      b.addAirfoilWing(wY + 0.04, wZ - 0.04, span * 0.94, 0.22, 0.035, -18, primary, TEX.PAINT, null);
     } else if (customSpoiler === 'gt_carbon') {
-      b.addAirfoilWing(wY + 0.36, wZ, 2.06, 0.34, 0.04, 8, carbon, TEX.CARBON, primary, 0.28);
-      for (const sx of [-1, 1]) b.addBox(sx * 0.44, wY + 0.18, wZ + 0.04, 0.04, 0.34, 0.18, dark, 0);
-    } else if (customSpoiler === 'swan_neck') {
-      b.addAirfoilWing(wY + 0.44, wZ - 0.02, 2.12, 0.38, 0.05, 10, carbon, TEX.CARBON, 0x38bdf8, 0.32);
+      b.addAirfoilWing(wY + 0.37, wZ - 0.04, span * 1.08, 0.34, 0.045, -8, carbon, TEX.CARBON, primary, 0.28);
       for (const sx of [-1, 1]) {
-        b.addCurvedTube([[sx * 0.38, wY, wZ + 0.16], [sx * 0.38, wY + 0.48, wZ + 0.08], [sx * 0.38, wY + 0.44, wZ - 0.02]], 0.028, 0.042, 6, dark, 0);
+        b.addCurvedTube([
+          [sx * span * 0.28, wY - 0.05, wZ + 0.08],
+          [sx * span * 0.28, wY + 0.16, wZ + 0.02],
+          [sx * span * 0.28, wY + 0.36, wZ - 0.04]
+        ], 0.026, 0.062, 6, dark, 0);
+      }
+    } else if (customSpoiler === 'swan_neck') {
+      b.addAirfoilWing(wY + 0.46, wZ - 0.06, span * 1.12, 0.36, 0.055, -9, carbon, TEX.CARBON, 0x38bdf8, 0.32);
+      for (const sx of [-1, 1]) {
+        b.addCurvedTube([
+          [sx * span * 0.24, wY - 0.05, wZ + 0.14],
+          [sx * span * 0.24, wY + 0.32, wZ + 0.06],
+          [sx * span * 0.24, wY + 0.52, wZ - 0.01],
+          [sx * span * 0.24, wY + 0.46, wZ - 0.06]
+        ], 0.028, 0.068, 7, carbon, 0, TEX.CARBON);
       }
     } else if (customSpoiler === 'arch_wing') {
-      b.addAirfoilWing(wY + 0.28, wZ, 1.94, 0.28, 0.09, 6, primary, TEX.PAINT, null);
-      for (const sx of [-1, 1]) {
-        b.addCurvedTube([[sx * 0.90, wY - 0.02, wZ + 0.06], [sx * 0.92, wY + 0.28, wZ]], 0.042, 0.09, 6, primary, 0);
-      }
+      const hw = span * 0.46;
+      b.addCurvedTube([
+        [-hw,        wY - 0.04, wZ + 0.16],
+        [-hw * 0.94, wY + 0.20, wZ + 0.06],
+        [-hw * 0.72, wY + 0.38, wZ - 0.02],
+        [ 0,         wY + 0.42, wZ - 0.05],
+        [ hw * 0.72, wY + 0.38, wZ - 0.02],
+        [ hw * 0.94, wY + 0.20, wZ + 0.06],
+        [ hw,        wY - 0.04, wZ + 0.16]
+      ], 0.045, 0.120, 10, primary, 0);
     }
   }
   return b.build(renderer, false);
@@ -2882,6 +2963,7 @@ const PHANTOM_BLUEPRINTS = [
   { id: 'bp_awd',     tier: 4, name: '全時電控四驅', boss: '市中心頭目「夜梟」', desc: '毫秒級扭力分配，過彎與彈射起步毫無空轉。' },
   { id: 'bp_core',    tier: 5, name: '神經同步超頻核心', boss: '灣岸頭目「白銀」', desc: '《幽靈計畫》禁忌核心：解除速度與神經反應的一切上限。' }
 ];
+const PHANTOM_BUILD_COST = 2500000;
 
 const RACES = [
   {
@@ -4249,7 +4331,7 @@ function finishRace(place) {
       : `<div class="bg-rose-950/75 border border-rose-500/70 rounded-xl p-3 space-y-1.5 text-xs text-rose-100">
           <div class="font-black text-rose-300">🚨 地下賭車生死約：未奪第 1 名，車輛遭贏家開走！</div>
           <div>你出賽的 <strong class="text-white">${lostCarSpec ? lostCarSpec.name : '愛車'}</strong> 已從車庫永久移交給本場冠軍！</div>
-          ${lostCarSpec && lostCarSpec.id === 'obsidian_phantom' ? '<div class="text-fuchsia-300 font-bold">🧬 因你已集齊 5 份藍圖，可隨時回車庫「幽靈研發台」免費重新組裝 Obsidian Phantom！</div>' : ''}
+          ${lostCarSpec && lostCarSpec.id === 'obsidian_phantom' ? `<div class="text-fuchsia-300 font-bold">🧬 因你已集齊 5 份藍圖，可隨時回車庫「幽靈研發台」花費 ${fmtCash(PHANTOM_BUILD_COST)} 重新組裝 Obsidian Phantom！</div>` : ''}
           ${emergencyLoaner ? '<div class="text-emerald-300 font-bold">🔧 防卡死支援：車庫已空，Apex 研發部免費補發一台 Hachi GT 助你東山再起！</div>' : `<div class="text-cyan-300">目前已自動切換至剩餘車輛：<strong>${CAR_MAP[getActiveEntry().carId].name}</strong></div>`}
         </div>`}
     ${bossJustUnlocked ? `<div class="bg-amber-950/65 border border-amber-400/70 rounded-xl p-3 text-xs text-amber-200 font-bold">🔓 本區 2 場前置小比賽已全勝！已解鎖【${bossJustUnlocked.name}】！</div>` : ''}
@@ -4473,68 +4555,80 @@ function renderGarage() {
       renderGarage();
     });
   } else if (state.garageTab === 'style') {
+    const isPhantomLocked = (entry.carId === 'obsidian_phantom');
     body.innerHTML = `
-      <div class="bg-slate-900/85 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
-        <div class="flex justify-between text-xs"><strong class="text-white">🎨 車身烤漆（12 色，改漆 $500）</strong><span class="text-slate-400">即時 3D 預覽</span></div>
-        <div class="grid grid-cols-4 sm:grid-cols-6 gap-2">
-          ${PAINTS.map(pt => `
-            <button data-paint="${pt.hex}" class="btn-paint btn-press p-1.5 rounded-lg border-2 ${entry.custom.paintHex === pt.hex ? 'border-sky-400 bg-sky-500/20' : 'border-slate-700 bg-slate-950/60'} flex flex-col items-center gap-1 cursor-pointer">
-              <span class="w-7 h-7 rounded-full border border-white/30" style="background:#${pt.hex.toString(16).padStart(6, '0')}"></span>
-              <span class="text-[10px] text-slate-200 font-bold">${pt.name}</span>
-            </button>
-          `).join('')}
+      ${isPhantomLocked ? `
+        <div class="bg-gradient-to-br from-slate-900 via-indigo-950/75 to-slate-900 border-2 border-sky-400/50 rounded-xl p-5 text-center space-y-2.5">
+          <div class="text-2xl">🔒</div>
+          <div class="text-sm font-black text-sky-300 tracking-wide">傳奇特裝原型車・外觀已鎖定</div>
+          <div class="text-xs text-slate-300 leading-relaxed max-w-md mx-auto">
+            <strong>Obsidian Phantom</strong> 採用《幽靈計畫》專屬銀底皇家藍寬體塗裝、定製競技尾翼、專屬網狀輪圈與幽靈藍焰尾氣，為保持原型機完整性，<strong>無法進行任何外觀改裝</strong>。
+          </div>
+          <div class="text-[11px] text-amber-300 font-bold">💡 提示：你仍可在「🔧 性能改裝」強化引擎、氮氣、渦輪與裝甲！</div>
         </div>
-      </div>
-
-      <div class="bg-slate-900/85 border border-slate-700/70 rounded-xl p-3.5 space-y-2">
-        <strong class="text-xs text-white block">🏁 車身拉花樣式</strong>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          ${LIVERIES.map(lv => {
-            const locked = lv.requiresPhantom && !save.phantomBuilt && entry.carId !== 'obsidian_phantom';
-            const on = entry.custom.livery === lv.id;
-            return `<button data-livery="${lv.id}" data-price="${lv.price}" ${locked ? 'disabled' : ''} class="btn-livery btn-press p-2 rounded-lg border text-left text-xs cursor-pointer ${on ? 'border-sky-400 bg-sky-500/20 text-white font-black' : (locked ? 'border-slate-800 bg-slate-950/40 text-slate-600 cursor-not-allowed' : 'border-slate-700 bg-slate-950/60 text-slate-200 hover:border-slate-500')}">
-              <div>${lv.name}</div>
-              <div class="text-[10px] text-emerald-300 mt-0.5">${locked ? '研發幽靈解鎖' : (on ? '已套用' : fmtCash(lv.price))}</div>
-            </button>`;
-          }).join('')}
-        </div>
-      </div>
-
-      <div class="bg-slate-900/85 border border-slate-700/70 rounded-xl p-3.5 space-y-2">
-        <strong class="text-xs text-white block">🪽 空力尾翼樣式</strong>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          ${SPOILERS.map(sp => {
-            const on = entry.custom.spoiler === sp.id;
-            return `<button data-spoiler="${sp.id}" data-price="${sp.price}" class="btn-spoiler btn-press p-2 rounded-lg border text-left text-xs cursor-pointer ${on ? 'border-sky-400 bg-sky-500/20 text-white font-black' : 'border-slate-700 bg-slate-950/60 text-slate-200 hover:border-slate-500'}">
-              <div>${sp.name}</div>
-              <div class="text-[10px] text-emerald-300 mt-0.5">${on ? '已安裝' : fmtCash(sp.price)}</div>
-            </button>`;
-          }).join('')}
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div class="bg-slate-900/85 border border-slate-700/70 rounded-xl p-3.5 space-y-2">
-          <strong class="text-xs text-white block">🛞 輪圈烤漆</strong>
-          <div class="flex flex-wrap gap-1.5">
-            ${RIM_COLORS.map(rm => `
-              <button data-rim="${rm.hex}" data-price="${rm.price}" class="btn-rim btn-press px-2.5 py-1.5 rounded-lg border text-[11px] font-bold flex items-center gap-1.5 cursor-pointer ${entry.custom.rimHex === rm.hex ? 'border-sky-400 bg-sky-500/20 text-white' : 'border-slate-700 bg-slate-950/60 text-slate-300'}">
-                <span class="w-3 h-3 rounded-full border border-white/40" style="background:#${rm.hex.toString(16).padStart(6, '0')}"></span>${rm.name}
+      ` : `
+        <div class="bg-slate-900/85 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex justify-between text-xs"><strong class="text-white">🎨 車身烤漆（12 色，改漆 $500）</strong><span class="text-slate-400">即時 3D 預覽</span></div>
+          <div class="grid grid-cols-4 sm:grid-cols-6 gap-2">
+            ${PAINTS.map(pt => `
+              <button data-paint="${pt.hex}" class="btn-paint btn-press p-1.5 rounded-lg border-2 ${entry.custom.paintHex === pt.hex ? 'border-sky-400 bg-sky-500/20' : 'border-slate-700 bg-slate-950/60'} flex flex-col items-center gap-1 cursor-pointer">
+                <span class="w-7 h-7 rounded-full border border-white/30" style="background:#${pt.hex.toString(16).padStart(6, '0')}"></span>
+                <span class="text-[10px] text-slate-200 font-bold">${pt.name}</span>
               </button>
             `).join('')}
           </div>
         </div>
+
         <div class="bg-slate-900/85 border border-slate-700/70 rounded-xl p-3.5 space-y-2">
-          <strong class="text-xs text-white block">🔥 氮氣尾焰色</strong>
-          <div class="flex flex-wrap gap-1.5">
-            ${FLAME_COLORS.map(fl => `
-              <button data-flame="${fl.hex}" data-price="${fl.price}" class="btn-flame btn-press px-2.5 py-1.5 rounded-lg border text-[11px] font-bold flex items-center gap-1.5 cursor-pointer ${entry.custom.flameHex === fl.hex ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-slate-700 bg-slate-950/60 text-slate-300'}">
-                <span class="w-3 h-3 rounded-full" style="background:#${fl.hex.toString(16).padStart(6, '0')}"></span>${fl.name}
-              </button>
-            `).join('')}
+          <strong class="text-xs text-white block">🏁 車身拉花樣式</strong>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            ${LIVERIES.map(lv => {
+              const locked = lv.requiresPhantom && !save.phantomBuilt && entry.carId !== 'obsidian_phantom';
+              const on = entry.custom.livery === lv.id;
+              return `<button data-livery="${lv.id}" data-price="${lv.price}" ${locked ? 'disabled' : ''} class="btn-livery btn-press p-2 rounded-lg border text-left text-xs cursor-pointer ${on ? 'border-sky-400 bg-sky-500/20 text-white font-black' : (locked ? 'border-slate-800 bg-slate-950/40 text-slate-600 cursor-not-allowed' : 'border-slate-700 bg-slate-950/60 text-slate-200 hover:border-slate-500')}">
+                <div>${lv.name}</div>
+                <div class="text-[10px] text-emerald-300 mt-0.5">${locked ? '研發幽靈解鎖' : (on ? '已套用' : fmtCash(lv.price))}</div>
+              </button>`;
+            }).join('')}
           </div>
         </div>
-      </div>
+
+        <div class="bg-slate-900/85 border border-slate-700/70 rounded-xl p-3.5 space-y-2">
+          <strong class="text-xs text-white block">🪽 空力尾翼樣式</strong>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            ${SPOILERS.map(sp => {
+              const on = entry.custom.spoiler === sp.id;
+              return `<button data-spoiler="${sp.id}" data-price="${sp.price}" class="btn-spoiler btn-press p-2 rounded-lg border text-left text-xs cursor-pointer ${on ? 'border-sky-400 bg-sky-500/20 text-white font-black' : 'border-slate-700 bg-slate-950/60 text-slate-200 hover:border-slate-500'}">
+                <div>${sp.name}</div>
+                <div class="text-[10px] text-emerald-300 mt-0.5">${on ? '已安裝' : fmtCash(sp.price)}</div>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="bg-slate-900/85 border border-slate-700/70 rounded-xl p-3.5 space-y-2">
+            <strong class="text-xs text-white block">🛞 輪圈烤漆</strong>
+            <div class="flex flex-wrap gap-1.5">
+              ${RIM_COLORS.map(rm => `
+                <button data-rim="${rm.hex}" data-price="${rm.price}" class="btn-rim btn-press px-2.5 py-1.5 rounded-lg border text-[11px] font-bold flex items-center gap-1.5 cursor-pointer ${entry.custom.rimHex === rm.hex ? 'border-sky-400 bg-sky-500/20 text-white' : 'border-slate-700 bg-slate-950/60 text-slate-300'}">
+                  <span class="w-3 h-3 rounded-full border border-white/40" style="background:#${rm.hex.toString(16).padStart(6, '0')}"></span>${rm.name}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="bg-slate-900/85 border border-slate-700/70 rounded-xl p-3.5 space-y-2">
+            <strong class="text-xs text-white block">🔥 氮氣尾焰色</strong>
+            <div class="flex flex-wrap gap-1.5">
+              ${FLAME_COLORS.map(fl => `
+                <button data-flame="${fl.hex}" data-price="${fl.price}" class="btn-flame btn-press px-2.5 py-1.5 rounded-lg border text-[11px] font-bold flex items-center gap-1.5 cursor-pointer ${entry.custom.flameHex === fl.hex ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-slate-700 bg-slate-950/60 text-slate-300'}">
+                  <span class="w-3 h-3 rounded-full" style="background:#${fl.hex.toString(16).padStart(6, '0')}"></span>${fl.name}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `}
 
       <div class="bg-slate-900/85 border border-slate-700/70 rounded-xl p-3.5 space-y-2">
         <strong class="text-xs text-white block">🌤️ 城市時段與天氣鎖定</strong>
@@ -4546,6 +4640,7 @@ function renderGarage() {
     `;
 
     const buyStyle = (cost, fn) => {
+      if (isPhantomLocked) { toast('🔒 Obsidian Phantom 無法進行任何外觀改裝！', 'rose'); return; }
       if (save.cash < cost) { toast('💸 研發資金不足！先去跑場地下賽吧！', 'rose'); return; }
       save.cash -= cost; fn(); saveNow(); audio.beep(740, 0.12); renderGarage();
     };
@@ -4657,6 +4752,7 @@ function renderGarage() {
     const hasPhantom = save.fleet.some(f => f.carId === 'obsidian_phantom');
     const ready = bpCount >= 5 && !hasPhantom;
     const isRebuild = ready && save.phantomBuilt;
+    const canAfford = save.cash >= PHANTOM_BUILD_COST;
     body.innerHTML = `
       <div class="bg-gradient-to-br from-slate-900 via-indigo-950/70 to-slate-900 border border-fuchsia-400/50 rounded-xl p-4 space-y-3">
         <div class="flex items-center justify-between">
@@ -4665,7 +4761,7 @@ function renderGarage() {
             <div class="text-lg font-black text-white mt-0.5">Obsidian Phantom (T6)</div>
           </div>
           <div class="text-right">
-            <div class="text-xs text-slate-400">藍圖收集進度</div>
+            <div class="text-xs text-slate-400">藍圖進度 · 組裝費 <strong class="text-amber-300">${fmtCash(PHANTOM_BUILD_COST)}</strong></div>
             <div class="text-xl font-black text-fuchsia-300 tabular-nums">${bpCount} / 5</div>
           </div>
         </div>
@@ -4686,13 +4782,18 @@ function renderGarage() {
             `;
           }).join('')}
         </div>
-        ${ready ? `<button id="btnBuildPhantom" class="btn-press w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-400 via-fuchsia-400 to-amber-300 text-slate-950 font-black text-sm cursor-pointer shadow-xl">${isRebuild ? '🧬 重新組裝 OBSIDIAN PHANTOM（5 藍圖免費復原）' : '🧬 正式組裝 OBSIDIAN PHANTOM！'}</button>`
+        ${ready ? `<button id="btnBuildPhantom" class="btn-press w-full py-3.5 rounded-xl font-black text-sm cursor-pointer shadow-xl ${canAfford ? 'bg-gradient-to-r from-sky-400 via-fuchsia-400 to-amber-300 text-slate-950' : 'bg-slate-800 text-slate-300 border border-rose-500/50'}">${isRebuild ? `🧬 重新組裝 OBSIDIAN PHANTOM（${fmtCash(PHANTOM_BUILD_COST)}）` : `🧬 正式組裝 OBSIDIAN PHANTOM（${fmtCash(PHANTOM_BUILD_COST)}）`}${canAfford ? '' : ` · 還差 ${fmtCash(PHANTOM_BUILD_COST - save.cash)}`}</button>`
           : (hasPhantom ? `<div class="text-xs text-emerald-300 font-bold bg-emerald-950/50 border border-emerald-500/40 rounded-lg p-3">✓ Obsidian Phantom 已研發完工！切換駕駛它並從「🏁 賽事」發起【最終決戰：第一代王牌】以解鎖 3 大結局！</div>`
-            : `<div class="text-xs text-slate-300 bg-slate-950/60 rounded-lg p-3">請透過右上角「🏁 賽事」完成 T1–T5 前置小比賽並擊敗五大頭目，湊齊 5 項核心藍圖即可免費親手組裝 Obsidian Phantom！</div>`)}
+            : `<div class="text-xs text-slate-300 bg-slate-950/60 rounded-lg p-3">請透過右上角「🏁 賽事」完成 T1–T5 前置小比賽並擊敗五大頭目，湊齊 5 項核心藍圖並準備 <strong class="text-amber-300">${fmtCash(PHANTOM_BUILD_COST)}</strong> 研發資金，即可親手組裝 Obsidian Phantom！</div>`)}
       </div>
     `;
     if (ready) {
       $('btnBuildPhantom').onclick = () => {
+        if (save.cash < PHANTOM_BUILD_COST) {
+          toast(`💸 組裝 Obsidian Phantom 需要 ${fmtCash(PHANTOM_BUILD_COST)}（目前還差 ${fmtCash(PHANTOM_BUILD_COST - save.cash)}）！`, 'rose');
+          return;
+        }
+        save.cash -= PHANTOM_BUILD_COST;
         const ph = createCarEntry('obsidian_phantom');
         const firstBuild = !save.phantomBuilt;
         save.fleet.push(ph);
@@ -4701,7 +4802,7 @@ function renderGarage() {
         syncPlayerStats(true);
         saveNow();
         audio.beep(980, 0.35, 'sawtooth', 0.14);
-        toast(firstBuild ? '🧬 Obsidian Phantom 正式下線！！' : '🧬 已透過 5 份藍圖重新組裝 Obsidian Phantom！', 'amber');
+        toast(firstBuild ? `🧬 花費 ${fmtCash(PHANTOM_BUILD_COST)}，Obsidian Phantom 正式下線！！` : `🧬 已花費 ${fmtCash(PHANTOM_BUILD_COST)} 重新組裝 Obsidian Phantom！`, 'amber');
         if (firstBuild) openStoryChapter(STORY_CHAPTERS.find(c => c.id === 'ch7'), () => openGarage('phantom'));
         else renderGarage();
       };
@@ -5683,7 +5784,7 @@ function render3DScene(env) {
     renderer.drawMesh(getCarMeshCached(activeSpec, activeEntry.custom, false), m);
 
     if (nitroOn) {
-      const fRgb = hexToRgb(activeEntry.custom.flameHex || 0x38bdf8);
+      const fRgb = hexToRgb(activeEntry.carId === 'obsidian_phantom' ? 0x38bdf8 : (activeEntry.custom.flameHex || 0x38bdf8));
       const lenScale = (turboOn ? 2.4 : 1.2) + Math.sin(state.time * 42) * 0.35;
       const sinY = Math.sin(visYaw), cosY = Math.cos(visYaw);
       for (const side of [-0.52, 0.52]) {
