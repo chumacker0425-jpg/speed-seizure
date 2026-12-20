@@ -190,6 +190,18 @@
             <span>🚁 警用直升機空中鎖定</span>
             <span id="heatAceBadge" class="hidden text-rose-400">⚡ 第一代王牌親征！</span>
           </div>
+          <div id="heatWeaponBadge" class="text-[11px] font-bold text-amber-200 bg-slate-950/75 border border-amber-500/35 rounded-lg px-2 py-1 truncate">
+            🔥 警用武裝：渦輪加速
+          </div>
+          <div id="copEmpWrap" class="hidden space-y-0.5">
+            <div class="flex justify-between text-[11px] font-black text-cyan-300">
+              <span>⚡ 警告！警方 EMP 鎖定中！</span>
+              <span id="copEmpPct" class="tabular-nums">0%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-400/70">
+              <div id="copEmpFill" class="h-full bg-gradient-to-r from-cyan-400 to-fuchsia-400" style="width:0%"></div>
+            </div>
+          </div>
           <div id="bustBarWrap" class="space-y-0.5">
             <div class="flex justify-between text-[11px] font-bold">
               <span id="bustBarLabel" class="text-rose-300">🚨 逮捕條（滿條＝沒收愛車！）</span>
@@ -293,6 +305,10 @@
             <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-amber-500/30">
               <div id="hudTurboBar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300" style="width:100%"></div>
             </div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] pt-0.5 border-t border-slate-800/80">
+            <span class="text-emerald-300 font-bold">🛡️ 武器干擾</span>
+            <span id="hudJammerText" class="font-mono font-bold text-slate-300 tabular-nums">LV.0 (0% 減傷)</span>
           </div>
         </div>
 
@@ -2827,6 +2843,30 @@ function buildArrowMesh(renderer) {
   return b.build(renderer);
 }
 
+function buildWaveRingMesh(renderer) {
+  const b = new MeshBuilder();
+  const segs = 28;
+  for (let i = 0; i < segs; i++) {
+    const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+    const r0 = 0.84, r1 = 1.0;
+    b.pushQuad(
+      [Math.cos(a0) * r0, 0.25, Math.sin(a0) * r0],
+      [Math.cos(a1) * r0, 0.25, Math.sin(a1) * r0],
+      [Math.cos(a1) * r1, 0.25, Math.sin(a1) * r1],
+      [Math.cos(a0) * r1, 0.25, Math.sin(a0) * r1],
+      0xffffff, 1.0, true
+    );
+    b.pushQuad(
+      [Math.cos(a0) * r1, 0.10, Math.sin(a0) * r1],
+      [Math.cos(a1) * r1, 0.10, Math.sin(a1) * r1],
+      [Math.cos(a1) * r1, 0.95, Math.sin(a1) * r1],
+      [Math.cos(a0) * r1, 0.95, Math.sin(a0) * r1],
+      0xffffff, 0.95, true
+    );
+  }
+  return b.build(renderer);
+}
+
 
 const WEATHER_PRESETS = [
   { id: 'day',    label: '☀ 晴朗白晝', sunDir: [0.55, 0.85, 0.35], sunCol: [1.05, 1.00, 0.92], skyCol: [0.58, 0.78, 1.00], groundCol: [0.30, 0.32, 0.36], fog: [0.58, 0.74, 0.92], fogDensity: 0.0011, rain: false },
@@ -3401,6 +3441,8 @@ function createCarEntry(carId, customOverride = {}) {
   };
 }
 
+const JAMMER_COSTS = [4000, 9000, 18000, 35000, 65000];
+
 function createInitialSave() {
   const starter = createCarEntry('hachi_gt');
   starter.uid = 'starter_proto';
@@ -3409,6 +3451,7 @@ function createInitialSave() {
     cash: 3500,
     difficulty: 'normal',
     weatherLock: null,
+    jammerLevel: 0,
     fleet: [starter],
     activeUid: starter.uid,
     blueprints: {},
@@ -3425,6 +3468,7 @@ function sanitizeSave(p) {
   const s = Object.assign(createInitialSave(), p);
   s.cash = Number.isFinite(+s.cash) ? Math.max(0, Math.round(+s.cash)) : 3500;
   s.difficulty = s.difficulty === 'hard' ? 'hard' : 'normal';
+  s.jammerLevel = clamp(Math.round(+p.jammerLevel || 0), 0, 5);
   s.fleet = p.fleet.map(f => {
     if (!f) return null;
     const cid = LEGACY_CAR_MIGRATION[f.carId] || f.carId;
@@ -3544,7 +3588,8 @@ const staticMeshes = {
   gate: buildCheckpointGateMesh(renderer),
   safeHouse: buildSafeHouseBeaconMesh(renderer),
   ramp: buildJumpRampMesh(renderer),
-  arrow: buildArrowMesh(renderer)
+  arrow: buildArrowMesh(renderer),
+  waveRing: buildWaveRingMesh(renderer)
 };
 
 const state = {
@@ -3579,6 +3624,8 @@ const chase = {
   cops: [],
   roadblocks: [],
   spikes: [],
+  fxRings: [],
+  empLockMax: 0,
   heli: { active: false, x: 0, y: 30, z: 0, yaw: 0, spotX: 0, spotZ: 0 },
   bustMeter: 0,
   cooldownMeter: 0,
@@ -3717,12 +3764,36 @@ function triggerTurboOverdrive() {
   toast('⚡ 渦輪啟動！10 秒無上限氮氣超頻！', 'amber');
 }
 
+function spawnFxRing(x, z, maxR, colHex, dur = 0.55) {
+  chase.fxRings.push({ x, z, r: 1.5, maxR, col: hexToRgb(colHex), life: dur, maxLife: dur });
+}
+
+function applyPoliceWeaponDamage(rawDmg, weaponName) {
+  const lv = clamp(save.jammerLevel || 0, 0, 5);
+  const dmgMult = Math.max(0, 1 - lv * 0.20);
+  const finalDmg = Math.round(rawDmg * dmgMult);
+  if (finalDmg > 0) {
+    player.hp = Math.max(0, player.hp - finalDmg);
+  }
+  if (lv >= 5) {
+    spawnFxRing(player.x, player.z, 11, 0x34d399, 0.45);
+    audio.beep(940, 0.14, 'sine', 0.09);
+    toast(`🛡️ 武器干擾 LV.5：完全抵禦警方${weaponName}（免除 100% 傷害）！`, 'emerald');
+  } else if (lv > 0) {
+    spawnFxRing(player.x, player.z, 8, 0x38bdf8, 0.35);
+    toast(`🛡️ 武器干擾 LV.${lv}（-${lv * 20}%）：承受警方${weaponName} ${finalDmg} 傷害`, 'amber');
+  }
+  return { finalDmg, dmgMult, blocked: lv >= 5 };
+}
+
 function clearChase() {
   chase.heat = 0;
   chase.heatPoints = 0;
   chase.cops = [];
   chase.roadblocks = [];
   chase.spikes = [];
+  chase.fxRings = [];
+  chase.empLockMax = 0;
   chase.heli.active = false;
   chase.bustMeter = 0;
   chase.cooldownMeter = 0;
@@ -3761,7 +3832,12 @@ function escalateHeat(targetLevel, opts = {}) {
       z: clamp(player.z + Math.cos(ang) * dist, -850, 850),
       yaw: player.yaw,
       speed: Math.max(30, player.speed * 0.75),
-      empCd: 8 + Math.random() * 4,
+      turboTimer: 0,
+      turboCd: 5 + Math.random() * 5,
+      shockCd: 6 + Math.random() * 5,
+      spikeCd: 9 + Math.random() * 6,
+      empLock: 0,
+      empCd: 5 + Math.random() * 4,
       ramCd: 1.8,
       searchAngle: Math.random() * Math.PI * 2
     });
@@ -4500,7 +4576,25 @@ function renderGarage() {
       renderGarage();
     });
   } else if (state.garageTab === 'tune') {
+    const jLv = clamp(save.jammerLevel || 0, 0, 5);
+    const jMax = jLv >= 5;
+    const jCost = jMax ? 0 : JAMMER_COSTS[jLv];
     body.innerHTML = `
+      <div class="bg-gradient-to-r from-emerald-950/75 via-slate-900 to-cyan-950/75 border-2 border-emerald-400/55 rounded-xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <strong class="text-sm font-black text-emerald-300">🛡️ 研發反制：武器干擾系統（全車通用）</strong>
+              <span class="text-xs font-mono font-black px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">LV.${jLv} / 5 · 減傷 ${jLv * 20}%</span>
+            </div>
+            <div class="text-[11px] text-slate-300 mt-1">抵禦警車的衝擊波、釘刺帶與 EMP 連番轟炸！每級消除 <strong>20%</strong> 警用武器傷害，<strong>LV.5 完全免除警用武器傷害</strong>。</div>
+            <div class="flex gap-1 mt-2">${[0,1,2,3,4].map(i => `<span class="h-2 flex-1 rounded-full ${i < jLv ? 'bg-emerald-400' : 'bg-slate-800'}"></span>`).join('')}</div>
+          </div>
+          <button id="btnUpgradeJammer" ${jMax ? 'disabled' : ''} class="btn-press shrink-0 px-3.5 py-2.5 rounded-xl text-xs font-black cursor-pointer ${jMax ? 'bg-emerald-900/60 text-emerald-300 border border-emerald-400/50 cursor-default' : 'bg-emerald-400 hover:bg-emerald-300 text-slate-950 shadow-lg'}">
+            ${jMax ? 'MAX 完全免傷' : `研發 ${fmtCash(jCost)}`}
+          </button>
+        </div>
+      </div>
       <div class="bg-slate-900/90 border border-cyan-500/40 rounded-xl p-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
         <div><div class="text-slate-400">預估極速</div><div class="text-base font-black text-sky-300 tabular-nums">${st.topSpeed} km/h</div></div>
         <div><div class="text-slate-400">車體裝甲</div><div class="text-base font-black text-emerald-300 tabular-nums">${st.maxHp} HP</div></div>
@@ -4530,6 +4624,19 @@ function renderGarage() {
         }).join('')}
       </div>
     `;
+    if (!jMax && $('btnUpgradeJammer')) {
+      $('btnUpgradeJammer').onclick = () => {
+        if (save.cash < jCost) { toast('💸 資金不足！贏下地下賽事賺取研發資金吧！', 'rose'); return; }
+        save.cash -= jCost;
+        save.jammerLevel = jLv + 1;
+        saveNow();
+        audio.beep(960, 0.18, 'triangle', 0.12);
+        toast(save.jammerLevel >= 5
+          ? '🛡️ 武器干擾 LV.5 研發完成！已獲得警用武器 100% 免傷！'
+          : `🛡️ 武器干擾升級至 LV.${save.jammerLevel}（消除 ${save.jammerLevel * 20}% 警用武器傷害）！`, 'emerald');
+        renderGarage();
+      };
+    }
     body.querySelectorAll('.btn-tune').forEach(b => b.onclick = () => {
       const k = b.dataset.tkey, cost = +b.dataset.cost;
       if ((entry.tune[k] || 0) >= 5) return;
@@ -4943,8 +5050,24 @@ function updatePoliceLogic(dt, playerSt) {
     ? activeRace.rivals.filter(r => !r.bustedByCop && !r.finished && !r.op.isAceRival)
     : [];
 
+  const copCapMul = (cop) => (cop.turboTimer > 0 ? 1.28 : 1.0);
+  let maxEmpLock = 0;
+
+  for (let i = chase.fxRings.length - 1; i >= 0; i--) {
+    const fx = chase.fxRings[i];
+    fx.life -= dt;
+    if (fx.life <= 0) { chase.fxRings.splice(i, 1); continue; }
+    fx.r = lerp(fx.maxR, 1.5, fx.life / fx.maxLife);
+  }
+
   for (let ci = 0; ci < chase.cops.length; ci++) {
     const cop = chase.cops[ci];
+    if (cop.turboTimer == null) cop.turboTimer = 0;
+    if (cop.turboCd == null) cop.turboCd = 6;
+    if (cop.shockCd == null) cop.shockCd = 8;
+    if (cop.spikeCd == null) cop.spikeCd = 11;
+    if (cop.empLock == null) cop.empLock = 0;
+
     const pdx = player.x - cop.x, pdz = player.z - cop.z;
     const pdist = Math.hypot(pdx, pdz);
     if (pdist < closestDist) closestDist = pdist;
@@ -4970,6 +5093,60 @@ function updatePoliceLogic(dt, playerSt) {
       if (bestR && (chase.lostSight || ci % 2 === 1 || bestRD < pdist * 0.92)) {
         chasingRival = bestR;
       }
+    }
+
+    if (cop.turboTimer > 0) cop.turboTimer = Math.max(0, cop.turboTimer - dt);
+    else cop.turboCd = Math.max(0, cop.turboCd - dt);
+    cop.shockCd = Math.max(0, cop.shockCd - dt);
+    cop.spikeCd = Math.max(0, cop.spikeCd - dt);
+    cop.empCd = Math.max(0, cop.empCd - dt);
+
+    if (!chase.lostSight && chase.graceTimer <= 0 && !chasingRival) {
+      if (chase.heat >= 1 && cop.turboTimer <= 0 && cop.turboCd <= 0 && pdist > 32 && pdist < 175) {
+        cop.turboTimer = hard ? 3.2 : 2.4;
+        cop.turboCd = hard ? 7.5 : 12.0;
+      }
+      if (chase.heat >= 2 && cop.shockCd <= 0 && pdist < 20 && !player.airborne) {
+        cop.shockCd = hard ? 8.5 : 13.5;
+        spawnFxRing(cop.x, cop.z, 21, 0xf97316, 0.50);
+        audio.beep(190, 0.24, 'sawtooth', 0.12);
+        const res = applyPoliceWeaponDamage(hard ? 22 : 14, '衝擊波');
+        const nx = pdx / (pdist || 1), nz = pdz / (pdist || 1);
+        const push = (hard ? 2.4 : 1.6) * (0.25 + 0.75 * res.dmgMult);
+        player.x += nx * push; player.z += nz * push;
+        player.speed *= lerp(0.98, hard ? 0.80 : 0.88, res.dmgMult);
+        if (res.dmgMult === 1) toast('💥 警車發射衝擊波！研發「武器干擾」可減傷！', 'rose');
+      }
+      if (chase.heat >= 3 && cop.spikeCd <= 0 && pdist > 12 && pdist < 46) {
+        cop.spikeCd = hard ? 11.5 : 18.0;
+        const dropX = cop.x - Math.sin(cop.yaw) * 4.5;
+        const dropZ = cop.z - Math.cos(cop.yaw) * 4.5;
+        chase.spikes.push({ x: dropX, z: dropZ, yaw: cop.yaw, life: 16, used: false });
+        if (chase.spikes.length > 5) chase.spikes.shift();
+        toast('🛞 警車拋出釘刺帶！小心閃避！', 'amber');
+      }
+      const canEmp = chase.heat >= 5 || (chase.heat >= 4 && (ci % 2 === 0 || cop.isAce)) || cop.isAce;
+      if (canEmp && cop.empCd <= 0 && pdist < 56) {
+        const lockRate = chase.heat >= 5 ? (hard ? 82 : 64) : (hard ? 55 : 44);
+        cop.empLock = Math.min(100, cop.empLock + lockRate * dt);
+        if (cop.empLock > maxEmpLock) maxEmpLock = cop.empLock;
+        if (cop.empLock >= 100) {
+          cop.empLock = 0;
+          cop.empCd = chase.heat >= 5 ? (hard ? 3.8 : 5.6) : (hard ? 9.0 : 13.5);
+          spawnFxRing(player.x, player.z, 17, 0x38bdf8, 0.55);
+          audio.beep(280, 0.28, 'square', 0.13);
+          const rawEmp = chase.heat >= 5 ? (hard ? 32 : 22) : (hard ? 24 : 16);
+          const res = applyPoliceWeaponDamage(rawEmp, chase.heat >= 5 ? 'EMP 連番轟擊' : 'EMP 鎖定轟擊');
+          if (!res.blocked) {
+            player.empTimer = (hard ? 2.6 : 1.9) * (0.35 + 0.65 * res.dmgMult);
+            if (res.dmgMult === 1) toast(chase.heat >= 5 ? '⚡⚡ 警隊 EMP 連番轟擊！快研發「武器干擾」反制！' : '⚡ 遭警方 EMP 命中！動力暫時受阻！', 'rose');
+          }
+        }
+      } else {
+        cop.empLock = Math.max(0, cop.empLock - 50 * dt);
+      }
+    } else {
+      cop.empLock = Math.max(0, cop.empLock - 65 * dt);
     }
 
     if (chasingRival) {
@@ -4998,10 +5175,10 @@ function updatePoliceLogic(dt, playerSt) {
     const turnRate = (hard ? 2.7 : 2.05) * dt;
     cop.yaw = wrapAngle(cop.yaw + clamp(diff, -turnRate, turnRate));
 
-    const copCapKmh = hard
+    const copCapKmh = (hard
       ? (cop.isAce ? 475 : (cop.role === 'heavy' ? 380 : (cop.role === 'interceptor' ? 365 : 275)))
-      : (cop.isAce ? 410 : (cop.role === 'heavy' ? 295 : (cop.role === 'interceptor' ? 285 : 215)));
-    const rubberMul = chase.lostSight ? 1.0 : (hard ? (tdist > 30 ? 1.22 : 1.07) : (tdist > 35 ? 1.04 : 0.98));
+      : (cop.isAce ? 410 : (cop.role === 'heavy' ? 295 : (cop.role === 'interceptor' ? 285 : 215)))) * copCapMul(cop);
+    const rubberMul = chase.lostSight ? 1.0 : (hard ? (tdist > 30 ? 1.22 : 1.07) : (tdist > 35 ? 1.04 : 0.98)) * copCapMul(cop);
     const targetSpeed = chase.lostSight
       ? 22
       : Math.min(copCapKmh / 3.6, Math.max(hard ? 28 : 21, baseRefSpeed * rubberMul));
@@ -5051,18 +5228,8 @@ function updatePoliceLogic(dt, playerSt) {
         }
       }
     }
-
-    if (!chase.lostSight && cop.isAce && pdist < 34) {
-      cop.empCd -= dt;
-      if (cop.empCd <= 0) {
-        cop.empCd = hard ? 8.5 : 15.0;
-        player.empTimer = hard ? 2.6 : 1.8;
-        player.hp = Math.max(0, player.hp - (hard ? 16 : 9));
-        toast('⚡ 第一代王牌釋放 EMP 衝擊波！動力暫時受阻！', 'rose');
-        audio.beep(280, 0.25, 'square', 0.13);
-      }
-    }
   }
+  chase.empLockMax = maxEmpLock;
 
   for (let i = chase.roadblocks.length - 1; i >= 0; i--) {
     const rb = chase.roadblocks[i];
@@ -5084,9 +5251,12 @@ function updatePoliceLogic(dt, playerSt) {
     if (sp.life <= 0) { chase.spikes.splice(i, 1); continue; }
     if (!sp.used && !player.airborne && Math.hypot(player.x - sp.x, player.z - sp.z) < 5.6) {
       sp.used = true;
-      player.spikeTimer = hard ? 5.0 : 3.5;
-      player.speed *= 0.62;
-      toast('🛞 壓過釘刺路檢！輪胎爆胎降速！', 'rose');
+      const res = applyPoliceWeaponDamage(hard ? 20 : 12, '釘刺帶');
+      if (!res.blocked) {
+        player.spikeTimer = (hard ? 5.0 : 3.5) * (0.35 + 0.65 * res.dmgMult);
+        player.speed *= lerp(0.94, 0.62, res.dmgMult);
+        if (res.dmgMult === 1) toast('🛞 壓過釘刺路檢！輪胎爆胎降速！', 'rose');
+      }
       audio.beep(310, 0.22, 'sawtooth', 0.12);
     }
   }
@@ -5200,6 +5370,10 @@ function updateHud() {
   $('overdriveBanner').classList.toggle('hidden', !turboOn);
   if (turboOn) $('overdriveSec').textContent = player.turboTimer.toFixed(1);
 
+  const jLv = clamp(save.jammerLevel || 0, 0, 5);
+  $('hudJammerText').textContent = jLv >= 5 ? 'LV.5 (100% 免傷)' : `LV.${jLv} (${jLv * 20}% 減傷)`;
+  $('hudJammerText').className = `font-mono font-bold tabular-nums ${jLv >= 5 ? 'text-emerald-300' : (jLv > 0 ? 'text-cyan-300' : 'text-slate-400')}`;
+
   const inChase = chase.heat > 0;
   $('heatCard').classList.toggle('hidden', !inChase);
   if (inChase) {
@@ -5211,6 +5385,21 @@ function updateHud() {
     $('heatCopsText').textContent = chase.lostSight ? `🔍 距警 ${distTxt}` : `警車 ${chase.cops.length} · ${distTxt}`;
     $('heatHeliBadge').classList.toggle('hidden', !chase.heli.active);
     $('heatAceBadge').classList.toggle('hidden', chase.heat < 5);
+    const weaponTierLabels = [
+      '',
+      '🔥 警用武裝：渦輪加速',
+      '💥 警用武裝：渦輪 ＋ 衝擊波',
+      '🛞 警用武裝：渦輪 ＋ 衝擊波 ＋ 釘刺帶',
+      '⚡ 警用武裝：全套 ＋ EMP 鎖定轟擊',
+      '⚡⚡ 警用武裝：EMP 連番上陣 ＋ 全武裝！'
+    ];
+    $('heatWeaponBadge').textContent = weaponTierLabels[clamp(chase.heat, 1, 5)];
+    const empPct = Math.round(chase.empLockMax || 0);
+    $('copEmpWrap').classList.toggle('hidden', empPct <= 2);
+    if (empPct > 2) {
+      $('copEmpPct').textContent = `${empPct}%`;
+      $('copEmpFill').style.width = `${empPct}%`;
+    }
     $('bustBarPct').textContent = `${Math.round(chase.bustMeter)}%`;
     $('bustBarFill').style.width = `${chase.bustMeter}%`;
     $('bustBarLabel').textContent = (activeRace && activeRace.race.isFinal) ? '🚨 逮捕條（滿條＝結局 I 正史！）' : '🚨 逮捕條（滿條＝沒收愛車！）';
@@ -5448,6 +5637,18 @@ function render3DScene(env) {
   for (const cop of chase.cops) {
     Mat4.fromTransform(m, cop.x, 0.08, cop.z, cop.yaw, 0, 0, 1, 1, 1);
     renderer.drawMesh(getCarMeshCached(cop.spec, {}, true), m);
+    if (cop.turboTimer > 0) {
+      const sinY = Math.sin(cop.yaw), cosY = Math.cos(cop.yaw);
+      const lenS = 1.3 + Math.sin(state.time * 38) * 0.3;
+      for (const side of [-0.50, 0.50]) {
+        Mat4.fromTransform(m, cop.x - sinY * 2.45 + cosY * side, 0.36, cop.z - cosY * 2.45 - sinY * side, cop.yaw, 0, 0, 0.95, 0.95, lenS);
+        renderer.drawMesh(staticMeshes.flame, m, [1.0, 0.55, 0.15]);
+      }
+    }
+  }
+  for (const fx of chase.fxRings) {
+    Mat4.fromTransform(m, fx.x, 0.06, fx.z, 0, 0, 0, fx.r, 1.0, fx.r);
+    renderer.drawMesh(staticMeshes.waveRing, m, fx.col);
   }
   for (const rb of chase.roadblocks) {
     if (rb.smashed) continue;
