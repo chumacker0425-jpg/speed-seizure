@@ -67,7 +67,7 @@
         <div>
           <div class="text-xs font-bold tracking-widest uppercase text-cyan-400">APEX R&amp;D // PROJECT PHANTOM · 起源正史續作</div>
           <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white mt-1">極速沒收 2：<span class="text-sky-400">幽靈計畫</span></h1>
-          <p class="text-xs sm:text-sm text-slate-300 mt-1">3D 開放都市自由馳騁 × 贏第一全拿車 × 被抓車直接沒收 × 親手造出 Obsidian Phantom</p>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">3D 開放都市自由馳騁 × 贏第一全拿車、落敗車被搶 × 被抓車直接沒收 × 親手造出 Obsidian Phantom</p>
         </div>
         <a href="index.html" class="btn-press shrink-0 px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 transition">
           ← 返回 1 代《極速沒收》
@@ -76,8 +76,8 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-200">
         <div class="bg-slate-900/75 border border-cyan-500/35 rounded-xl p-3 space-y-1">
-          <div class="font-bold text-cyan-300">🏆 地下賭車 × 幽靈研發</div>
-          <p class="text-slate-300 leading-relaxed">代表跑車研發部出戰地下賽事！奪得<strong>第 1 名即可通吃全場對手車輛</strong>並取得藍圖，集齊 5 大模組親手打造傳說超跑 <strong>Obsidian Phantom</strong>。</p>
+          <div class="font-bold text-cyan-300">🏆 生死賭車 × 幽靈研發</div>
+          <p class="text-slate-300 leading-relaxed">地下賽事鐵則：<strong>奪得第 1 名通吃全場對手車，沒拿第 1 名你的愛車也會被贏家搶走！</strong>集齊 5 大藍圖親手打造 <strong>Obsidian Phantom</strong>。</p>
         </div>
         <div class="bg-slate-900/75 border border-rose-500/35 rounded-xl p-3 space-y-1">
           <div class="font-bold text-rose-300">🚨 第一代王牌圍捕 × 沒收鐵則</div>
@@ -396,7 +396,7 @@
         <button id="btnCloseRaceMenu" class="btn-press px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">關閉 ✕</button>
       </div>
       <div class="text-xs text-slate-300 bg-slate-900/75 border border-slate-700/60 rounded-xl px-3 py-2">
-        鐵則：每個階級須先在 <strong class="text-sky-300">2 場前置小比賽</strong>奪得第 1 名，才能挑戰該區 <strong class="text-amber-300">勢力頭目戰</strong>並取得《幽靈計畫》核心藍圖；凡奪第 1 名皆可<strong class="text-emerald-300">通吃全場對手車輛</strong>！
+        鐵則：每階須先贏下 <strong class="text-sky-300">2 場前置小比賽</strong>才能挑戰該區 <strong class="text-amber-300">頭目戰</strong>；奪第 1 名<strong class="text-emerald-300">通吃全場對手車</strong>，但<strong class="text-rose-300">只要不是第 1 名，你出賽的車一樣會被冠軍搶走！</strong>
       </div>
       <div id="raceTierTabs" class="flex flex-wrap gap-1.5"></div>
       <div id="raceMenuList" class="flex-1 overflow-y-auto scroll-thin space-y-2.5 pr-1"></div>
@@ -3130,6 +3130,28 @@ function finishRace(place) {
     chase.bustMeter = 0;
     chase.cops = [];
     escalateHeat(race.heatGain, { postRace: true, graceSec: 6.0, silent: true });
+  } else {
+    audio.beep(210, 0.38, 'sawtooth', 0.13);
+    clearChase();
+  }
+
+  let lostCarSpec = null;
+  let emergencyLoaner = false;
+  if (place !== 1) {
+    const lostEntry = getActiveEntry();
+    lostCarSpec = CAR_MAP[lostEntry.carId];
+    save.stats.carsLost++;
+    const idx = save.fleet.findIndex(f => f.uid === lostEntry.uid);
+    if (idx >= 0) save.fleet.splice(idx, 1);
+    if (save.fleet.length === 0) {
+      const loaner = createCarEntry('proto_zero');
+      save.fleet.push(loaner);
+      save.activeUid = loaner.uid;
+      emergencyLoaner = true;
+    } else {
+      save.activeUid = save.fleet[0].uid;
+    }
+    syncPlayerStats(true);
   }
 
   save.cash += cashEarned;
@@ -3138,21 +3160,31 @@ function finishRace(place) {
 
   state.mode = 'result';
   applyTouchVisibility();
-  $('rrBadge').textContent = place === 1 ? '1ST PLACE // 全場通吃！' : `FINISH #${place} // 惜敗`;
-  $('rrTitle').textContent = place === 1 ? `🏆 第 1 名！贏走全場對手車輛！` : `🏁 第 ${place} 名完賽`;
+  $('rrBadge').textContent = place === 1 ? '1ST PLACE // 全場通吃！' : `FINISH #${place} // 賭車落敗・愛車被搶！`;
+  $('rrTitle').textContent = place === 1 ? `🏆 第 1 名！贏走全場對手車輛！` : `💔 第 ${place} 名！愛車被冠軍搶走了！`;
   $('rrBody').innerHTML = `
     <div class="flex items-center justify-between bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs">
-      <span>賽事獎金與折抵收入</span>
+      <span>${place === 1 ? '賽事獎金與折抵收入' : '遙測數據保底津貼'}</span>
       <strong class="text-emerald-400 text-base tabular-nums">+${fmtCash(cashEarned)}</strong>
     </div>
-    ${wonCarsHtml.length ? `<div class="space-y-1.5"><div class="text-xs font-bold text-cyan-300">🚗 沒收對手車輛戰利品：</div><div class="flex flex-wrap gap-1.5">${wonCarsHtml.join('')}</div></div>` : '<p class="text-xs text-slate-400">唯有奪得第 1 名才能通吃對手車輛與頭目藍圖，改裝升級後再戰吧！</p>'}
+    ${place === 1
+      ? `<div class="space-y-1.5"><div class="text-xs font-bold text-cyan-300">🚗 沒收對手車輛戰利品：</div><div class="flex flex-wrap gap-1.5">${wonCarsHtml.join('')}</div></div>`
+      : `<div class="bg-rose-950/75 border border-rose-500/70 rounded-xl p-3 space-y-1.5 text-xs text-rose-100">
+          <div class="font-black text-rose-300">🚨 地下賭車生死約：未奪第 1 名，車輛遭贏家開走！</div>
+          <div>你出賽的 <strong class="text-white">${lostCarSpec ? lostCarSpec.name : '愛車'}</strong> 已從車庫永久移交給本場冠軍！</div>
+          ${lostCarSpec && lostCarSpec.id === 'obsidian_phantom' ? '<div class="text-fuchsia-300 font-bold">🧬 因你已集齊 5 份藍圖，可隨時回車庫「幽靈研發台」免費重新組裝 Obsidian Phantom！</div>' : ''}
+          ${emergencyLoaner ? '<div class="text-emerald-300 font-bold">🔧 防卡死支援：車庫已空，Apex 研發部免費補發一台 Proto-Zero 助你東山再起！</div>' : `<div class="text-cyan-300">目前已自動切換至剩餘車輛：<strong>${CAR_MAP[getActiveEntry().carId].name}</strong></div>`}
+        </div>`}
     ${bossJustUnlocked ? `<div class="bg-amber-950/65 border border-amber-400/70 rounded-xl p-3 text-xs text-amber-200 font-bold">🔓 本區 2 場前置小比賽已全勝！已解鎖【${bossJustUnlocked.name}】！</div>` : ''}
     ${bpUnlocked ? `<div class="bg-fuchsia-950/60 border border-fuchsia-400/60 rounded-xl p-3 text-xs text-fuchsia-200 font-bold">🧬 解鎖《幽靈計畫》核心藍圖：${bpUnlocked.name}（目前 ${Object.keys(save.blueprints).length} / 5）！</div>` : ''}
     ${place === 1 ? `<div class="text-xs text-rose-300 font-bold">🚨 警隊正從後方趕來（Heat Lv.${chase.heat}）！出發後享有 6 秒脫逃緩衝，踩緊油門甩開或衝進綠色安全屋！</div>` : ''}
   `;
-  $('rrActions').innerHTML = `
-    <button id="btnRrContinue" class="btn-press flex-1 py-3 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs sm:text-sm cursor-pointer">${place === 1 ? '踩油門甩開警察！' : '返回自由駕駛'}</button>
+  $('rrActions').innerHTML = place === 1 ? `
+    <button id="btnRrContinue" class="btn-press flex-1 py-3 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs sm:text-sm cursor-pointer">踩油門甩開警察！</button>
     <button id="btnRrRetry" class="btn-press py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer">再跑一場</button>
+  ` : `
+    <button id="btnRrGarage" class="btn-press flex-1 py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm cursor-pointer">🔧 返回車庫整備</button>
+    <button id="btnRrContinue" class="btn-press py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer">換車回街道</button>
   `;
   $('raceResultModal').classList.remove('hidden');
   $('raceResultModal').classList.add('flex');
@@ -3168,11 +3200,20 @@ function finishRace(place) {
     applyTouchVisibility();
     if (storyQueue.length > 0) openStoryChapter(storyQueue.shift());
   };
-  $('btnRrRetry').onclick = () => {
-    $('raceResultModal').classList.add('hidden');
-    $('raceResultModal').classList.remove('flex');
-    startRace(race.id);
-  };
+  if ($('btnRrRetry')) {
+    $('btnRrRetry').onclick = () => {
+      $('raceResultModal').classList.add('hidden');
+      $('raceResultModal').classList.remove('flex');
+      startRace(race.id);
+    };
+  }
+  if ($('btnRrGarage')) {
+    $('btnRrGarage').onclick = () => {
+      $('raceResultModal').classList.add('hidden');
+      $('raceResultModal').classList.remove('flex');
+      openGarage(lostCarSpec && lostCarSpec.id === 'obsidian_phantom' ? 'phantom' : 'fleet');
+    };
+  }
 }
 
 function openRaceMenu(tierOpt = null) {
@@ -3505,8 +3546,9 @@ function renderGarage() {
     });
   } else if (state.garageTab === 'phantom') {
     const bpCount = Object.keys(save.blueprints).length;
-    const ready = bpCount >= 5 && !save.phantomBuilt;
     const hasPhantom = save.fleet.some(f => f.carId === 'obsidian_phantom');
+    const ready = bpCount >= 5 && !hasPhantom;
+    const isRebuild = ready && save.phantomBuilt;
     body.innerHTML = `
       <div class="bg-gradient-to-br from-slate-900 via-indigo-950/70 to-slate-900 border border-fuchsia-400/50 rounded-xl p-4 space-y-3">
         <div class="flex items-center justify-between">
@@ -3536,22 +3578,24 @@ function renderGarage() {
             `;
           }).join('')}
         </div>
-        ${ready ? `<button id="btnBuildPhantom" class="btn-press w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-400 via-fuchsia-400 to-amber-300 text-slate-950 font-black text-sm cursor-pointer shadow-xl">🧬 正式組裝 OBSIDIAN PHANTOM！</button>`
+        ${ready ? `<button id="btnBuildPhantom" class="btn-press w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-400 via-fuchsia-400 to-amber-300 text-slate-950 font-black text-sm cursor-pointer shadow-xl">${isRebuild ? '🧬 重新組裝 OBSIDIAN PHANTOM（5 藍圖免費復原）' : '🧬 正式組裝 OBSIDIAN PHANTOM！'}</button>`
           : (hasPhantom ? `<div class="text-xs text-emerald-300 font-bold bg-emerald-950/50 border border-emerald-500/40 rounded-lg p-3">✓ Obsidian Phantom 已研發完工！切換駕駛它並從「🏁 賽事」發起【最終決戰：第一代王牌】以解鎖 3 大結局！</div>`
-            : `<div class="text-xs text-slate-300 bg-slate-950/60 rounded-lg p-3">請透過右上角「🏁 賽事」依序擊敗 T1–T5 五大城區勢力頭目，湊齊 5 項核心藍圖即可免費親手組裝 Obsidian Phantom！</div>`)}
+            : `<div class="text-xs text-slate-300 bg-slate-950/60 rounded-lg p-3">請透過右上角「🏁 賽事」完成 T1–T5 前置小比賽並擊敗五大頭目，湊齊 5 項核心藍圖即可免費親手組裝 Obsidian Phantom！</div>`)}
       </div>
     `;
     if (ready) {
       $('btnBuildPhantom').onclick = () => {
         const ph = createCarEntry('obsidian_phantom');
+        const firstBuild = !save.phantomBuilt;
         save.fleet.push(ph);
         save.activeUid = ph.uid;
         save.phantomBuilt = true;
         syncPlayerStats(true);
         saveNow();
         audio.beep(980, 0.35, 'sawtooth', 0.14);
-        toast('🧬 Obsidian Phantom 正式下線！！', 'amber');
-        openStoryChapter(STORY_CHAPTERS.find(c => c.id === 'ch7'), () => openGarage('phantom'));
+        toast(firstBuild ? '🧬 Obsidian Phantom 正式下線！！' : '🧬 已透過 5 份藍圖重新組裝 Obsidian Phantom！', 'amber');
+        if (firstBuild) openStoryChapter(STORY_CHAPTERS.find(c => c.id === 'ch7'), () => openGarage('phantom'));
+        else renderGarage();
       };
     }
   } else if (state.garageTab === 'story') {
@@ -4062,7 +4106,7 @@ function updateHud() {
     $('racePosHud').innerHTML = `${activeRace.playerPos}<span class="text-xs text-slate-400">/${activeRace.rivals.length + 1}</span>`;
     const mins = Math.floor(activeRace.timer / 60), secs = (activeRace.timer % 60).toFixed(1).padStart(4, '0');
     $('raceTimerHud').textContent = `${String(mins).padStart(2, '0')}:${secs}`;
-    $('raceStakesHud').textContent = activeRace.race.isFinal ? '⚔️ 宿命對決：奪冠選擇結局 II/III · 被抓觸發結局 I' : '🏆 奪第 1 名通吃全場對手車輛！';
+    $('raceStakesHud').textContent = activeRace.race.isFinal ? '⚔️ 宿命對決：奪冠選擇結局 II/III · 被抓觸發結局 I' : '🏆 第 1 名通吃全場 · ⚠️ 非第 1 名愛車被搶！';
   }
 
   const nearSh = SAFE_HOUSES.find(sh => Math.hypot(player.x - sh.x, player.z - sh.z) < 34);
