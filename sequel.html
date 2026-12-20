@@ -428,24 +428,49 @@
     </div>
   </div>
 
-  <div id="storyModal" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-slate-950/88 backdrop-blur-md">
-    <div class="w-full max-w-xl hud-glass rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 border-fuchsia-400/40">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <div id="storyMeta" class="text-xs font-black tracking-widest uppercase text-fuchsia-400">CHAPTER 01</div>
-          <h2 id="storyTitle" class="text-xl sm:text-2xl font-black text-white mt-0.5">查封之夜</h2>
+  <div id="storyModal" class="fixed inset-0 z-[75] hidden flex-col justify-between pointer-events-auto">
+    <div class="w-full bg-black/95 border-b border-fuchsia-400/30 px-4 sm:px-8 py-2.5 sm:py-3.5 flex items-center justify-between gap-3 shadow-2xl">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="px-2 py-0.5 rounded bg-fuchsia-500/20 border border-fuchsia-400/50 text-[10px] font-black text-fuchsia-300 tracking-widest shrink-0">🎬 LIVE 3D</span>
+        <div class="min-w-0">
+          <div id="storyMeta" class="text-[10px] sm:text-xs font-black tracking-widest uppercase text-fuchsia-400">CHAPTER 01</div>
+          <h2 id="storyTitle" class="text-sm sm:text-lg font-black text-white truncate">查封之夜</h2>
         </div>
-        <button id="btnSkipStory" class="btn-press px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">略過</button>
       </div>
-      <div id="storyBox" class="bg-slate-900/90 border border-slate-700/70 rounded-xl p-4 min-h-[135px] space-y-2">
-        <div id="storySpeaker" class="text-xs font-black text-cyan-300">系統通訊</div>
-        <p id="storyText" class="text-sm sm:text-base text-slate-100 leading-relaxed"></p>
+      <button id="btnSkipStory" class="btn-press px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold cursor-pointer shrink-0">略過過場</button>
+    </div>
+
+    <div class="flex-1 pointer-events-none"></div>
+
+    <div class="w-full bg-gradient-to-t from-black via-black/92 to-black/0 pt-8 pb-4 sm:pb-6 px-3 sm:px-8">
+      <div class="max-w-3xl mx-auto bg-slate-950/82 backdrop-blur-md border border-fuchsia-400/35 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3">
+        <div id="storyBox" class="min-h-[78px] space-y-1.5">
+          <div id="storySpeaker" class="text-xs font-black tracking-wider text-cyan-300 uppercase">系統通訊</div>
+          <p id="storyText" class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium"></p>
+        </div>
+        <div id="storyChoices" class="flex flex-col gap-2"></div>
+        <div id="storyFooter" class="flex items-center justify-between pt-1 border-t border-slate-800/80">
+          <span id="storyProgress" class="text-xs text-slate-400 tabular-nums">1 / 4</span>
+          <button id="btnStoryNext" class="btn-press px-5 py-2 rounded-xl bg-gradient-to-r from-fuchsia-500 to-cyan-400 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm cursor-pointer shadow-lg">下一句 →</button>
+        </div>
       </div>
-      <div id="storyChoices" class="flex flex-col gap-2"></div>
-      <div id="storyFooter" class="flex items-center justify-between pt-1">
-        <span id="storyProgress" class="text-xs text-slate-400 tabular-nums">1 / 4</span>
-        <button id="btnStoryNext" class="btn-press px-5 py-2.5 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-400 text-slate-950 font-black text-xs sm:text-sm cursor-pointer">下一句 →</button>
+    </div>
+  </div>
+
+  <div id="raceIntroOverlay" class="fixed inset-0 z-[60] hidden flex-col justify-between pointer-events-auto">
+    <div class="w-full bg-black/95 border-b border-cyan-400/30 px-4 sm:px-8 py-3 flex items-center justify-between gap-3">
+      <div>
+        <div id="riSub" class="text-[10px] sm:text-xs font-black tracking-widest uppercase text-amber-400">PRE-RACE GRID // 對手車陣登場</div>
+        <div id="riTitle" class="text-base sm:text-xl font-black text-white">地下賽事</div>
       </div>
+      <button id="btnSkipRaceIntro" class="btn-press px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold cursor-pointer">略過 (Space)</button>
+    </div>
+    <div class="flex-1 flex items-center justify-center pointer-events-none">
+      <div id="riCount" class="text-7xl sm:text-9xl font-black italic tracking-tighter text-amber-300 drop-shadow-[0_0_28px_rgba(250,204,21,0.85)]">3</div>
+    </div>
+    <div class="w-full bg-black/95 border-t border-cyan-400/30 px-4 sm:px-8 py-3 flex items-center justify-between text-xs text-slate-300">
+      <span id="riRivals" class="font-bold text-cyan-300">掃描對手中…</span>
+      <span class="text-slate-400">實機 3D 運鏡開場</span>
     </div>
   </div>
 
@@ -807,39 +832,129 @@ class WebGL3D {
       uniform float uFogDensity;
       uniform vec3 uCamPos;
       uniform vec3 uTint;
+      uniform float uTime;
+      uniform float uWetness;
+      uniform vec3 uHeadPos;
+      uniform vec3 uHeadDir;
       void main() {
         vec3 n = normalize(vNorm);
         vec3 sun = normalize(uSunDir);
         vec3 texRgb = texture2D(uTex, vUV).rgb;
         float ndl = max(dot(n, sun), 0.0);
-        float fillLight = max(dot(n, normalize(vec3(-sun.x, 0.55, -sun.z))), 0.0) * 0.26;
+        float fillLight = max(dot(n, normalize(vec3(-sun.x, 0.55, -sun.z))), 0.0) * 0.28;
         float hemi = n.y * 0.5 + 0.5;
         float underAO = smoothstep(-0.85, 0.15, n.y) * 0.42 + 0.58;
-        vec3 ambient = mix(uGroundCol, uSkyCol, hemi) * 0.66 * underAO;
+        vec3 ambient = mix(uGroundCol, uSkyCol, hemi) * 0.68 * underAO;
         vec3 viewDir = normalize(uCamPos - vWorldPos);
         vec3 halfDir = normalize(sun + viewDir);
         float ndh = max(dot(n, halfDir), 0.0);
         float ndv = max(dot(n, viewDir), 0.0);
         vec3 reflDir = reflect(-viewDir, n);
-        float horizonBand = exp(-abs(reflDir.y - 0.06) * 6.0);
-        float topBand = smoothstep(0.60, 0.94, reflDir.y) * 0.28;
-        vec3 envRefl = mix(uGroundCol * 0.40, uSkyCol * 1.25, smoothstep(-0.14, 0.34, reflDir.y))
-                     + uSunCol * (horizonBand * 0.38 + topBand);
-        float fresnel = pow(1.0 - ndv, 3.0) * 0.48;
-        float specClearcoat = pow(ndh, 105.0) * 0.68;
-        float specMetallic = pow(ndh, 18.0) * 0.22;
+        float horizonBand = exp(-abs(reflDir.y - 0.05) * 5.8);
+        float topBand = smoothstep(0.58, 0.94, reflDir.y) * 0.34;
+        vec3 envRefl = mix(uGroundCol * 0.38, uSkyCol * 1.38, smoothstep(-0.14, 0.32, reflDir.y))
+                     + uSunCol * (horizonBand * 0.46 + topBand);
+        float fresnel = pow(1.0 - ndv, 2.75) * 0.56;
+        float specClearcoat = pow(ndh, 118.0) * 0.82;
+        float specMetallic = pow(ndh, 20.0) * 0.26;
         vec3 base = vCol.rgb * texRgb * uTint;
         vec3 specCol = (uSunCol * (specClearcoat + specMetallic) + envRefl * fresnel) * (1.0 - vCol.a) * underAO;
-        vec3 lit = base * (ambient + uSunCol * (ndl * 0.82 + fillLight)) + specCol;
-        vec3 col = mix(lit, base * 1.52, vCol.a);
+
+        float isRoad = step(0.86, n.y) * step(-0.32, vWorldPos.y) * step(vWorldPos.y, 0.26);
+        if (isRoad > 0.5 && uWetness > 0.02) {
+          float ripple = sin(vWorldPos.x * 0.55 + uTime * 2.2) * sin(vWorldPos.z * 0.55 - uTime * 1.7) * 0.5 + 0.5;
+          float neonWave = sin(vWorldPos.x * 0.045 + vWorldPos.z * 0.032) * 0.5 + 0.5;
+          vec3 neonPool = mix(vec3(0.14, 0.72, 1.0), vec3(0.95, 0.24, 0.68), neonWave);
+          float wetRefl = pow(1.0 - ndv, 2.2) * (0.28 + 0.22 * ripple) * uWetness;
+          specCol += (envRefl * 0.55 + neonPool * 0.42) * wetRefl;
+        }
+
+        vec3 headLight = vec3(0.0);
+        float nightBoost = clamp(1.15 - uSkyCol.g * 1.65, 0.0, 1.0);
+        if (nightBoost > 0.05 && length(uHeadDir) > 0.5) {
+          vec3 toP = vWorldPos - uHeadPos;
+          float hd = length(toP);
+          if (hd > 1.2 && hd < 96.0) {
+            vec3 hdir = toP / hd;
+            float cone = smoothstep(0.82, 0.965, dot(hdir, uHeadDir));
+            float att = clamp(1.0 - hd / 96.0, 0.0, 1.0);
+            float face = max(dot(n, -hdir), 0.15) * 0.7 + isRoad * 0.55;
+            headLight = vec3(0.96, 0.98, 1.0) * (cone * att * att * face * 1.15 * nightBoost);
+          }
+        }
+
+        vec3 lit = base * (ambient + uSunCol * (ndl * 0.84 + fillLight) + headLight) + specCol;
+        vec3 col = mix(lit, base * 1.62, vCol.a);
         float dist = length(uCamPos - vWorldPos);
-        float fogFactor = clamp(1.0 - exp(-pow(dist * uFogDensity, 1.65)), 0.0, 1.0);
-        col = mix(col, uFogCol, fogFactor);
+        float fogFactor = clamp(1.0 - exp(-pow(dist * uFogDensity, 1.55)), 0.0, 1.0);
+        vec3 horizonFog = mix(uFogCol, uFogCol * 1.18 + uSunCol * 0.14, smoothstep(0.0, 0.45, max(dot(-viewDir, sun), 0.0)));
+        col = mix(col, horizonFog, fogFactor);
+        col = (col / (vec3(1.0) + col * 0.18)) * 1.14;
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    const skyVsSrc = `
+      attribute vec2 aPos;
+      varying vec2 vNdc;
+      void main() {
+        vNdc = aPos;
+        gl_Position = vec4(aPos, 0.9999, 1.0);
+      }
+    `;
+    const skyFsSrc = `
+      precision mediump float;
+      varying vec2 vNdc;
+      uniform vec3 uFwd;
+      uniform vec3 uRight;
+      uniform vec3 uUp;
+      uniform float uTanHalfFov;
+      uniform float uAspect;
+      uniform vec3 uSunDir;
+      uniform vec3 uSunCol;
+      uniform vec3 uSkyCol;
+      uniform vec3 uFogCol;
+      uniform float uTime;
+      uniform float uNightAmt;
+      float hash21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+      void main() {
+        vec3 ray = normalize(uFwd + vNdc.x * uRight * (uTanHalfFov * uAspect) + vNdc.y * uUp * uTanHalfFov);
+        float y = clamp(ray.y, -0.25, 1.0);
+        vec3 zenith = uSkyCol * mix(0.85, 0.42, uNightAmt);
+        vec3 horizon = mix(uFogCol * 1.15, uFogCol * 1.25 + vec3(0.08, 0.04, 0.16), uNightAmt);
+        vec3 col = mix(horizon, zenith, pow(clamp(y, 0.0, 1.0), 0.55));
+        float hGlow = exp(-abs(y - 0.02) * 9.5);
+        vec3 cityHaze = mix(uSunCol * 0.25, vec3(0.18, 0.42, 0.85) * 0.34 + vec3(0.65, 0.14, 0.52) * 0.18, uNightAmt);
+        col += cityHaze * hGlow;
+        vec3 sun = normalize(uSunDir);
+        float sd = max(dot(ray, sun), 0.0);
+        float disc = smoothstep(0.9968, 0.9990, sd);
+        float halo = pow(sd, 10.0) * mix(0.45, 0.16, uNightAmt);
+        vec3 discCol = mix(uSunCol * 2.2, vec3(0.82, 0.92, 1.0) * 1.5, uNightAmt);
+        col += discCol * (disc * 0.95 + halo);
+        if (uNightAmt > 0.20 && y > 0.05) {
+          vec2 sg = vec2(atan(ray.x, ray.z) * 42.0, asin(clamp(ray.y, -1.0, 1.0)) * 56.0);
+          vec2 id = floor(sg);
+          vec2 gv = fract(sg) - 0.5;
+          float h = hash21(id);
+          if (h > 0.93) {
+            float d = length(gv);
+            float tw = 0.65 + 0.35 * sin(uTime * 3.0 + h * 90.0);
+            col += vec3(0.85, 0.93, 1.0) * smoothstep(0.18, 0.02, d) * tw * uNightAmt * smoothstep(0.05, 0.22, y);
+          }
+        }
+        float cloud = sin(ray.x * 5.0 + uTime * 0.04) * cos(ray.z * 4.5 - uTime * 0.03) * 0.5 + 0.5;
+        col += mix(uSunCol, vec3(0.28, 0.36, 0.68), uNightAmt) * cloud * smoothstep(0.02, 0.26, y) * smoothstep(0.65, 0.16, y) * 0.10;
         gl_FragColor = vec4(col, 1.0);
       }
     `;
 
     this.prog = this._createProgram(vsSrc, fsSrc);
+    this.skyProg = this._createProgram(skyVsSrc, skyFsSrc);
     gl.useProgram(this.prog);
     this.loc = {
       aPos: gl.getAttribLocation(this.prog, 'aPos'),
@@ -856,8 +971,29 @@ class WebGL3D {
       uFogCol: gl.getUniformLocation(this.prog, 'uFogCol'),
       uFogDensity: gl.getUniformLocation(this.prog, 'uFogDensity'),
       uCamPos: gl.getUniformLocation(this.prog, 'uCamPos'),
-      uTint: gl.getUniformLocation(this.prog, 'uTint')
+      uTint: gl.getUniformLocation(this.prog, 'uTint'),
+      uTime: gl.getUniformLocation(this.prog, 'uTime'),
+      uWetness: gl.getUniformLocation(this.prog, 'uWetness'),
+      uHeadPos: gl.getUniformLocation(this.prog, 'uHeadPos'),
+      uHeadDir: gl.getUniformLocation(this.prog, 'uHeadDir')
     };
+    this.skyLoc = {
+      aPos: gl.getAttribLocation(this.skyProg, 'aPos'),
+      uFwd: gl.getUniformLocation(this.skyProg, 'uFwd'),
+      uRight: gl.getUniformLocation(this.skyProg, 'uRight'),
+      uUp: gl.getUniformLocation(this.skyProg, 'uUp'),
+      uTanHalfFov: gl.getUniformLocation(this.skyProg, 'uTanHalfFov'),
+      uAspect: gl.getUniformLocation(this.skyProg, 'uAspect'),
+      uSunDir: gl.getUniformLocation(this.skyProg, 'uSunDir'),
+      uSunCol: gl.getUniformLocation(this.skyProg, 'uSunCol'),
+      uSkyCol: gl.getUniformLocation(this.skyProg, 'uSkyCol'),
+      uFogCol: gl.getUniformLocation(this.skyProg, 'uFogCol'),
+      uTime: gl.getUniformLocation(this.skyProg, 'uTime'),
+      uNightAmt: gl.getUniformLocation(this.skyProg, 'uNightAmt')
+    };
+    this.skyVbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.skyVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
 
     this.atlasTex = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
@@ -908,7 +1044,7 @@ class WebGL3D {
     this.gl.viewport(0, 0, w, h);
     this.aspect = w / h;
   }
-  beginFrame(eye, target, fovDeg, env) {
+  beginFrame(eye, target, fovDeg, env, fx = {}) {
     const gl = this.gl;
     this.resize();
     gl.clearColor(env.fog[0], env.fog[1], env.fog[2], 1.0);
@@ -916,6 +1052,42 @@ class WebGL3D {
     Mat4.perspective(this.proj, (fovDeg * Math.PI) / 180, this.aspect, 0.4, 1600);
     Mat4.lookAt(this.view, eye, target, [0, 1, 0]);
     Mat4.multiply(this.projView, this.proj, this.view);
+
+    const tNow = fx.time || 0;
+    const nightAmt = clamp(1.0 - env.skyCol[1] * 1.45, 0.0, 1.0);
+    let fxv = target[0] - eye[0], fyv = target[1] - eye[1], fzv = target[2] - eye[2];
+    const fl = Math.hypot(fxv, fyv, fzv) || 1;
+    fxv /= fl; fyv /= fl; fzv /= fl;
+    let rxv = -fzv, ryv = 0, rzv = fxv;
+    const rl = Math.hypot(rxv, rzv) || 1;
+    rxv /= rl; rzv /= rl;
+    const uxv = ryv * fzv - rzv * fyv, uyv = rzv * fxv - rxv * fzv, uzv = rxv * fyv - ryv * fxv;
+
+    gl.disable(gl.DEPTH_TEST);
+    gl.depthMask(false);
+    gl.disable(gl.CULL_FACE);
+    if (this.loc.aNorm >= 0) gl.disableVertexAttribArray(this.loc.aNorm);
+    if (this.loc.aCol >= 0) gl.disableVertexAttribArray(this.loc.aCol);
+    if (this.loc.aUV >= 0) gl.disableVertexAttribArray(this.loc.aUV);
+    gl.useProgram(this.skyProg);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.skyVbo);
+    gl.enableVertexAttribArray(this.skyLoc.aPos);
+    gl.vertexAttribPointer(this.skyLoc.aPos, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform3f(this.skyLoc.uFwd, fxv, fyv, fzv);
+    gl.uniform3f(this.skyLoc.uRight, rxv, ryv, rzv);
+    gl.uniform3f(this.skyLoc.uUp, uxv, uyv, uzv);
+    gl.uniform1f(this.skyLoc.uTanHalfFov, Math.tan((fovDeg * Math.PI) / 360));
+    gl.uniform1f(this.skyLoc.uAspect, this.aspect);
+    gl.uniform3fv(this.skyLoc.uSunDir, env.sunDir);
+    gl.uniform3fv(this.skyLoc.uSunCol, env.sunCol);
+    gl.uniform3fv(this.skyLoc.uSkyCol, env.skyCol);
+    gl.uniform3fv(this.skyLoc.uFogCol, env.fog);
+    gl.uniform1f(this.skyLoc.uTime, tNow);
+    gl.uniform1f(this.skyLoc.uNightAmt, nightAmt);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    gl.depthMask(true);
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.CULL_FACE);
 
     gl.useProgram(this.prog);
     gl.activeTexture(gl.TEXTURE0);
@@ -929,6 +1101,13 @@ class WebGL3D {
     gl.uniform3fv(this.loc.uFogCol, env.fog);
     gl.uniform1f(this.loc.uFogDensity, env.fogDensity);
     gl.uniform3fv(this.loc.uCamPos, eye);
+    gl.uniform1f(this.loc.uTime, tNow);
+    const wet = env.rain ? 1.0 : (nightAmt > 0.55 ? 0.62 : 0.08);
+    gl.uniform1f(this.loc.uWetness, fx.wetness != null ? fx.wetness : wet);
+    const hp = fx.headPos || [0, -999, 0];
+    const hd = fx.headDir || [0, 0, 0];
+    gl.uniform3fv(this.loc.uHeadPos, hp);
+    gl.uniform3fv(this.loc.uHeadDir, hd);
   }
   uploadMesh(data) {
     const gl = this.gl;
@@ -3496,7 +3675,83 @@ function createCityWorld(renderer) {
     }
   }
 
+  for (const rc of [-360, -120, 120, 360]) {
+    for (const pos of [-240, 0, 240]) {
+      const archCol = (Math.abs(rc + pos) % 480 === 0) ? 0x38bdf8 : 0xe879f9;
+      b.addBox(rc - 15.5, 7.2, pos, 1.2, 14.4, 1.8, 0x1e293b, 0.05);
+      b.addBox(rc + 15.5, 7.2, pos, 1.2, 14.4, 1.8, 0x1e293b, 0.05);
+      b.addBox(rc, 14.6, pos, 32.4, 1.35, 2.2, 0x0f172a, 0.08);
+      b.addBox(rc, 14.0, pos + 1.15, 30.8, 0.42, 0.25, archCol, 1.0);
+      b.addBox(rc, 14.0, pos - 1.15, 30.8, 0.42, 0.25, archCol, 1.0);
+    }
+  }
+  for (let s = -780; s <= 780; s += 130) {
+    b.addBox(s, 3.8, 886, 0.7, 7.6, 0.7, 0x334155, 0);
+    b.addBox(s, 7.8, 886, 2.4, 0.45, 1.2, 0x38bdf8, 1.0);
+    b.addBox(886, 3.8, s, 0.7, 7.6, 0.7, 0x334155, 0);
+    b.addBox(886, 7.8, s, 1.2, 0.45, 2.4, 0x38bdf8, 1.0);
+  }
+
   return { mesh: b.build(renderer), colliders };
+}
+
+function buildGarageStageMesh(renderer) {
+  const b = new MeshBuilder();
+  b.pushQuad([-34, -0.04, -34], [34, -0.04, -34], [34, -0.04, 34], [-34, -0.04, 34], 0x0b1220, 0, true, TEX.ASPHALT);
+  b.addCylinder(0, 0.02, 0, 4.15, 4.35, 0.14, 36, 'y', 0x1e293b, 0.05, TEX.CARBON);
+  const segs = 36;
+  for (let i = 0; i < segs; i++) {
+    const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+    const r0 = 3.92, r1 = 4.16;
+    b.pushQuad(
+      [Math.cos(a0) * r0, 0.10, Math.sin(a0) * r0],
+      [Math.cos(a1) * r0, 0.10, Math.sin(a1) * r0],
+      [Math.cos(a1) * r1, 0.10, Math.sin(a1) * r1],
+      [Math.cos(a0) * r1, 0.10, Math.sin(a0) * r1],
+      0x38bdf8, 1.0, true
+    );
+    const o0 = 5.4, o1 = 5.54;
+    b.pushQuad(
+      [Math.cos(a0) * o0, 0.02, Math.sin(a0) * o0],
+      [Math.cos(a1) * o0, 0.02, Math.sin(a1) * o0],
+      [Math.cos(a1) * o1, 0.02, Math.sin(a1) * o1],
+      [Math.cos(a0) * o1, 0.02, Math.sin(a0) * o1],
+      0xe879f9, 0.85, true
+    );
+  }
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * Math.PI * 2 + 0.3;
+    const px = Math.cos(a) * 11.5, pz = Math.sin(a) * 11.5;
+    b.addBox(px, 4.4, pz, 1.1, 8.8, 1.1, 0x1e293b, 0.05);
+    b.addBox(px * 0.94, 4.4, pz * 0.94, 0.25, 7.6, 0.25, k % 2 === 0 ? 0x38bdf8 : 0xe879f9, 0.95);
+  }
+  for (const sx of [-3.4, 0, 3.4]) {
+    b.addBox(sx, 6.8, 0, 0.42, 0.16, 12.5, 0xe0f2fe, 1.0);
+  }
+  return b.build(renderer);
+}
+
+function buildParticleMesh(renderer) {
+  const b = new MeshBuilder();
+  b.addBox(0, 0, 0, 0.36, 0.36, 0.36, 0xffffff, 0.92);
+  return b.build(renderer);
+}
+
+function buildSonicRingMesh(renderer) {
+  const b = new MeshBuilder();
+  const segs = 28;
+  for (let i = 0; i < segs; i++) {
+    const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+    const r0 = 1.65, r1 = 2.05;
+    b.pushQuad(
+      [Math.cos(a0) * r0, Math.sin(a0) * r0, 0],
+      [Math.cos(a1) * r0, Math.sin(a1) * r0, 0],
+      [Math.cos(a1) * r1, Math.sin(a1) * r1, 0.16],
+      [Math.cos(a0) * r1, Math.sin(a0) * r1, 0.16],
+      0xffffff, 1.0, true
+    );
+  }
+  return b.build(renderer);
 }
 
 const STORY_CHAPTERS = [
@@ -3905,8 +4160,102 @@ const staticMeshes = {
   safeHouse: buildSafeHouseBeaconMesh(renderer),
   ramp: buildJumpRampMesh(renderer),
   arrow: buildArrowMesh(renderer),
-  waveRing: buildWaveRingMesh(renderer)
+  waveRing: buildWaveRingMesh(renderer),
+  garageStage: buildGarageStageMesh(renderer),
+  particle: buildParticleMesh(renderer),
+  sonicRing: buildSonicRingMesh(renderer)
 };
+
+const vfx = {
+  particles: [],
+  sonicRings: [],
+  shake: 0,
+  flashAlpha: 0,
+  flashCol: '#38bdf8',
+  smokeCd: 0,
+  sonicCd: 0
+};
+
+function spawnDriftSmoke(x, y, z, yaw) {
+  const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+  for (const side of [-0.92, 0.92]) {
+    if (vfx.particles.length >= 130) vfx.particles.shift();
+    const wx = x - sinY * 1.45 + cosY * side;
+    const wz = z - cosY * 1.45 - sinY * side;
+    vfx.particles.push({
+      kind: 'smoke',
+      x: wx + (Math.random() - 0.5) * 0.3,
+      y: y + 0.25,
+      z: wz + (Math.random() - 0.5) * 0.3,
+      vx: (Math.random() - 0.5) * 2.2,
+      vy: 1.4 + Math.random() * 1.6,
+      vz: (Math.random() - 0.5) * 2.2,
+      scale: 0.9 + Math.random() * 0.5,
+      life: 0.52,
+      maxLife: 0.52,
+      col: [0.82, 0.88, 0.96]
+    });
+  }
+}
+
+function spawnSparks(x, y, z, count = 14, colHex = 0xfbbf24) {
+  const rgb = hexToRgb(colHex);
+  for (let i = 0; i < count; i++) {
+    if (vfx.particles.length >= 130) vfx.particles.shift();
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 6 + Math.random() * 16;
+    vfx.particles.push({
+      kind: 'spark',
+      x, y: y + 0.5 + Math.random() * 0.5, z,
+      vx: Math.cos(ang) * spd,
+      vy: 3.5 + Math.random() * 8.5,
+      vz: Math.sin(ang) * spd,
+      scale: 0.42 + Math.random() * 0.38,
+      life: 0.32 + Math.random() * 0.24,
+      maxLife: 0.56,
+      col: rgb
+    });
+  }
+}
+
+function spawnSonicRing(x, y, z, yaw, colHex = 0x38bdf8) {
+  vfx.sonicRings.push({
+    x, y: y + 0.72, z, yaw,
+    scale: 0.75,
+    life: 0.48,
+    maxLife: 0.48,
+    col: hexToRgb(colHex)
+  });
+  if (vfx.sonicRings.length > 14) vfx.sonicRings.shift();
+}
+
+function updateVfx(dt) {
+  vfx.shake = Math.max(0, vfx.shake - dt * 1.8);
+  vfx.flashAlpha = Math.max(0, vfx.flashAlpha - dt * 2.4);
+  vfx.smokeCd = Math.max(0, vfx.smokeCd - dt);
+  vfx.sonicCd = Math.max(0, vfx.sonicCd - dt);
+  for (let i = vfx.particles.length - 1; i >= 0; i--) {
+    const p = vfx.particles[i];
+    p.life -= dt;
+    if (p.life <= 0) { vfx.particles.splice(i, 1); continue; }
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.z += p.vz * dt;
+    if (p.kind === 'spark') {
+      p.vy -= 22 * dt;
+      if (p.y < 0.12) { p.y = 0.12; p.vy *= -0.4; }
+    } else {
+      p.scale += dt * 3.8;
+      p.vx *= 0.94; p.vz *= 0.94;
+    }
+  }
+  for (let i = vfx.sonicRings.length - 1; i >= 0; i--) {
+    const r = vfx.sonicRings[i];
+    r.life -= dt;
+    if (r.life <= 0) { vfx.sonicRings.splice(i, 1); continue; }
+    r.scale += dt * 7.8;
+  }
+}
 
 const state = {
   mode: 'title',
@@ -4076,6 +4425,10 @@ function triggerTurboOverdrive() {
   player.turboTimer = 10.0;
   player.turboCooldown = st.turboCooldown;
   player.nitro = player.nitroCap;
+  spawnSonicRing(player.x, player.y, player.z, player.yaw, 0xfacc15);
+  vfx.shake = 0.42;
+  vfx.flashAlpha = 0.30;
+  vfx.flashCol = '#facc15';
   audio.beep(880, 0.28, 'sawtooth', 0.12);
   toast('⚡ 渦輪啟動！10 秒無上限氮氣超頻！', 'amber');
 }
@@ -4196,13 +4549,38 @@ function spawnRoadblockAhead() {
   if (chase.spikes.length > 3) chase.spikes.shift();
 }
 
+let raceIntro = null;
+let storyCutsceneTime = 0;
+
 function openStoryChapter(chObj, onDone = null) {
-  activeStory = { data: chObj, onDone };
+  const prevWasGarage = !$('garageOverlay').classList.contains('hidden');
+  activeStory = { data: chObj, onDone, prevWasGarage };
   storyLineIdx = 0;
+  storyCutsceneTime = 0;
   state.mode = 'story';
+  applyTouchVisibility();
+  $('garageOverlay').classList.add('hidden');
+  $('drivingHud').classList.add('hidden');
+  $('drivingHud').classList.remove('flex');
   $('storyModal').classList.remove('hidden');
   $('storyModal').classList.add('flex');
   renderStoryLine();
+}
+
+function finishRaceIntro() {
+  if (!raceIntro) return;
+  const ri = raceIntro;
+  raceIntro = null;
+  $('raceIntroOverlay').classList.add('hidden');
+  $('raceIntroOverlay').classList.remove('flex');
+  $('drivingHud').classList.remove('hidden');
+  $('drivingHud').classList.add('flex');
+  state.mode = 'driving';
+  applyTouchVisibility();
+  vfx.flashAlpha = 0.22;
+  vfx.flashCol = '#38bdf8';
+  audio.beep(880, 0.28, 'sawtooth', 0.13);
+  if (ri.onGo) ri.onGo();
 }
 
 function renderStoryLine() {
@@ -4259,7 +4637,11 @@ function finishStoryModal() {
     prev.onDone();
   } else if (storyQueue.length > 0) {
     openStoryChapter(storyQueue.shift());
+  } else if (prev && prev.prevWasGarage) {
+    openGarage(state.garageTab || 'story');
   } else {
+    $('drivingHud').classList.remove('hidden');
+    $('drivingHud').classList.add('flex');
     state.mode = 'driving';
     applyTouchVisibility();
   }
@@ -4433,15 +4815,29 @@ function startRace(raceId) {
   };
 
   clearChase();
-  if (race.isFinal) {
-    escalateHeat(5, { postRace: true, graceSec: 5.0 });
-    toast('⚔️ 最終決戰開始！贏下比賽決定核心命運，若被第一代王牌抓到則觸發結局 I！', 'rose');
-  } else {
-    const raceHeat = Math.max(1, race.heatGain);
-    escalateHeat(raceHeat, { postRace: true, graceSec: 5.0, silent: true, minCops: Math.max(2, raceHeat + 1) });
-    toast(`🏁 ${race.name} 開跑！警車同步展開追捕（對手被警抓走會被搶車！）`, 'amber');
-  }
-  audio.beep(660, 0.25, 'triangle', 0.12);
+  const launchRace = () => {
+    if (race.isFinal) {
+      escalateHeat(5, { postRace: true, graceSec: 5.0 });
+      toast('⚔️ 最終決戰開始！贏下比賽決定核心命運，若被第一代王牌抓到則觸發結局 I！', 'rose');
+    } else {
+      const raceHeat = Math.max(1, race.heatGain);
+      escalateHeat(raceHeat, { postRace: true, graceSec: 5.0, silent: true, minCops: Math.max(2, raceHeat + 1) });
+      toast(`🏁 ${race.name} 開跑！警車同步展開追捕（對手被警抓走會被搶車！）`, 'amber');
+    }
+  };
+
+  state.mode = 'race_intro';
+  applyTouchVisibility();
+  $('drivingHud').classList.add('hidden');
+  $('drivingHud').classList.remove('flex');
+  $('riTitle').textContent = race.name;
+  $('riSub').textContent = race.isFinal ? 'FINAL SHOWDOWN // 宿命最終決戰' : `TIER ${race.tier} GRID // ${race.district}`;
+  $('riRivals').textContent = '對手車陣：' + rivals.map(r => r.spec.name).join(' · ');
+  $('riCount').textContent = '3';
+  $('raceIntroOverlay').classList.remove('hidden');
+  $('raceIntroOverlay').classList.add('flex');
+  raceIntro = { timer: 0, dur: 2.55, lastBeep: 4, onGo: launchRace };
+  audio.beep(520, 0.14, 'triangle', 0.11);
 }
 
 function finishRace(place) {
@@ -5173,10 +5569,21 @@ function updateDriving(dt) {
   player.x += Math.sin(moveYaw) * player.speed * dt;
   player.z += Math.cos(moveYaw) * player.speed * dt;
 
+  if (!player.airborne && Math.abs(player.driftAngle) > 0.13 && spdAbs > 16 && vfx.smokeCd <= 0) {
+    spawnDriftSmoke(player.x, player.y, player.z, player.yaw + player.driftAngle);
+    vfx.smokeCd = 0.045;
+  }
+  if ((turboOn || spdAbs * 3.6 > 420) && vfx.sonicCd <= 0) {
+    spawnSonicRing(player.x, player.y, player.z, player.yaw, turboOn ? 0xfacc15 : 0x38bdf8);
+    vfx.sonicCd = turboOn ? 0.42 : 0.62;
+  }
+
   if (resolveBuildingCollisions(player, 1.7)) {
     const impact = Math.abs(player.speed);
     if (impact > 24) {
       player.hp = Math.max(0, player.hp - impact * 0.25);
+      spawnSparks(player.x, player.y, player.z, 16, 0xf97316);
+      vfx.shake = Math.min(0.65, impact * 0.008);
       audio.beep(140, 0.12, 'sawtooth', 0.09);
     }
     player.speed *= 0.68;
@@ -5859,28 +6266,62 @@ function render2DFx(env) {
     fxCanvas.width = window.innerWidth;
     fxCanvas.height = window.innerHeight;
   }
-  fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
-  if (state.mode !== 'driving') return;
+  const W = fxCanvas.width, H = fxCanvas.height;
+  fxCtx.clearRect(0, 0, W, H);
 
-  if (env.rain) {
-    fxCtx.strokeStyle = 'rgba(186,230,253,0.32)';
-    fxCtx.lineWidth = 1.2;
+  if (state.mode === 'driving' || state.mode === 'story' || state.mode === 'race_intro') {
+    const vg = fxCtx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.34, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, state.mode === 'story' ? 'rgba(2,6,23,0.46)' : 'rgba(2,6,23,0.34)');
+    fxCtx.fillStyle = vg;
+    fxCtx.fillRect(0, 0, W, H);
+  }
+
+  const isRainScene = env.rain || (state.mode === 'story' && activeStory && activeStory.data.id === 'ch1');
+  if (isRainScene && (state.mode === 'driving' || state.mode === 'story' || state.mode === 'race_intro')) {
+    fxCtx.strokeStyle = 'rgba(186,230,253,0.34)';
+    fxCtx.lineWidth = 1.25;
     fxCtx.beginPath();
-    for (let i = 0; i < 85; i++) {
-      const rx = ((i * 197 + state.time * 240) % fxCanvas.width);
-      const ry = ((i * 113 + state.time * 920) % fxCanvas.height);
+    for (let i = 0; i < 105; i++) {
+      const rx = ((i * 197 + state.time * 260) % W);
+      const ry = ((i * 113 + state.time * 960) % H);
       fxCtx.moveTo(rx, ry);
-      fxCtx.lineTo(rx - 5, ry + 18);
+      fxCtx.lineTo(rx - 6, ry + 20);
     }
     fxCtx.stroke();
   }
 
+  if (vfx.flashAlpha > 0.01) {
+    fxCtx.save();
+    fxCtx.globalAlpha = clamp(vfx.flashAlpha, 0, 0.5);
+    fxCtx.fillStyle = vfx.flashCol;
+    fxCtx.fillRect(0, 0, W, H);
+    fxCtx.restore();
+  }
+
+  if (state.mode === 'story' && activeStory && activeStory.data.id === 'ending_3') {
+    const cx = W * 0.5, cy = H * 0.5;
+    fxCtx.strokeStyle = 'rgba(56,189,248,0.28)';
+    fxCtx.lineWidth = 2.0;
+    fxCtx.beginPath();
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2 + Math.sin(state.time * 3 + i) * 0.04;
+      const r0 = Math.min(cx, cy) * 0.48;
+      const r1 = Math.max(cx, cy) * 1.15;
+      fxCtx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+      fxCtx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+    }
+    fxCtx.stroke();
+  }
+
+  if (state.mode !== 'driving') return;
+
   const turboOn = player.turboTimer > 0;
   const spdKmh = Math.abs(player.speed * 3.6);
   if (turboOn || spdKmh > 290) {
-    const cx = fxCanvas.width * 0.5, cy = fxCanvas.height * 0.5;
-    const count = turboOn ? 36 : 16;
-    fxCtx.strokeStyle = turboOn ? 'rgba(250,204,21,0.34)' : 'rgba(56,189,248,0.22)';
+    const cx = W * 0.5, cy = H * 0.5;
+    const count = turboOn ? 38 : 18;
+    fxCtx.strokeStyle = turboOn ? 'rgba(250,204,21,0.36)' : 'rgba(56,189,248,0.24)';
     fxCtx.lineWidth = turboOn ? 2.4 : 1.5;
     fxCtx.beginPath();
     for (let i = 0; i < count; i++) {
@@ -5894,39 +6335,229 @@ function render2DFx(env) {
   }
 }
 
+function renderStoryCutscene3D(m, activeSpec, activeEntry) {
+  const sid = activeStory && activeStory.data ? activeStory.data.id : 'ch1';
+  const t = storyCutsceneTime;
+  const drawCar = (spec, custom, isPol, x, y, z, yaw, flameRgb = null, flameScale = 1.4) => {
+    Mat4.fromTransform(m, x, y + 0.08, z, yaw, 0, 0, 1, 1, 1);
+    renderer.drawMesh(getCarMeshCached(spec, custom || {}, isPol), m);
+    if (flameRgb) {
+      const sy = Math.sin(yaw), cy = Math.cos(yaw);
+      const len = flameScale + Math.sin(state.time * 42) * 0.35;
+      for (const side of [-0.52, 0.52]) {
+        Mat4.fromTransform(m, x - sy * 2.45 + cy * side, y + 0.36, z - cy * 2.45 - sy * side, yaw, 0, 0, 1.2, 1.2, len);
+        renderer.drawMesh(staticMeshes.flame, m, flameRgb);
+      }
+    }
+  };
+
+  if (sid === 'ch7') {
+    const ang = t * 0.42 + 0.45;
+    const dist = lerp(5.2, 7.6, clamp(t / 4.0, 0, 1));
+    const camY = lerp(1.35, 2.75, clamp(t / 4.0, 0, 1));
+    const eye = [Math.sin(ang) * dist, camY, Math.cos(ang) * dist];
+    renderer.beginFrame(eye, [0, 0.85, 0], 46, WEATHER_PRESETS[2], { time: state.time, wetness: 0.92, headPos: [0, 0.8, 2.2], headDir: [0, -0.1, 1] });
+    Mat4.identity(m);
+    renderer.drawMesh(staticMeshes.garageStage, m);
+    const flames = storyLineIdx >= 1 ? [0.22, 0.74, 0.97] : null;
+    drawCar(CAR_MAP.obsidian_phantom, {}, false, 0, 0.06, 0, 0.2, flames, 1.9);
+    const scanY = 0.25 + (Math.sin(t * 2.8) * 0.5 + 0.5) * 1.45;
+    Mat4.fromTransform(m, 0, scanY, 0, 0, 0, 0, 3.6, 0.35, 3.6);
+    renderer.drawMesh(staticMeshes.waveRing, m, [0.22, 0.85, 1.0]);
+    const pulseR = 1.6 + ((t * 2.4) % 4.8);
+    Mat4.fromTransform(m, 0, 0.14, 0, 0, 0, 0, pulseR, 0.4, pulseR);
+    renderer.drawMesh(staticMeshes.waveRing, m, [0.75, 0.38, 1.0]);
+    return;
+  }
+
+  if (sid === 'ending_1') {
+    const cx = 120, cz = 840;
+    const ang = 0.65 + t * 0.28;
+    const erupt = storyLineIdx >= 2;
+    const camR = erupt ? lerp(9.5, 16.5, clamp((t - 2) / 5, 0, 1)) : 10.8;
+    const camY = erupt ? lerp(3.0, 8.2, clamp((t - 2) / 5, 0, 1)) : 2.8;
+    const eye = [cx + Math.sin(ang) * camR, camY, cz + Math.cos(ang) * camR];
+    renderer.beginFrame(eye, [cx, 0.9, cz], 50, WEATHER_PRESETS[2], { time: state.time, wetness: 0.85, headPos: [cx, 0.9, cz + 2.4], headDir: [0, -0.05, 1] });
+    Mat4.identity(m);
+    renderer.drawMesh(CITY.mesh, m);
+    drawCar(CAR_MAP.obsidian_phantom, {}, false, cx, 0, cz, 0, erupt ? [0.22, 0.82, 1.0] : null, 2.7);
+    const cops = [
+      { spec: POLICE_SPECS.ace, x: cx, z: cz + 8.5, yaw: Math.PI },
+      { spec: POLICE_SPECS.interceptor, x: cx - 6.8, z: cz + 4.8, yaw: Math.PI * 0.72 },
+      { spec: POLICE_SPECS.interceptor, x: cx + 6.8, z: cz + 4.8, yaw: -Math.PI * 0.72 },
+      { spec: POLICE_SPECS.heavy, x: cx - 7.5, z: cz - 5.0, yaw: Math.PI * 0.35 },
+      { spec: POLICE_SPECS.patrol, x: cx + 7.5, z: cz - 5.0, yaw: -Math.PI * 0.35 }
+    ];
+    for (const c of cops) drawCar(c.spec, {}, true, c.x, 0, c.z, c.yaw);
+    const hx = cx + Math.cos(t * 0.6) * 18, hz = cz + Math.sin(t * 0.6) * 18;
+    Mat4.fromTransform(m, hx, 22, hz, Math.atan2(cx - hx, cz - hz), 0.14, 0, 1, 1, 1);
+    renderer.drawMesh(staticMeshes.heliBody, m);
+    Mat4.fromTransform(m, hx, 24.35, hz, state.time * 24, 0, 0, 1, 1, 1);
+    renderer.drawMesh(staticMeshes.heliRotor, m);
+    Mat4.fromTransform(m, cx, 0.06, cz, 0, 0, 0, 1.15, 1, 1.15);
+    renderer.drawMesh(staticMeshes.spotlight, m);
+    if (erupt) {
+      const r1 = 2.0 + ((t * 14) % 18);
+      const r2 = 2.0 + (((t + 0.65) * 14) % 18);
+      Mat4.fromTransform(m, cx, 0.14, cz, 0, 0, 0, r1, 1.4, r1);
+      renderer.drawMesh(staticMeshes.waveRing, m, [0.22, 0.78, 1.0]);
+      Mat4.fromTransform(m, cx, 0.14, cz, 0, 0, 0, r2, 1.4, r2);
+      renderer.drawMesh(staticMeshes.waveRing, m, [0.95, 0.35, 1.0]);
+    }
+    return;
+  }
+
+  if (sid === 'ending_2') {
+    const cx = 360, cz = 840;
+    const ang = -0.75 + t * 0.22;
+    const eye = [cx + Math.sin(ang) * 10.5, 2.7 + Math.sin(t * 0.35) * 0.5, cz + Math.cos(ang) * 10.5];
+    renderer.beginFrame(eye, [cx, 0.9, cz], 48, WEATHER_PRESETS[1], { time: state.time, wetness: 0.25 });
+    Mat4.identity(m);
+    renderer.drawMesh(CITY.mesh, m);
+    drawCar(CAR_MAP.obsidian_phantom, {}, false, cx - 2.6, 0, cz, 0.32);
+    drawCar(POLICE_SPECS.ace, {}, true, cx + 3.2, 0, cz - 1.2, -0.35);
+    if (storyLineIdx >= 2) {
+      const gr = 1.5 + ((t * 10) % 14);
+      Mat4.fromTransform(m, cx, 0.12, cz, 0, 0, 0, gr, 0.8, gr);
+      renderer.drawMesh(staticMeshes.waveRing, m, [1.0, 0.78, 0.25]);
+    }
+    return;
+  }
+
+  if (sid === 'ending_3') {
+    const px = 120;
+    const pz = ((t * 115) % 960) - 480;
+    const sideShift = Math.sin(t * 0.65) * 3.8 + 4.8;
+    const eye = [px + sideShift, 1.75 + Math.sin(t * 0.9) * 0.35, pz - 6.8];
+    const target = [px, 0.85, pz + 16];
+    renderer.beginFrame(eye, target, 68, WEATHER_PRESETS[2], { time: state.time, wetness: 0.92, headPos: [px, 0.8, pz + 2.4], headDir: [0, -0.04, 1] });
+    Mat4.identity(m);
+    renderer.drawMesh(CITY.mesh, m);
+    drawCar(CAR_MAP.obsidian_phantom, {}, false, px, 0, pz, 0, [0.22, 0.82, 1.0], 2.9);
+    for (let k = 0; k < 3; k++) {
+      const off = ((t * 36 + k * 14) % 42);
+      const sc = 0.8 + off * 0.08;
+      Mat4.fromTransform(m, px, 0.82, pz - 3.5 - off, 0, 0, 0, sc, sc, 1);
+      renderer.drawMesh(staticMeshes.sonicRing, m, [0.22, 0.82, 1.0]);
+    }
+    drawCar(POLICE_SPECS.ace, {}, true, px - 3.8, 0, pz - 28, 0, [1.0, 0.45, 0.1], 1.6);
+    drawCar(POLICE_SPECS.interceptor, {}, true, px + 4.2, 0, pz - 38, 0, [1.0, 0.45, 0.1], 1.4);
+    return;
+  }
+
+  if (sid === 'ch1') {
+    const cx = 120, cz = -120;
+    const ang = 0.45 + t * 0.25;
+    const eye = [cx + Math.sin(ang) * 10.2, 2.55, cz + Math.cos(ang) * 10.2];
+    renderer.beginFrame(eye, [cx, 0.9, cz + 2], 48, WEATHER_PRESETS[3], { time: state.time, wetness: 1.0, headPos: [cx, 0.8, cz + 2.2], headDir: [0, -0.04, 1] });
+    Mat4.identity(m);
+    renderer.drawMesh(CITY.mesh, m);
+    drawCar(CAR_MAP.hachi_gt, {}, false, cx, 0, cz - 2.4, 0, [0.22, 0.78, 1.0], 1.1);
+    const approach = Math.max(0, 14 - t * 2.4);
+    drawCar(POLICE_SPECS.ace, {}, true, cx, 0, cz + 8.5 + approach, Math.PI);
+    drawCar(POLICE_SPECS.patrol, {}, true, cx - 5.2, 0, cz + 12.5 + approach, Math.PI - 0.15);
+    drawCar(POLICE_SPECS.patrol, {}, true, cx + 5.2, 0, cz + 12.5 + approach, Math.PI + 0.15);
+    Mat4.fromTransform(m, cx + 10, 20, cz + 6, Math.atan2(-10, -6), 0.14, 0, 1, 1, 1);
+    renderer.drawMesh(staticMeshes.heliBody, m);
+    Mat4.fromTransform(m, cx + 10, 22.35, cz + 6, state.time * 24, 0, 0, 1, 1, 1);
+    renderer.drawMesh(staticMeshes.heliRotor, m);
+    Mat4.fromTransform(m, cx + Math.sin(t * 1.4) * 3.5, 0.06, cz, 0, 0, 0, 1, 1, 1);
+    renderer.drawMesh(staticMeshes.spotlight, m);
+    return;
+  }
+
+  const cx = -120, cz = 120;
+  const ang = 0.55 + t * 0.26;
+  const preset = (sid === 'ch4' || sid === 'ch6') ? WEATHER_PRESETS[1] : WEATHER_PRESETS[2];
+  const eye = [cx + Math.sin(ang) * 10.6, 2.5 + Math.sin(t * 0.4) * 0.45, cz + Math.cos(ang) * 10.6];
+  renderer.beginFrame(eye, [cx, 0.9, cz], 48, preset, { time: state.time, wetness: preset === WEATHER_PRESETS[2] ? 0.78 : 0.18, headPos: [cx - 2.6, 0.8, cz + 2.2], headDir: [0, -0.05, 1] });
+  Mat4.identity(m);
+  renderer.drawMesh(CITY.mesh, m);
+  drawCar(activeSpec, activeEntry.custom, false, cx - 2.8, 0, cz, 0.22, [0.22, 0.78, 1.0], 1.2);
+  const rivalMap = { ch2: 'ryujin_mk4', ch3: 'toro_v10', ch4: 'rosso_corsa', ch5: 'apex_f1x', ch6: 'zefiro_v12' };
+  const rivalSpec = CAR_MAP[rivalMap[sid] || 'chiron_x'] || CAR_MAP.chiron_x;
+  drawCar(rivalSpec, {}, false, cx + 3.0, 0, cz + 0.8, -0.28);
+  if (sid === 'ch6') drawCar(CAR_MAP.chiron_x, { paintHex: 0xf8fafc }, false, cx + 0.4, 0, cz - 5.5, 0.08);
+}
+
 function render3DScene(env) {
   const m = renderer.tmpModel;
   const activeEntry = getActiveEntry();
   const activeSpec = CAR_MAP[activeEntry.carId];
 
+  if (state.mode === 'story' && activeStory) {
+    renderStoryCutscene3D(m, activeSpec, activeEntry);
+    return;
+  }
+
   if (state.mode === 'garage' || state.mode === 'title') {
     if (!state.garageDragging) state.garageYaw += 0.008;
     const isG = state.mode === 'garage';
-    const dist = isG ? 7.2 : 7.0;
+    const dist = isG ? 7.0 : 6.8;
     const rx = Math.cos(state.garageYaw), rz = -Math.sin(state.garageYaw);
     const shift = isG && window.innerWidth >= 768 ? 1.85 : 0;
-    const eye = [Math.sin(state.garageYaw) * dist + rx * shift, isG ? 2.45 : 2.35, Math.cos(state.garageYaw) * dist + rz * shift];
-    const target = [rx * shift, 0.72, rz * shift];
-    renderer.beginFrame(eye, target, 45, WEATHER_PRESETS[2]);
-    Mat4.fromTransform(m, 0, -0.05, 0, 0, 0, 0, 1, 1, 1);
-    renderer.drawMesh(CITY.mesh, m);
-    Mat4.fromTransform(m, 0, 0.08, 0, 0.35, 0, 0, 1, 1, 1);
+    const eye = [Math.sin(state.garageYaw) * dist + rx * shift, isG ? 2.35 : 2.25, Math.cos(state.garageYaw) * dist + rz * shift];
+    const target = [rx * shift, 0.78, rz * shift];
+    renderer.beginFrame(eye, target, 45, WEATHER_PRESETS[2], { time: state.time, wetness: 0.88, headPos: [0, 0.75, 2.2], headDir: [0.34, -0.08, 0.94] });
+    Mat4.identity(m);
+    renderer.drawMesh(staticMeshes.garageStage, m);
+    Mat4.fromTransform(m, 0, 0.14, 0, 0.35, 0, 0, 1, 1, 1);
     renderer.drawMesh(getCarMeshCached(activeSpec, activeEntry.custom, false), m);
+    if (activeEntry.carId === 'obsidian_phantom') {
+      const scanY = 0.25 + (Math.sin(state.time * 2.2) * 0.5 + 0.5) * 1.25;
+      Mat4.fromTransform(m, 0, scanY, 0, 0, 0, 0, 3.2, 0.25, 3.2);
+      renderer.drawMesh(staticMeshes.waveRing, m, [0.22, 0.82, 1.0]);
+    }
     return;
   }
 
   const turboOn = player.turboTimer > 0;
   const nitroOn = turboOn || ((keys['ShiftLeft'] || keys['ShiftRight'] || keys['KeyN'] || touch.nitro) && player.nitro > 1 && (keys['KeyW'] || keys['ArrowUp'] || touch.gas));
-  const camDist = state.camView === 0 ? (turboOn ? 10.6 : 8.8) : (state.camView === 1 ? 12.6 : 1.1);
-  const camH = state.camView === 0 ? 3.4 : (state.camView === 1 ? 5.2 : 1.45);
-  const camYaw = player.yaw;
-  const eye = state.camView === 2
-    ? [player.x + Math.sin(camYaw) * 0.5, player.y + camH, player.z + Math.cos(camYaw) * 0.5]
-    : [player.x - Math.sin(camYaw) * camDist, player.y + camH, player.z - Math.cos(camYaw) * camDist];
-  const target = [player.x + Math.sin(camYaw) * 14, player.y + 1.15, player.z + Math.cos(camYaw) * 14];
-  const fov = clamp(58 + Math.abs(player.speed) * 0.16 + (turboOn ? 12 : (nitroOn ? 5 : 0)), 58, 86);
 
-  renderer.beginFrame(eye, target, fov, env);
+  let eye, target, fov;
+  if (state.mode === 'race_intro' && raceIntro && activeRace) {
+    const p = clamp(raceIntro.timer / raceIntro.dur, 0, 1);
+    const sYaw = player.yaw;
+    const fwdX = Math.sin(sYaw), fwdZ = Math.cos(sYaw);
+    const rightX = Math.cos(sYaw), rightZ = -Math.sin(sYaw);
+    const gridDepth = activeRace.rivals.length * 7.5 + 6;
+    if (p < 0.58) {
+      const k = p / 0.58;
+      const along = lerp(gridDepth + 5, -2.5, k);
+      const side = lerp(6.8, -5.8, k);
+      eye = [player.x + fwdX * along + rightX * side, lerp(1.5, 2.3, k), player.z + fwdZ * along + rightZ * side];
+      target = [player.x + fwdX * (along - 5), 0.95, player.z + fwdZ * (along - 5)];
+      fov = 52;
+    } else {
+      const k = (p - 0.58) / 0.42;
+      const sm = k * k * (3 - 2 * k);
+      const startEye = [player.x - fwdX * 2.5 - rightX * 5.8, 2.3, player.z - fwdZ * 2.5 - rightZ * 5.8];
+      const endEye = [player.x - fwdX * 8.8, 3.4, player.z - fwdZ * 8.8];
+      eye = [lerp(startEye[0], endEye[0], sm), lerp(startEye[1], endEye[1], sm), lerp(startEye[2], endEye[2], sm)];
+      target = [player.x + fwdX * 14, 1.15, player.z + fwdZ * 14];
+      fov = lerp(52, 58, sm);
+    }
+  } else {
+    const camDist = state.camView === 0 ? (turboOn ? 10.6 : 8.8) : (state.camView === 1 ? 12.6 : 1.1);
+    const camH = state.camView === 0 ? 3.4 : (state.camView === 1 ? 5.2 : 1.45);
+    const camYaw = player.yaw;
+    const shk = vfx.shake > 0.01 ? vfx.shake * 0.45 : 0;
+    const sx = shk ? (Math.random() - 0.5) * shk : 0;
+    const sy = shk ? (Math.random() - 0.5) * shk * 0.6 : 0;
+    eye = state.camView === 2
+      ? [player.x + Math.sin(camYaw) * 0.5 + sx, player.y + camH + sy, player.z + Math.cos(camYaw) * 0.5]
+      : [player.x - Math.sin(camYaw) * camDist + sx, player.y + camH + sy, player.z - Math.cos(camYaw) * camDist];
+    target = [player.x + Math.sin(camYaw) * 14, player.y + 1.15, player.z + Math.cos(camYaw) * 14];
+    fov = clamp(58 + Math.abs(player.speed) * 0.16 + (turboOn ? 12 : (nitroOn ? 5 : 0)), 58, 86);
+  }
+
+  const hYaw = player.yaw + player.driftAngle;
+  const hSin = Math.sin(hYaw), hCos = Math.cos(hYaw);
+  renderer.beginFrame(eye, target, fov, env, {
+    time: state.time,
+    headPos: [player.x + hSin * 2.1, player.y + 0.72, player.z + hCos * 2.1],
+    headDir: [hSin, -0.06, hCos]
+  });
 
   Mat4.identity(m);
   renderer.drawMesh(CITY.mesh, m);
@@ -5951,13 +6582,23 @@ function render3DScene(env) {
       Mat4.fromTransform(m, cp[0], 0, cp[1], gYaw, 0, 0, 1, 1, 1);
       renderer.drawMesh(staticMeshes.gate, m);
 
-      const arrowYaw = Math.atan2(cp[0] - player.x, cp[1] - player.z);
-      Mat4.fromTransform(m, player.x, player.y + 2.8 + Math.sin(state.time * 5) * 0.18, player.z, arrowYaw, 0, 0, 1, 1, 1);
-      renderer.drawMesh(staticMeshes.arrow, m);
+      if (state.mode !== 'race_intro') {
+        const arrowYaw = Math.atan2(cp[0] - player.x, cp[1] - player.z);
+        Mat4.fromTransform(m, player.x, player.y + 2.8 + Math.sin(state.time * 5) * 0.18, player.z, arrowYaw, 0, 0, 1, 1, 1);
+        renderer.drawMesh(staticMeshes.arrow, m);
+      }
     }
     for (const r of activeRace.rivals) {
       Mat4.fromTransform(m, r.x, 0.08, r.z, r.yaw, 0, 0, 1, 1, 1);
       renderer.drawMesh(getCarMeshCached(r.spec, r.custom, r.isPolice), m);
+      if (state.mode === 'race_intro') {
+        const sy = Math.sin(r.yaw), cy = Math.cos(r.yaw);
+        const lenS = 0.8 + Math.sin(state.time * 36 + r.x) * 0.4;
+        for (const side of [-0.48, 0.48]) {
+          Mat4.fromTransform(m, r.x - sy * 2.35 + cy * side, 0.34, r.z - cy * 2.35 - sy * side, r.yaw, 0, 0, 0.8, 0.8, lenS);
+          renderer.drawMesh(staticMeshes.flame, m, [1.0, 0.55, 0.18]);
+        }
+      }
     }
   } else {
     for (const r of RACES) {
@@ -6012,14 +6653,26 @@ function render3DScene(env) {
     renderer.drawMesh(staticMeshes.spotlight, m);
   }
 
-  if (state.camView !== 2) {
+  for (const pt of vfx.particles) {
+    const frac = clamp(pt.life / pt.maxLife, 0, 1);
+    const sc = pt.kind === 'smoke' ? pt.scale * (0.55 + (1 - frac) * 0.9) : pt.scale * frac;
+    Mat4.fromTransform(m, pt.x, pt.y, pt.z, state.time * 4, state.time * 3, 0, sc, sc, sc);
+    renderer.drawMesh(staticMeshes.particle, m, [pt.col[0] * frac, pt.col[1] * frac, pt.col[2] * frac]);
+  }
+  for (const sr of vfx.sonicRings) {
+    const frac = clamp(sr.life / sr.maxLife, 0, 1);
+    Mat4.fromTransform(m, sr.x, sr.y, sr.z, sr.yaw, 0, 0, sr.scale, sr.scale, 1);
+    renderer.drawMesh(staticMeshes.sonicRing, m, [sr.col[0] * frac, sr.col[1] * frac, sr.col[2] * frac]);
+  }
+
+  if (state.camView !== 2 || state.mode === 'race_intro') {
     const visYaw = player.yaw + player.driftAngle;
     Mat4.fromTransform(m, player.x, player.y + 0.08, player.z, visYaw, player.pitch, player.roll, 1, 1, 1);
     renderer.drawMesh(getCarMeshCached(activeSpec, activeEntry.custom, false), m);
 
-    if (nitroOn) {
+    if (nitroOn || state.mode === 'race_intro') {
       const fRgb = hexToRgb(activeEntry.carId === 'obsidian_phantom' ? 0x38bdf8 : (activeEntry.custom.flameHex || 0x38bdf8));
-      const lenScale = (turboOn ? 2.4 : 1.2) + Math.sin(state.time * 42) * 0.35;
+      const lenScale = (state.mode === 'race_intro' ? 0.95 : (turboOn ? 2.4 : 1.2)) + Math.sin(state.time * 42) * 0.35;
       const sinY = Math.sin(visYaw), cosY = Math.cos(visYaw);
       for (const side of [-0.52, 0.52]) {
         const ex = player.x - sinY * 2.45 + cosY * side;
@@ -6046,6 +6699,8 @@ function bindEvents() {
         const line = activeStory && activeStory.data.lines[storyLineIdx];
         if (line && !line.choices) advanceStoryLine();
       }
+    } else if (state.mode === 'race_intro') {
+      if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); finishRaceIntro(); }
     }
   });
   window.addEventListener('keyup', e => { keys[e.code] = false; });
@@ -6228,6 +6883,7 @@ function bindEvents() {
       toast('❌ 存檔格式無效，請確認完整貼上 SS2:... 或 .json 內容', 'rose');
     }
   };
+  $('btnSkipRaceIntro').onclick = () => finishRaceIntro();
   $('btnResetSave').onclick = () => {
     if (!confirm('確定要重置《極速沒收 2》的所有進度與車庫？（不影響 1 代存檔）')) return;
     SaveStore.clearAll();
@@ -6262,10 +6918,26 @@ function loop(ts) {
   lastTs = ts;
   state.time += dt;
   state.weatherTime += dt;
+  updateVfx(dt);
 
   if (state.mode === 'driving') {
     updateDriving(dt);
     updateHud();
+  } else if (state.mode === 'story') {
+    storyCutsceneTime += dt;
+    audio.update(0, false, false, 0, state.time, false);
+  } else if (state.mode === 'race_intro' && raceIntro) {
+    raceIntro.timer += dt;
+    const rem = Math.ceil(raceIntro.dur - raceIntro.timer);
+    if (rem > 0 && rem < raceIntro.lastBeep) {
+      raceIntro.lastBeep = rem;
+      $('riCount').textContent = String(rem);
+      audio.beep(520 + (3 - rem) * 110, 0.14, 'triangle', 0.11);
+    }
+    if (raceIntro.timer >= raceIntro.dur) {
+      finishRaceIntro();
+    }
+    audio.update(120, false, false, 0, state.time, true);
   } else {
     audio.update(0, false, false, 0, state.time, false);
   }
