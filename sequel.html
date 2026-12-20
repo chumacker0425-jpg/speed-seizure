@@ -2567,10 +2567,13 @@ function getCurrentEnv() {
     const found = WEATHER_PRESETS.find(w => w.id === save.weatherLock);
     if (found) return found;
   }
-  const idx = Math.floor(state.weatherTime / 90) % WEATHER_PRESETS.length;
-  const next = (idx + 1) % WEATHER_PRESETS.length;
-  const frac = clamp(((state.weatherTime % 90) - 78) / 12, 0, 1);
-  const a = WEATHER_PRESETS[idx], b = WEATHER_PRESETS[next];
+  const wt = Math.max(0, Number.isFinite(state.weatherTime) ? state.weatherTime : 0);
+  const n = WEATHER_PRESETS.length;
+  const idx = ((Math.floor(wt / 90) % n) + n) % n;
+  const next = (idx + 1) % n;
+  const frac = clamp(((wt % 90) - 78) / 12, 0, 1);
+  const a = WEATHER_PRESETS[idx] || WEATHER_PRESETS[0];
+  const b = WEATHER_PRESETS[next] || WEATHER_PRESETS[0];
   return {
     id: frac > 0.5 ? b.id : a.id,
     label: frac > 0.5 ? b.label : a.label,
@@ -4244,9 +4247,10 @@ bindEvents();
 syncPlayerStats(true);
 updateTitleUI();
 
-let lastTs = performance.now();
+let lastTs = null;
 function loop(ts) {
-  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  if (lastTs === null) lastTs = ts;
+  const dt = clamp((ts - lastTs) / 1000, 0, 0.05);
   lastTs = ts;
   state.time += dt;
   state.weatherTime += dt;
