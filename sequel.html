@@ -235,15 +235,41 @@
           </div>
           <div id="raceStakesHud" class="text-[11px] text-emerald-300 font-bold">🏆 奪第 1 名通吃全場 3 台對手車輛！</div>
         </div>
+        <div id="challengeCard" class="hidden hud-glass rounded-xl px-3.5 py-2.5 border-cyan-400/70 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span id="chalName" class="text-xs font-black text-cyan-300">特色挑戰</span>
+            <span id="chalTimer" class="text-sm font-black text-amber-300 tabular-nums">60.0s</span>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-200">
+            <span id="chalMetric">進度 0</span>
+            <span id="chalTarget" class="font-bold text-emerald-300">目標 12,000</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="chalBar" class="h-full bg-gradient-to-r from-cyan-400 to-amber-300 transition-all duration-100" style="width:0%"></div>
+          </div>
+          <div id="chalSub" class="text-[11px] text-slate-300 flex items-center justify-between gap-2">
+            <span id="chalHint">甩尾累積連擊！</span>
+            <button id="btnAbortChal" class="pointer-events-auto px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-700 text-[10px] text-slate-300 font-bold cursor-pointer">放棄</button>
+          </div>
+        </div>
       </div>
 
       <div class="flex flex-col items-center gap-1.5 flex-1 max-w-md mx-1">
         <div id="overdriveBanner" class="hidden hud-glass rounded-full px-4 py-1.5 text-xs sm:text-sm font-black text-amber-200 border-amber-400 overdrive-pulse">
           ⚡ 渦輪無上限氮氣超頻中：<span id="overdriveSec" class="tabular-nums text-white">10.0</span>s
         </div>
+        <div id="barnRadarBanner" class="hidden hud-glass rounded-full px-3.5 py-1 text-[11px] font-black text-amber-300 border-amber-400/70 bg-amber-950/75">
+          📡 穀倉訊號偵測中…
+        </div>
         <div id="alertBanner" class="hidden hud-glass rounded-xl px-3.5 py-1.5 text-xs font-black text-rose-200 border-rose-500/70 bg-rose-950/85 text-center"></div>
         <div id="safeHousePrompt" class="hidden hud-glass rounded-full px-4 py-1.5 text-xs font-black text-emerald-300 border-emerald-400/80 pointer-events-auto cursor-pointer">
           🏠 抵達安全屋／研發車庫：點擊或按 G 進入並消星
+        </div>
+        <div id="barnPrompt" class="hidden hud-glass rounded-full px-4 py-1.5 text-xs font-black text-amber-200 border-amber-400 bg-amber-950/90 pointer-events-auto cursor-pointer shadow-lg animate-pulse">
+          🏚️ 發現隱藏穀倉！點擊或按 F 破門尋寶
+        </div>
+        <div id="duelPrompt" class="hidden hud-glass rounded-full px-4 py-1.5 text-xs font-black text-fuchsia-200 border-fuchsia-400 bg-fuchsia-950/90 pointer-events-auto cursor-pointer shadow-lg">
+          ⚡ 偶遇漫遊車手！點擊或按 F 即興賭車單挑
         </div>
         <div id="portalPrompt" class="hidden hud-glass rounded-full px-4 py-1.5 text-xs font-black text-amber-300 border-amber-400/80 pointer-events-auto cursor-pointer">
           🏁 附近有地下賽入口：點擊或按 R 開賽
@@ -480,6 +506,23 @@
       <h2 class="text-2xl sm:text-3xl font-black text-white">🚨 遭警方逮捕！</h2>
       <div id="bustedBody" class="space-y-2 text-sm text-slate-200 leading-relaxed"></div>
       <button id="btnBustedConfirm" class="btn-press w-full py-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-slate-950 font-black text-sm cursor-pointer">返回地下車庫</button>
+    </div>
+  </div>
+
+  <div id="barnFindModal" class="fixed inset-0 z-[72] hidden flex-col justify-between pointer-events-auto">
+    <div class="w-full bg-black/95 border-b border-amber-400/40 px-4 sm:px-8 py-3 flex items-center justify-between">
+      <div>
+        <div id="bfBadge" class="text-xs font-black tracking-widest uppercase text-amber-400">🏚️ BARN FIND DISCOVERED</div>
+        <h2 id="bfTitle" class="text-lg sm:text-2xl font-black text-white">發現傳奇穀倉藏車！</h2>
+      </div>
+      <button id="btnCloseBarn" class="btn-press px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">稍後再說</button>
+    </div>
+    <div class="flex-1 pointer-events-none"></div>
+    <div class="w-full bg-gradient-to-t from-black via-black/95 to-transparent pt-8 pb-5 px-4">
+      <div class="max-w-2xl mx-auto hud-glass rounded-2xl p-4 sm:p-5 border-amber-400/50 space-y-3">
+        <div id="bfDesc" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
+        <div id="bfActions" class="flex flex-wrap gap-2.5"></div>
+      </div>
     </div>
   </div>
 
@@ -3754,6 +3797,134 @@ function buildSonicRingMesh(renderer) {
   return b.build(renderer);
 }
 
+function buildBarnMesh(renderer) {
+  const b = new MeshBuilder();
+  // Weathered timber/rust barn walls with open glowing front bay
+  b.addBox(-5.2, 2.8, 0, 0.9, 5.6, 11.5, 0x7c2d12, 0.04);
+  b.addBox( 5.2, 2.8, 0, 0.9, 5.6, 11.5, 0x7c2d12, 0.04);
+  b.addBox( 0.0, 2.8, -5.4, 11.2, 5.6, 0.9, 0x7c2d12, 0.04);
+  // Pitched barn roof
+  b.addTaperBox(0, 6.8, 0, 12.6, 12.2, 1.6, 12.2, 2.8, 0, 0, 0x451a03, 0.05);
+  // Open sliding barn doors swung wide + golden glowing discovery archway
+  b.addBox(-4.4, 2.4, 5.8, 2.6, 4.8, 0.35, 0x9a3412, 0.06);
+  b.addBox( 4.4, 2.4, 5.8, 2.6, 4.8, 0.35, 0x9a3412, 0.06);
+  b.addBox( 0.0, 5.1, 5.7, 10.8, 0.55, 0.55, 0xfbbf24, 0.95);
+  b.addBox(-3.1, 2.5, 5.7, 0.38, 5.0, 0.45, 0xfbbf24, 0.95);
+  b.addBox( 3.1, 2.5, 5.7, 0.38, 5.0, 0.45, 0xfbbf24, 0.95);
+  // Tall golden beacon beam above barn roof so close explorers spot it
+  b.addCylinder(0, 14, 0, 0.45, 1.2, 18, 12, 'y', 0xfacc15, 0.90);
+  return b.build(renderer);
+}
+
+function buildSupplyDropMesh(renderer) {
+  const b = new MeshBuilder();
+  b.addBox(0, 0.95, 0, 2.2, 1.8, 2.2, 0x064e3b, 0.15, TEX.CARBON);
+  b.addBox(0, 0.95, 0, 2.35, 0.28, 2.35, 0x34d399, 1.0);
+  b.addBox(0, 1.92, 0, 1.8, 0.22, 1.8, 0xfacc15, 1.0);
+  b.addCylinder(0, 22, 0, 0.42, 1.35, 42, 12, 'y', 0x34d399, 0.92);
+  return b.build(renderer);
+}
+
+function buildSpeedTrapMesh(renderer) {
+  const b = new MeshBuilder();
+  b.addBox(-11.8, 4.2, 0, 0.9, 8.4, 0.9, 0x1e293b, 0.05);
+  b.addBox( 11.8, 4.2, 0, 0.9, 8.4, 0.9, 0x1e293b, 0.05);
+  b.addBox( 0, 8.2, 0, 24.4, 1.0, 1.2, 0x0f172a, 0.08);
+  b.addBox( 0, 8.2, 0.65, 22.8, 0.42, 0.22, 0xfacc15, 1.0);
+  b.addBox( 0, 8.2, -0.65, 22.8, 0.42, 0.22, 0xfacc15, 1.0);
+  b.addBox(-5.0, 7.4, 0, 1.2, 0.7, 1.1, 0x38bdf8, 1.0);
+  b.addBox( 5.0, 7.4, 0, 1.2, 0.7, 1.1, 0x38bdf8, 1.0);
+  return b.build(renderer);
+}
+
+const BARN_FINDS = [
+  {
+    id: 'barn_t1', tier: 1, name: '港區廢棄船塢穀倉', district: '工業港區與貨櫃場',
+    x: 620, z: -720, yaw: -Math.PI * 0.5,
+    carId: 'kaze_86', cost: 2500, tuneLv: 2,
+    custom: { paintHex: 0x10b981, livery: 'carbon_hood', spoiler: 'ducktail', rimHex: 0xfacc15, flameHex: 0x34d399 },
+    clue: '工業港區東北角貨櫃道路旁（X≈600, Z≈-720），塵封著一台預調校 LV.2 的甩尾特仕車！'
+  },
+  {
+    id: 'barn_t2', tier: 2, name: '東環舊鐵工廠穀倉', district: '工業港區與貨櫃場',
+    x: 816, z: -240, yaw: Math.PI * 0.5,
+    carId: 'ryujin_mk4', cost: 8000, tuneLv: 2,
+    custom: { paintHex: 0xdc2626, livery: 'stripes', spoiler: 'stock', rimHex: 0xfacc15, flameHex: 0xf97316 },
+    clue: '東側外環工業區鐵皮廠房邊（X≈840, Z≈-240），藏有一台紅白條紋 LV.2 寬體神車！'
+  },
+  {
+    id: 'barn_t3', tier: 3, name: '山道密林老木倉', district: '山道彎區',
+    x: -620, z: -720, yaw: Math.PI * 0.5,
+    carId: 'stuttgart_rs', cost: 22000, tuneLv: 3,
+    custom: { paintHex: 0xf8fafc, livery: 'slash', spoiler: 'swan_neck', rimHex: 0xfacc15, flameHex: 0x38bdf8 },
+    clue: '西北山道密林深處（X≈-600, Z≈-720），沉睡著一台 LV.3 鵝頸賽道特仕蛙眼超跑！'
+  },
+  {
+    id: 'barn_t4', tier: 4, name: '市中心霓虹舊地庫', district: '商業霓虹市中心',
+    x: -380, z: 240, yaw: Math.PI * 0.5,
+    carId: 'titan_armored', cost: 45000, tuneLv: 3,
+    custom: { paintHex: 0x0f172a, livery: 'checker', spoiler: 'stock', rimHex: 0xfacc15, flameHex: 0xf97316 },
+    clue: '商業霓虹市中心西側舊倉（X≈-360, Z≈240），封存著一台 LV.3 黑金六輪重甲巨獸！'
+  },
+  {
+    id: 'barn_t5', tier: 5, name: '灣岸海角廢棄機庫', district: '外環灣岸高速',
+    x: -720, z: 862, yaw: Math.PI,
+    carId: 'zefiro_v12', cost: 95000, tuneLv: 4,
+    custom: { paintHex: 0x9333ea, livery: 'carbon_hood', spoiler: 'stock', rimHex: 0xfacc15, flameHex: 0xc084fc },
+    clue: '西南灣岸高速最深處的海角（X≈-720, Z≈840），藏著一台預強化 LV.4 的紫金碳纖 V12 傳奇藝術品！'
+  }
+];
+
+const SPEED_TRAPS = [
+  { id: 'trap_bay_s', x: 0, z: 840, yaw: Math.PI * 0.5, name: '灣岸南線極速雷達', baseTarget: 260 },
+  { id: 'trap_bay_e', x: 840, z: 0, yaw: 0, name: '跨海東線極速雷達', baseTarget: 280 },
+  { id: 'trap_dt_c',  x: 120, z: 0, yaw: 0, name: '霓虹大道測速門', baseTarget: 240 },
+  { id: 'trap_mtn_w', x: -600, z: -240, yaw: 0, name: '山道西側急彎測速', baseTarget: 230 },
+  { id: 'trap_port',  x: 600, z: -480, yaw: 0, name: '港區直線貨櫃測速', baseTarget: 240 },
+  { id: 'trap_north', x: -240, z: -840, yaw: Math.PI * 0.5, name: '北環長直道測速', baseTarget: 270 }
+];
+
+const CHALLENGES = [
+  {
+    id: 'chal_drift_1', kind: 'drift', tier: 2, name: '🔥 港區甩尾積分挑戰',
+    district: '工業港區與貨櫃場', start: { x: 360, z: -360, yaw: 0 },
+    duration: 55, target: 10000, rewardCash: 24000,
+    desc: '55 秒內瘋狂甩尾（按 Space／甩尾鍵）累積達 10,000 分，維持連擊最高 x5 倍率！'
+  },
+  {
+    id: 'chal_drift_2', kind: 'drift', tier: 4, name: '🔥 霓虹午夜極限甩尾王',
+    district: '商業霓虹市中心', start: { x: 120, z: -120, yaw: 0 },
+    duration: 60, target: 26000, rewardCash: 62000,
+    desc: '60 秒內在市中心高速橫移累積 26,000 甩尾分，贏取高額改裝基金！'
+  },
+  {
+    id: 'chal_speed_1', kind: 'speed_blitz', tier: 3, name: '⏱️ 灣岸五連測速衝刺',
+    district: '外環灣岸高速', start: { x: -360, z: 840, yaw: Math.PI * 0.5 },
+    duration: 75, target: 1300, rewardCash: 42000,
+    gates: [[120, 840], [600, 840], [840, 360], [840, -120], [840, -600]],
+    desc: '依序衝破 5 座雷達測速門，5 次通過時速總和達 1,300 km/h 即獲勝！'
+  },
+  {
+    id: 'chal_speed_2', kind: 'speed_blitz', tier: 5, name: '⏱️ 超音速極限測速試煉',
+    district: '全城高速幹道', start: { x: 120, z: -600, yaw: 0 },
+    duration: 75, target: 2000, rewardCash: 95000,
+    gates: [[120, -120], [120, 360], [120, 840], [600, 840], [840, 360]],
+    desc: '開著你的頂級超跑衝破 5 座測速門，累計時速突破 2,000 km/h 拿走巨額賞金！'
+  },
+  {
+    id: 'chal_escape_1', kind: 'escape', tier: 4, name: '🚔 Heat Lv.4 極限大逃亡',
+    district: '商業霓虹市中心', start: { x: -120, z: 120, yaw: 0 },
+    duration: 45, heat: 4, rewardCash: 55000,
+    desc: '直接從 Heat Lv.4（衝擊波＋釘刺帶＋EMP）開局，撐過 45 秒封鎖並甩開警車 200m 脫逃！'
+  },
+  {
+    id: 'chal_escape_2', kind: 'escape', tier: 5, name: '🚔 Heat Lv.5 王牌圍捕絕境逃生',
+    district: '外環灣岸高速', start: { x: 360, z: 600, yaw: 0 },
+    duration: 55, heat: 5, rewardCash: 135000,
+    desc: '第一代王牌＋直升機＋EMP 連番轟炸！撐過 55 秒並成功脫逃即可領取 13.5 萬巨額懸賞！'
+  }
+];
+
 const STORY_CHAPTERS = [
   {
     id: 'ch1', num: 'CHAPTER 01', title: '查封之夜',
@@ -4027,6 +4198,9 @@ function createInitialSave() {
     activeUid: starter.uid,
     blueprints: {},
     completedRaces: {},
+    barnsFound: {},
+    speedRecords: {},
+    challengesWon: {},
     phantomBuilt: false,
     story: { seen: {}, choices: {}, endings: {} },
     stats: { racesWon: 0, carsWon: 0, carsLost: 0, escapes: 0, maxSpeed: 0 },
@@ -4055,6 +4229,9 @@ function sanitizeSave(p) {
   if (!s.fleet.some(f => f.uid === s.activeUid)) s.activeUid = s.fleet[0].uid;
   s.blueprints = (p.blueprints && typeof p.blueprints === 'object') ? p.blueprints : {};
   s.completedRaces = (p.completedRaces && typeof p.completedRaces === 'object') ? p.completedRaces : {};
+  s.barnsFound = (p.barnsFound && typeof p.barnsFound === 'object') ? p.barnsFound : {};
+  s.speedRecords = (p.speedRecords && typeof p.speedRecords === 'object') ? p.speedRecords : {};
+  s.challengesWon = (p.challengesWon && typeof p.challengesWon === 'object') ? p.challengesWon : {};
   for (const r of RACES) {
     if (r.blueprintId && s.blueprints[r.blueprintId]) {
       s.completedRaces[r.id] = true;
@@ -4163,8 +4340,429 @@ const staticMeshes = {
   waveRing: buildWaveRingMesh(renderer),
   garageStage: buildGarageStageMesh(renderer),
   particle: buildParticleMesh(renderer),
-  sonicRing: buildSonicRingMesh(renderer)
+  sonicRing: buildSonicRingMesh(renderer),
+  barn: buildBarnMesh(renderer),
+  supplyDrop: buildSupplyDropMesh(renderer),
+  speedTrap: buildSpeedTrapMesh(renderer)
 };
+
+const trafficCars = [];
+const roamingRacers = [];
+let supplyDrop = null;
+let supplyRespawnTimer = 12;
+const trapCooldowns = {};
+let activeChallenge = null;
+let activeBarn = null;
+let barnShowcaseTime = 0;
+let nearMissToastCd = 0;
+
+function ensureTrafficAndRoamers(init = false) {
+  const trafficPool = ['crown_patrol', 'hachi_gt', 'kaze_86', 'iron_pony'];
+  const trafficColors = [0x94a3b8, 0x64748b, 0x475569, 0x3b82f6, 0xe2e8f0, 0x10b981, 0xf59e0b, 0xef4444];
+  while (trafficCars.length < 16) {
+    const horiz = Math.random() < 0.5;
+    const rc = ROAD_COORDS[Math.floor(Math.random() * ROAD_COORDS.length)];
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const laneOff = dir * 5.2;
+    const along = (Math.random() - 0.5) * 1560;
+    const x = horiz ? along : rc + laneOff;
+    const z = horiz ? rc - laneOff : along;
+    if (!init && Math.hypot(x - player.x, z - player.z) < 120) continue;
+    const cid = trafficPool[Math.floor(Math.random() * trafficPool.length)];
+    const col = trafficColors[Math.floor(Math.random() * trafficColors.length)];
+    trafficCars.push({
+      spec: CAR_MAP[cid],
+      custom: { paintHex: col, livery: 'none', spoiler: 'stock' },
+      x, z,
+      yaw: horiz ? (dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5) : (dir > 0 ? 0 : Math.PI),
+      speed: 14 + Math.random() * 9,
+      horiz, dir, rc,
+      nearMissCd: 0
+    });
+  }
+  const roamerPool = [
+    { carId: 'kaze_86', driver: '街頭浪客・阿翔', tier: 1 },
+    { carId: 'ryujin_mk4', driver: '灣岸夜行・阿龍', tier: 2 },
+    { carId: 'stuttgart_rs', driver: '山道幽影・凱恩', tier: 3 },
+    { carId: 'rosso_corsa', driver: '赤紅閃電・莉娜', tier: 4 },
+    { carId: 'apex_f1x', driver: '方程式浪人・零', tier: 5 },
+    { carId: 'zefiro_v12', driver: '西風旅人・米蘭', tier: 5 }
+  ];
+  while (roamingRacers.length < 4) {
+    const pick = roamerPool[Math.floor(Math.random() * roamerPool.length)];
+    const horiz = Math.random() < 0.5;
+    const rc = ROAD_COORDS[Math.floor(Math.random() * ROAD_COORDS.length)];
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const along = (Math.random() - 0.5) * 1400;
+    const x = horiz ? along : rc - dir * 4.5;
+    const z = horiz ? rc + dir * 4.5 : along;
+    if (!init && Math.hypot(x - player.x, z - player.z) < 150) continue;
+    roamingRacers.push({
+      uid: 'rm_' + Math.random().toString(36).slice(2, 8),
+      carId: pick.carId,
+      spec: CAR_MAP[pick.carId],
+      driver: pick.driver,
+      x, z,
+      yaw: horiz ? (dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5) : (dir > 0 ? 0 : Math.PI),
+      speed: 24 + pick.tier * 3.5,
+      horiz, dir, rc
+    });
+  }
+}
+
+function spawnSupplyDrop() {
+  let bx = 120, bz = 120;
+  for (let tries = 0; tries < 14; tries++) {
+    const rx = ROAD_COORDS[Math.floor(Math.random() * ROAD_COORDS.length)];
+    const rz = ROAD_COORDS[Math.floor(Math.random() * ROAD_COORDS.length)];
+    const d = Math.hypot(rx - player.x, rz - player.z);
+    if (d > 140 && d < 620) { bx = rx; bz = rz; break; }
+  }
+  const reward = (18 + Math.floor(Math.random() * 44)) * 1000;
+  supplyDrop = { x: bx, z: bz, reward, life: 95 };
+  toast(`📦 黑市空投補給已降落於【${getDistrictName(bx, bz)}】（綠光柱標記，價值 ${fmtCash(reward)}）！`, 'emerald');
+}
+
+function openBarnFind(barn) {
+  if (!barn || save.barnsFound[barn.id]) return;
+  activeBarn = barn;
+  barnShowcaseTime = 0;
+  state.mode = 'barn_find';
+  applyTouchVisibility();
+  $('drivingHud').classList.add('hidden');
+  $('drivingHud').classList.remove('flex');
+  const sp = CAR_MAP[barn.carId];
+  $('bfBadge').textContent = `🏚️ BARN FIND // TIER ${barn.tier} 傳奇穀倉藏車`;
+  $('bfTitle').textContent = `${barn.name} → ${sp.name}（特仕預改 LV.${barn.tuneLv}）`;
+  $('bfDesc').innerHTML = `
+    <p>你在【${barn.district}】的隱密穀倉中掀開了塵封已久的防水布，裡面竟停著一台預先調校至 <strong class="text-amber-300">全性能 LV.${barn.tuneLv}</strong> 且配備專屬外觀塗裝的 <strong class="text-cyan-300">T${sp.tier} ${sp.name}</strong>！</p>
+    <p class="text-xs text-slate-300 mt-1">原車市價 ${fmtCash(sp.price)} · 穀倉現場修復整修費僅需 <strong class="text-emerald-300">${fmtCash(barn.cost)}</strong>（目前資金：${fmtCash(save.cash)}）</p>
+  `;
+  const canAfford = save.cash >= barn.cost;
+  const acts = $('bfActions');
+  acts.innerHTML = `
+    <button id="btnClaimBarn" class="btn-press flex-1 py-3 rounded-xl font-black text-xs sm:text-sm cursor-pointer ${canAfford ? 'bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 shadow-lg' : 'bg-slate-800 text-slate-400 border border-rose-500/50'}">
+      ${canAfford ? `🔧 支付 ${fmtCash(barn.cost)} 修復並收入車庫！` : `💸 資金不足（還差 ${fmtCash(barn.cost - save.cash)}）`}
+    </button>
+    <button id="btnLeaveBarn" class="btn-press px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer">先記下位置</button>
+  `;
+  $('barnFindModal').classList.remove('hidden');
+  $('barnFindModal').classList.add('flex');
+  audio.beep(780, 0.25, 'triangle', 0.13);
+
+  $('btnClaimBarn').onclick = () => {
+    if (save.cash < barn.cost) {
+      toast(`💸 修復此穀倉車需要 ${fmtCash(barn.cost)}！先去跑場賽或搶黑市空投吧！`, 'rose');
+      return;
+    }
+    save.cash -= barn.cost;
+    save.barnsFound[barn.id] = true;
+    const entry = createCarEntry(barn.carId, barn.custom);
+    entry.tune = { engine: barn.tuneLv, turbo: barn.tuneLv, nitro: barn.tuneLv, armor: barn.tuneLv, tires: barn.tuneLv };
+    save.fleet.push(entry);
+    save.activeUid = entry.uid;
+    save.stats.carsWon++;
+    syncPlayerStats(true);
+    saveNow();
+    closeBarnFindModal();
+    spawnSonicRing(player.x, player.y, player.z, player.yaw, 0xfacc15);
+    vfx.flashAlpha = 0.28;
+    vfx.flashCol = '#facc15';
+    audio.beep(980, 0.35, 'sawtooth', 0.14);
+    toast(`🏚️ 穀倉尋寶成功！${sp.name}（LV.${barn.tuneLv} 特仕版）已入庫並切換駕駛（${Object.keys(save.barnsFound).length}/${BARN_FINDS.length}）！`, 'amber');
+  };
+  $('btnLeaveBarn').onclick = closeBarnFindModal;
+}
+
+function closeBarnFindModal() {
+  activeBarn = null;
+  $('barnFindModal').classList.add('hidden');
+  $('barnFindModal').classList.remove('flex');
+  $('drivingHud').classList.remove('hidden');
+  $('drivingHud').classList.add('flex');
+  state.mode = 'driving';
+  applyTouchVisibility();
+}
+
+function startImpromptuDuel(roamer) {
+  if (!roamer || activeRace || activeChallenge) return;
+  const spec = roamer.spec;
+  const fwdX = Math.sin(player.yaw), fwdZ = Math.cos(player.yaw);
+  const pickNearestRoad = (tx, tz) => {
+    let bx = ROAD_COORDS[0], bz = ROAD_COORDS[0], dx = 1e9, dz = 1e9;
+    for (const rc of ROAD_COORDS) {
+      if (Math.abs(tx - rc) < dx) { dx = Math.abs(tx - rc); bx = rc; }
+      if (Math.abs(tz - rc) < dz) { dz = Math.abs(tz - rc); bz = rc; }
+    }
+    return [bx, bz];
+  };
+  const cp1 = pickNearestRoad(player.x + fwdX * 360, player.z + fwdZ * 360);
+  const cp2 = pickNearestRoad(cp1[0] + (cp1[0] > 0 ? -480 : 480), cp1[1]);
+  const cp3 = pickNearestRoad(cp2[0], cp2[1] + (cp2[1] > 0 ? -480 : 480));
+  const rewardCash = Math.round((spec.price || 20000) * 0.22);
+  const duelRace = {
+    id: 'duel_' + Date.now(),
+    tier: spec.tier,
+    kind: 'duel',
+    name: `⚡ 街頭即興單挑：${roamer.driver}`,
+    district: getDistrictName(player.x, player.z),
+    rewardCash: clamp(rewardCash, 4500, 90000),
+    blueprintId: null,
+    heatGain: Math.min(4, Math.max(1, spec.tier - 1)),
+    portal: { x: player.x, z: player.z },
+    opponents: [{ carId: roamer.carId, driver: roamer.driver, speedMul: 0.96 }],
+    checkpoints: [cp1, cp2, cp3]
+  };
+  const idx = roamingRacers.findIndex(r => r.uid === roamer.uid);
+  if (idx >= 0) roamingRacers.splice(idx, 1);
+
+  const startYaw = Math.atan2(cp1[0] - player.x, cp1[1] - player.z);
+  const rightX = Math.cos(startYaw), rightZ = -Math.sin(startYaw);
+  const hardMul = save.difficulty === 'hard' ? 1.07 : 1.0;
+  const rHp = spec.hp || 180;
+  activeRace = {
+    race: duelRace,
+    cpIdx: 0,
+    timer: 0,
+    playerPos: 1,
+    rivals: [{
+      op: duelRace.opponents[0], spec,
+      custom: { paintHex: spec.color, spoiler: 'stock' },
+      isPolice: false,
+      x: player.x + rightX * 4.5 + Math.sin(startYaw) * 6,
+      z: player.z + rightZ * 4.5 + Math.cos(startYaw) * 6,
+      yaw: startYaw,
+      speed: Math.max(25, Math.abs(player.speed)),
+      cpIdx: 0, hp: rHp, maxHp: rHp,
+      bustMeter: 0, bustedByCop: false, finished: false, finishTime: 0,
+      topSpeed: spec.topSpeed * 0.96 * hardMul,
+      accel: spec.accel * hardMul
+    }]
+  };
+  audio.beep(820, 0.24, 'sawtooth', 0.13);
+  toast(`⚡ 即興賭車單挑開跑！贏下 ${roamer.driver} 直接搶走他的 ${spec.name}！`, 'amber');
+}
+
+function startChallenge(chalId) {
+  const chal = CHALLENGES.find(c => c.id === chalId);
+  if (!chal) return;
+  $('raceMenuModal').classList.add('hidden');
+  $('raceMenuModal').classList.remove('flex');
+  $('garageOverlay').classList.add('hidden');
+  $('drivingHud').classList.remove('hidden');
+  $('drivingHud').classList.add('flex');
+  state.mode = 'driving';
+  applyTouchVisibility();
+  activeRace = null;
+  clearChase();
+
+  player.x = chal.start.x;
+  player.z = chal.start.z;
+  player.y = 0; player.vy = 0; player.airborne = false;
+  player.yaw = chal.start.yaw;
+  player.speed = 0;
+  player.turboTimer = 0;
+  player.turboCooldown = 0;
+  syncPlayerStats(true);
+
+  activeChallenge = {
+    chal,
+    timeLeft: chal.duration,
+    score: 0,
+    combo: 1.0,
+    comboDecay: 0,
+    gateIdx: 0,
+    totalSpeed: 0,
+    surviveDone: false
+  };
+
+  if (chal.kind === 'escape') {
+    escalateHeat(chal.heat || 4, { postRace: true, graceSec: 3.0, minCops: (chal.heat || 4) + 1 });
+    toast(`🚔 ${chal.name} 開始！撐過 ${chal.duration} 秒封鎖並成功脫逃！`, 'rose');
+  } else if (chal.kind === 'drift') {
+    toast(`🔥 ${chal.name} 開始！按 Space 甩尾衝高連擊倍率！`, 'amber');
+  } else {
+    toast(`⏱️ ${chal.name} 開始！全速衝破 5 座黃金測速門！`, 'sky');
+  }
+  audio.beep(720, 0.22, 'triangle', 0.12);
+}
+
+function finishChallenge(won, reasonText = '') {
+  const ac = activeChallenge;
+  if (!ac) return;
+  activeChallenge = null;
+  $('challengeCard').classList.add('hidden');
+  if (won) {
+    save.cash += ac.chal.rewardCash;
+    save.challengesWon[ac.chal.id] = true;
+    saveNow();
+    vfx.flashAlpha = 0.28;
+    vfx.flashCol = '#34d399';
+    audio.beep(960, 0.35, 'triangle', 0.14);
+    toast(`🏆 挑戰成功！【${ac.chal.name}】獲得獎金 ${fmtCash(ac.chal.rewardCash)}！${reasonText}`, 'emerald');
+  } else {
+    audio.beep(260, 0.25, 'sawtooth', 0.10);
+    toast(`❌ 挑戰失敗！【${ac.chal.name}】${reasonText}`, 'rose');
+  }
+}
+
+function updateOpenWorldAndChallenge(dt) {
+  nearMissToastCd = Math.max(0, nearMissToastCd - dt);
+  for (const k in trapCooldowns) if (trapCooldowns[k] > 0) trapCooldowns[k] = Math.max(0, trapCooldowns[k] - dt);
+
+  ensureTrafficAndRoamers(false);
+  const spdKmh = Math.abs(player.speed * 3.6);
+
+  // Update civilian traffic + Near-Miss bonus
+  for (const tc of trafficCars) {
+    tc.nearMissCd = Math.max(0, tc.nearMissCd - dt);
+    if (tc.horiz) {
+      tc.x += tc.dir * tc.speed * dt;
+      if (tc.x > 840) tc.x = -840; else if (tc.x < -840) tc.x = 840;
+    } else {
+      tc.z += tc.dir * tc.speed * dt;
+      if (tc.z > 840) tc.z = -840; else if (tc.z < -840) tc.z = 840;
+    }
+    const d = Math.hypot(tc.x - player.x, tc.z - player.z);
+    if (d < 2.65 && player.y < 1.6) {
+      const ang = Math.atan2(player.x - tc.x, player.z - tc.z);
+      player.x += Math.sin(ang) * (2.7 - d);
+      player.z += Math.cos(ang) * (2.7 - d);
+      player.speed *= 0.84;
+      spawnSparks((player.x + tc.x) * 0.5, player.y, (player.z + tc.z) * 0.5, 10, 0xfbbf24);
+      vfx.shake = Math.max(vfx.shake, 0.25);
+      audio.beep(190, 0.08, 'sawtooth', 0.07);
+      tc.nearMissCd = 3.0;
+    } else if (d < 5.0 && player.y < 2.2 && spdKmh > 155 && tc.nearMissCd <= 0) {
+      tc.nearMissCd = 3.5;
+      const bonus = 500;
+      save.cash += bonus;
+      player.nitro = Math.min(player.nitroCap, player.nitro + player.nitroCap * 0.14);
+      if (nearMissToastCd <= 0) {
+        nearMissToastCd = 1.4;
+        toast(`⚡ 驚險擦身！+$${bonus} · 氮氣+14%`, 'sky');
+        audio.beep(980, 0.08, 'sine', 0.07);
+      }
+    }
+  }
+
+  // Update roaming street challengers
+  for (const rm of roamingRacers) {
+    if (rm.horiz) {
+      rm.x += rm.dir * rm.speed * dt;
+      if (rm.x > 840) rm.x = -840; else if (rm.x < -840) rm.x = 840;
+    } else {
+      rm.z += rm.dir * rm.speed * dt;
+      if (rm.z > 840) rm.z = -840; else if (rm.z < -840) rm.z = 840;
+    }
+  }
+
+  // Periodic Black-Market Supply Drops in free roam
+  if (!activeRace && !activeChallenge) {
+    if (supplyDrop) {
+      supplyDrop.life -= dt;
+      if (Math.hypot(supplyDrop.x - player.x, supplyDrop.z - player.z) < 8.5) {
+        save.cash += supplyDrop.reward;
+        player.hp = player.maxHp;
+        player.nitro = player.nitroCap;
+        player.turboCooldown = 0;
+        saveNow();
+        spawnFxRing(supplyDrop.x, supplyDrop.z, 16, 0x34d399, 0.6);
+        vfx.flashAlpha = 0.25;
+        vfx.flashCol = '#34d399';
+        audio.beep(1020, 0.26, 'triangle', 0.13);
+        toast(`📦 奪取黑市空投！+${fmtCash(supplyDrop.reward)} · 滿血・滿氮氣・渦輪秒就緒！`, 'emerald');
+        supplyDrop = null;
+        supplyRespawnTimer = 36;
+      } else if (supplyDrop.life <= 0) {
+        supplyDrop = null;
+        supplyRespawnTimer = 28;
+      }
+    } else {
+      supplyRespawnTimer -= dt;
+      if (supplyRespawnTimer <= 0) spawnSupplyDrop();
+    }
+  }
+
+  // Open-world Speed Traps (6 fixed radar arches)
+  for (const tr of SPEED_TRAPS) {
+    if ((trapCooldowns[tr.id] || 0) > 0) continue;
+    if (Math.hypot(tr.x - player.x, tr.z - player.z) < 13 && spdKmh >= 140) {
+      trapCooldowns[tr.id] = 8.0;
+      const spdInt = Math.round(spdKmh);
+      const prev = save.speedRecords[tr.id] || 0;
+      const isNew = spdInt > prev;
+      if (isNew) {
+        save.speedRecords[tr.id] = spdInt;
+        const prize = Math.round(clamp(spdInt * 18, 2500, 35000));
+        save.cash += prize;
+        saveNow();
+        vfx.flashAlpha = 0.24;
+        vfx.flashCol = '#ffffff';
+        audio.beep(1120, 0.16, 'sine', 0.11);
+        toast(`📸 ${tr.name} 刷新紀錄：${spdInt} km/h！（獎金 +${fmtCash(prize)}）`, 'amber');
+      } else {
+        vfx.flashAlpha = 0.14;
+        vfx.flashCol = '#fef08a';
+        toast(`📸 ${tr.name} 測得 ${spdInt} km/h（最高紀錄 ${prev} km/h）`, 'sky');
+      }
+    }
+  }
+
+  // Active Special Challenge logic
+  if (activeChallenge) {
+    const ac = activeChallenge;
+    const ch = ac.chal;
+    if (ch.kind === 'drift') {
+      ac.timeLeft -= dt;
+      const driftingNow = !player.airborne && Math.abs(player.driftAngle) > 0.13 && spdKmh > 48;
+      if (driftingNow) {
+        ac.combo = Math.min(5.0, ac.combo + dt * 0.55);
+        ac.comboDecay = 2.0;
+        ac.score += spdKmh * Math.abs(player.driftAngle) * 5.2 * ac.combo * dt;
+      } else {
+        ac.comboDecay -= dt;
+        if (ac.comboDecay <= 0) ac.combo = Math.max(1.0, ac.combo - dt * 1.4);
+      }
+      if (ac.score >= ch.target) {
+        finishChallenge(true, `（達成 ${Math.round(ac.score).toLocaleString()} 甩尾分！）`);
+      } else if (ac.timeLeft <= 0) {
+        finishChallenge(false, `時間到（${Math.round(ac.score).toLocaleString()} / ${ch.target.toLocaleString()} 分）`);
+      }
+    } else if (ch.kind === 'speed_blitz') {
+      ac.timeLeft -= dt;
+      const g = ch.gates[ac.gateIdx];
+      if (g && Math.hypot(g[0] - player.x, g[1] - player.z) < 16) {
+        const passSpd = Math.round(spdKmh);
+        ac.totalSpeed += passSpd;
+        ac.gateIdx++;
+        spawnSonicRing(player.x, player.y, player.z, player.yaw, 0xfacc15);
+        vfx.flashAlpha = 0.22;
+        vfx.flashCol = '#facc15';
+        audio.beep(920 + ac.gateIdx * 90, 0.16, 'triangle', 0.12);
+        toast(`⏱️ 測速門 ${ac.gateIdx}/${ch.gates.length}：${passSpd} km/h（累計 ${ac.totalSpeed} km/h）`, 'amber');
+        if (ac.gateIdx >= ch.gates.length) {
+          if (ac.totalSpeed >= ch.target) finishChallenge(true, `（5 門累計 ${ac.totalSpeed} km/h！）`);
+          else finishChallenge(false, `累計時速 ${ac.totalSpeed} km/h 未達 ${ch.target} km/h`);
+        }
+      } else if (ac.timeLeft <= 0) {
+        finishChallenge(false, `時間到（通過 ${ac.gateIdx}/${ch.gates.length} 門）`);
+      }
+    } else if (ch.kind === 'escape') {
+      if (!ac.surviveDone) {
+        ac.timeLeft = Math.max(0, ac.timeLeft - dt);
+        if (chase.heat < ch.heat) escalateHeat(ch.heat, { silent: true });
+        if (ac.timeLeft <= 0) {
+          ac.surviveDone = true;
+          audio.beep(880, 0.22, 'triangle', 0.12);
+          toast('🚨 封鎖時間撐過了！現在甩開警車 >200m 完成脫逃！', 'emerald');
+        }
+      } else if (chase.heat === 0) {
+        finishChallenge(true, '（成功突破重圍並甩開警方！）');
+      }
+    }
+  }
+}
 
 const vfx = {
   particles: [],
@@ -4697,6 +5295,10 @@ function handleBusted() {
   }
 
   activeRace = null;
+  if (activeChallenge) {
+    activeChallenge = null;
+    $('challengeCard').classList.add('hidden');
+  }
   clearChase();
   save.stats.carsLost++;
 
@@ -5026,22 +5628,99 @@ function openRaceMenu(tierOpt = null) {
 
 function renderRaceMenu() {
   const tabsEl = $('raceTierTabs');
+  const barnCount = Object.keys(save.barnsFound || {}).length;
   const tierLabels = [
     { t: 1, lbl: 'T1 港區' }, { t: 2, lbl: 'T2 工業區' }, { t: 3, lbl: 'T3 山道' },
-    { t: 4, lbl: 'T4 市中心' }, { t: 5, lbl: 'T5 灣岸' }, { t: 6, lbl: '⚔️ 最終決戰' }
+    { t: 4, lbl: 'T4 市中心' }, { t: 5, lbl: 'T5 灣岸' }, { t: 6, lbl: '⚔️ 最終決戰' },
+    { t: 'challenges', lbl: '🔥 特色挑戰' },
+    { t: 'barns', lbl: `🏚️ 穀倉尋寶 (${barnCount}/5)` }
   ];
   tabsEl.innerHTML = tierLabels.map(item => {
     const on = raceMenuTier === item.t;
-    const boss = RACES.find(r => r.tier === item.t && r.kind === 'boss');
+    const boss = typeof item.t === 'number' ? RACES.find(r => r.tier === item.t && r.kind === 'boss') : null;
     const cleared = boss && boss.blueprintId && !!save.blueprints[boss.blueprintId];
-    return `<button data-rtier="${item.t}" class="btn-rtier btn-press px-3 py-1.5 rounded-lg text-xs cursor-pointer transition ${on ? (item.t === 6 ? 'bg-fuchsia-500 text-slate-950 font-black' : 'bg-amber-400 text-slate-950 font-black') : 'bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold'}">${item.lbl}${cleared ? ' ✓' : ''}</button>`;
+    const activeCls = item.t === 6 ? 'bg-fuchsia-500 text-slate-950 font-black'
+      : (item.t === 'challenges' ? 'bg-cyan-400 text-slate-950 font-black'
+      : (item.t === 'barns' ? 'bg-emerald-400 text-slate-950 font-black' : 'bg-amber-400 text-slate-950 font-black'));
+    return `<button data-rtier="${item.t}" class="btn-rtier btn-press px-3 py-1.5 rounded-lg text-xs cursor-pointer transition ${on ? activeCls : 'bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold'}">${item.lbl}${cleared ? ' ✓' : ''}</button>`;
   }).join('');
   tabsEl.querySelectorAll('.btn-rtier').forEach(b => b.onclick = () => {
-    raceMenuTier = parseInt(b.dataset.rtier, 10);
+    const v = b.dataset.rtier;
+    raceMenuTier = (v === 'challenges' || v === 'barns') ? v : parseInt(v, 10);
     renderRaceMenu();
   });
 
   const list = $('raceMenuList');
+  if (raceMenuTier === 'challenges') {
+    const trapsDone = Object.keys(save.speedRecords || {}).length;
+    list.innerHTML = `
+      <div class="bg-cyan-950/50 border border-cyan-400/40 rounded-xl p-3 text-xs text-cyan-100 space-y-1">
+        <div class="font-black text-cyan-300">🔥 多元特色挑戰賽（不賭車、純贏高額賞金！）</div>
+        <div class="text-[11px] text-slate-300">涵蓋「甩尾積分賽」、「五連測速衝刺」與「Heat Lv.4–5 極限大逃亡」！另外在自由行駛中靠近紫色漫遊車手按 <strong>F</strong> 可觸發街頭即興單挑搶車！</div>
+      </div>
+      ${CHALLENGES.map(ch => {
+        const done = !!(save.challengesWon && save.challengesWon[ch.id]);
+        const badge = ch.kind === 'drift' ? 'bg-amber-400 text-slate-950' : (ch.kind === 'speed_blitz' ? 'bg-cyan-400 text-slate-950' : 'bg-rose-500 text-white');
+        const bTxt = ch.kind === 'drift' ? '甩尾賽' : (ch.kind === 'speed_blitz' ? '測速衝刺' : '極限逃亡');
+        return `
+          <div class="rounded-xl p-3.5 bg-slate-900/85 border border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-black px-1.5 py-0.5 rounded ${badge}">${bTxt}</span>
+                <span class="text-sm font-black text-white">${ch.name}</span>
+                ${done ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">✓ 已制霸</span>' : ''}
+              </div>
+              <div class="text-xs text-slate-300">${ch.desc}</div>
+              <div class="text-[11px] text-emerald-300 font-bold">💰 通關賞金：${fmtCash(ch.rewardCash)} · 推薦階級 T${ch.tier}+</div>
+            </div>
+            <button data-chal="${ch.id}" class="btn-start-chal btn-press shrink-0 px-4 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs cursor-pointer">立即挑戰 →</button>
+          </div>
+        `;
+      }).join('')}
+      <div class="bg-slate-900/80 border border-amber-400/40 rounded-xl p-3 space-y-1.5">
+        <div class="flex items-center justify-between text-xs"><strong class="text-amber-300">📸 全城測速照相紀錄（已觸發 ${trapsDone} / ${SPEED_TRAPS.length}）</strong><span class="text-[11px] text-slate-400">自由行駛衝破黃色雷達門即破紀錄</span></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+          ${SPEED_TRAPS.map(t => {
+            const rec = (save.speedRecords && save.speedRecords[t.id]) || 0;
+            return `<div class="flex justify-between bg-slate-950/70 rounded-lg px-2.5 py-1.5 border border-slate-800"><span class="text-slate-300">${t.name}</span><strong class="${rec > 0 ? 'text-amber-300' : 'text-slate-500'} tabular-nums">${rec > 0 ? rec + ' km/h' : '未測速'}</strong></div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+    list.querySelectorAll('.btn-start-chal').forEach(btn => {
+      btn.onclick = () => startChallenge(btn.dataset.chal);
+    });
+    return;
+  }
+
+  if (raceMenuTier === 'barns') {
+    list.innerHTML = `
+      <div class="bg-amber-950/45 border border-amber-400/50 rounded-xl p-3 text-xs text-amber-100 space-y-1">
+        <div class="font-black text-amber-300">🏚️ 全城 5 座隱藏穀倉尋寶（涵蓋 Tier 1 ～ Tier 5 特仕預改車！）</div>
+        <div class="text-[11px] text-slate-300">自由行駛靠近隱藏穀倉 320m 內會自動觸發<strong>📡 穀倉訊號雷達</strong>，小地圖會顯示金色搜尋圓環，開到穀倉門口按 <strong>F</strong> 即可破門看 3D 揭曉並用超低修復費直接收車！</div>
+      </div>
+      ${BARN_FINDS.map(bn => {
+        const found = !!(save.barnsFound && save.barnsFound[bn.id]);
+        const sp = CAR_MAP[bn.carId];
+        return `
+          <div class="rounded-xl p-3.5 bg-slate-900/85 border ${found ? 'border-emerald-500/60' : 'border-amber-400/45'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-black px-1.5 py-0.5 rounded bg-amber-400 text-slate-950">T${bn.tier} 穀倉</span>
+                <span class="text-sm font-black text-white">${bn.name}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${found ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-amber-500/20 text-amber-300 border border-amber-400/40'}">${found ? `✓ 已收服：${sp.name}` : '🔍 搜尋中'}</span>
+              </div>
+              <div class="text-xs text-slate-300">${found ? `已修復入庫：<strong>${sp.name}</strong>（預調校 LV.${bn.tuneLv} 特仕版）` : `📍 線索：${bn.clue}`}</div>
+              <div class="text-[11px] text-emerald-300 font-bold">🔧 修復費：${fmtCash(bn.cost)} · 內含全性能 LV.${bn.tuneLv} 預改裝</div>
+            </div>
+            <div class="text-[11px] font-mono text-amber-300 shrink-0 bg-slate-950/80 px-2.5 py-1.5 rounded-lg border border-slate-800">${bn.district}</div>
+          </div>
+        `;
+      }).join('')}
+    `;
+    return;
+  }
+
   const activeSpec = CAR_MAP[getActiveEntry().carId];
   const tierRaces = RACES.filter(r => r.tier === raceMenuTier);
   const pProg = raceMenuTier <= 5 ? getTierPrelimDone(raceMenuTier) : null;
@@ -6170,11 +6849,65 @@ function updateHud() {
         : '🏆 第 1 名實車全收 · 🚔 警車同步搶車中 · ⚠️ 非第 1 愛車被搶');
   }
 
+  const chalCard = $('challengeCard');
+  if (activeChallenge) {
+    chalCard.classList.remove('hidden');
+    const ac = activeChallenge, ch = ac.chal;
+    $('chalName').textContent = ch.name;
+    if (ch.kind === 'drift') {
+      $('chalTimer').textContent = ac.timeLeft.toFixed(1) + 's';
+      $('chalMetric').textContent = `甩尾分 ${Math.round(ac.score).toLocaleString()}（x${ac.combo.toFixed(1)}）`;
+      $('chalTarget').textContent = `目標 ${ch.target.toLocaleString()}`;
+      $('chalBar').style.width = `${clamp((ac.score / ch.target) * 100, 0, 100)}%`;
+      $('chalHint').textContent = '按 Space / 甩尾鍵長滑維持倍率！';
+    } else if (ch.kind === 'speed_blitz') {
+      $('chalTimer').textContent = ac.timeLeft.toFixed(1) + 's';
+      $('chalMetric').textContent = `門 ${ac.gateIdx}/${ch.gates.length} · 累計 ${ac.totalSpeed} km/h`;
+      $('chalTarget').textContent = `目標 ${ch.target} km/h`;
+      $('chalBar').style.width = `${clamp((ac.totalSpeed / ch.target) * 100, 0, 100)}%`;
+      $('chalHint').textContent = '跟著頭頂箭頭全速衝破黃金測速門！';
+    } else {
+      $('chalTimer').textContent = ac.surviveDone ? '脫逃中！' : ac.timeLeft.toFixed(1) + 's';
+      $('chalMetric').textContent = ac.surviveDone ? `距警 ${Math.round(chase.nearestCopDist)}m` : `封鎖撐過中（Heat ${chase.heat}）`;
+      $('chalTarget').textContent = ac.surviveDone ? '目標 >200m 脫逃' : `剩餘 ${ac.timeLeft.toFixed(0)}s`;
+      $('chalBar').style.width = ac.surviveDone ? `${clamp(chase.cooldownMeter, 0, 100)}%` : `${clamp((1 - ac.timeLeft / ch.duration) * 100, 0, 100)}%`;
+      $('chalHint').textContent = ac.surviveDone ? '拉開距離並避開巡邏警車！' : '保持高速生存直到封鎖倒數歸零！';
+    }
+  } else {
+    chalCard.classList.add('hidden');
+  }
+
+  const freeRoam = !activeRace && !activeChallenge;
   const nearSh = SAFE_HOUSES.find(sh => Math.hypot(player.x - sh.x, player.z - sh.z) < 34);
-  $('safeHousePrompt').classList.toggle('hidden', !nearSh || !!activeRace);
+  $('safeHousePrompt').classList.toggle('hidden', !nearSh || !freeRoam);
   if (nearSh) $('safeHousePrompt').textContent = `🏠 ${nearSh.name}：點擊或按 G 進入車庫${chase.heat > 0 ? '並消星' : ''}`;
 
-  const nearPortal = !activeRace ? RACES.find(r => isRaceUnlocked(r) && Math.hypot(player.x - r.portal.x, player.z - r.portal.z) < 30) : null;
+  let closestBarn = null, closestBarnDist = 1e9;
+  for (const bn of BARN_FINDS) {
+    if (save.barnsFound && save.barnsFound[bn.id]) continue;
+    const d = Math.hypot(player.x - bn.x, player.z - bn.z);
+    if (d < closestBarnDist) { closestBarnDist = d; closestBarn = bn; }
+  }
+  const showRadar = freeRoam && closestBarn && closestBarnDist < 340 && closestBarnDist >= 24;
+  $('barnRadarBanner').classList.toggle('hidden', !showRadar);
+  if (showRadar) {
+    const strength = closestBarnDist < 90 ? '🔥🔥 極近訊號！' : (closestBarnDist < 190 ? '⚡ 訊號增強' : '微弱訊號');
+    $('barnRadarBanner').textContent = `📡 偵測到 T${closestBarn.tier} 隱藏穀倉！距離 ${Math.round(closestBarnDist)}m · ${strength}`;
+  }
+  const atBarn = freeRoam && closestBarn && closestBarnDist < 24;
+  $('barnPrompt').classList.toggle('hidden', !atBarn);
+  if (atBarn) $('barnPrompt').textContent = `🏚️ 發現 T${closestBarn.tier} 隱藏穀倉【${closestBarn.name}】！點擊或按 F 破門尋寶`;
+
+  let nearRoamer = null;
+  if (freeRoam && !atBarn) {
+    for (const rm of roamingRacers) {
+      if (Math.hypot(player.x - rm.x, player.z - rm.z) < 38) { nearRoamer = rm; break; }
+    }
+  }
+  $('duelPrompt').classList.toggle('hidden', !nearRoamer);
+  if (nearRoamer) $('duelPrompt').textContent = `⚡ 偶遇 ${nearRoamer.driver}（T${nearRoamer.spec.tier} ${nearRoamer.spec.name}）！點擊或按 F 賭車單挑`;
+
+  const nearPortal = freeRoam ? RACES.find(r => isRaceUnlocked(r) && Math.hypot(player.x - r.portal.x, player.z - r.portal.z) < 30) : null;
   $('portalPrompt').classList.toggle('hidden', !nearPortal);
   if (nearPortal) $('portalPrompt').textContent = `🏁 ${nearPortal.name}：點擊或按 R 開賽`;
 
@@ -6199,6 +6932,45 @@ function drawMinimap() {
     miniCtx.beginPath(); miniCtx.moveTo(x1, y1); miniCtx.lineTo(x2, y2); miniCtx.stroke();
     const [hx1, hy1] = toMap(-840, rc), [hx2, hy2] = toMap(840, rc);
     miniCtx.beginPath(); miniCtx.moveTo(hx1, hy1); miniCtx.lineTo(hx2, hy2); miniCtx.stroke();
+  }
+
+  for (const bn of BARN_FINDS) {
+    if (save.barnsFound && save.barnsFound[bn.id]) continue;
+    const [mx, my] = toMap(bn.x, bn.z);
+    const pr = 11 + Math.sin(state.time * 4) * 3;
+    miniCtx.strokeStyle = 'rgba(250,204,21,0.75)';
+    miniCtx.fillStyle = 'rgba(250,204,21,0.16)';
+    miniCtx.lineWidth = 1.5;
+    miniCtx.beginPath(); miniCtx.arc(mx, my, pr, 0, Math.PI * 2); miniCtx.fill(); miniCtx.stroke();
+  }
+
+  for (const tr of SPEED_TRAPS) {
+    const [mx, my] = toMap(tr.x, tr.z);
+    miniCtx.fillStyle = '#fde047';
+    miniCtx.fillRect(mx - 2.5, my - 2.5, 5, 5);
+  }
+
+  if (supplyDrop && !activeRace && !activeChallenge) {
+    const [mx, my] = toMap(supplyDrop.x, supplyDrop.z);
+    miniCtx.fillStyle = (Math.floor(state.time * 5) % 2 === 0) ? '#34d399' : '#facc15';
+    miniCtx.beginPath();
+    miniCtx.moveTo(mx, my - 5.5); miniCtx.lineTo(mx + 5.5, my); miniCtx.lineTo(mx, my + 5.5); miniCtx.lineTo(mx - 5.5, my);
+    miniCtx.closePath(); miniCtx.fill();
+  }
+
+  for (const rm of roamingRacers) {
+    const [mx, my] = toMap(rm.x, rm.z);
+    miniCtx.fillStyle = '#d946ef';
+    miniCtx.beginPath(); miniCtx.arc(mx, my, 4, 0, Math.PI * 2); miniCtx.fill();
+  }
+
+  if (activeChallenge && activeChallenge.chal.kind === 'speed_blitz') {
+    const g = activeChallenge.chal.gates[activeChallenge.gateIdx];
+    if (g) {
+      const [mx, my] = toMap(g[0], g[1]);
+      miniCtx.fillStyle = '#facc15';
+      miniCtx.beginPath(); miniCtx.arc(mx, my, 6, 0, Math.PI * 2); miniCtx.fill();
+    }
   }
 
   for (const sh of SAFE_HOUSES) {
@@ -6490,6 +7262,27 @@ function render3DScene(env) {
     return;
   }
 
+  if (state.mode === 'barn_find' && activeBarn) {
+    const bn = activeBarn;
+    const t = barnShowcaseTime;
+    const ang = bn.yaw + Math.sin(t * 0.55) * 0.65;
+    const dist = 9.2;
+    const eye = [bn.x + Math.sin(ang) * dist, 2.35 + Math.sin(t * 0.4) * 0.35, bn.z + Math.cos(ang) * dist];
+    renderer.beginFrame(eye, [bn.x, 1.0, bn.z], 48, WEATHER_PRESETS[1], { time: state.time, wetness: 0.35 });
+    Mat4.identity(m);
+    renderer.drawMesh(CITY.mesh, m);
+    Mat4.fromTransform(m, bn.x, 0, bn.z, bn.yaw, 0, 0, 1, 1, 1);
+    renderer.drawMesh(staticMeshes.barn, m);
+    const sp = CAR_MAP[bn.carId];
+    const cx = bn.x + Math.sin(bn.yaw) * 1.4, cz = bn.z + Math.cos(bn.yaw) * 1.4;
+    Mat4.fromTransform(m, cx, 0.10, cz, bn.yaw, 0, 0, 1, 1, 1);
+    renderer.drawMesh(getCarMeshCached(sp, bn.custom, false), m);
+    const pr = 2.4 + ((t * 2.2) % 4.2);
+    Mat4.fromTransform(m, cx, 0.12, cz, 0, 0, 0, pr, 0.45, pr);
+    renderer.drawMesh(staticMeshes.waveRing, m, [1.0, 0.82, 0.25]);
+    return;
+  }
+
   if (state.mode === 'garage' || state.mode === 'title') {
     if (!state.garageDragging) state.garageYaw += 0.008;
     const isG = state.mode === 'garage';
@@ -6572,6 +7365,58 @@ function render3DScene(env) {
     if (Math.hypot(sh.x - player.x, sh.z - player.z) > 480) continue;
     Mat4.fromTransform(m, sh.x, 0, sh.z, state.time * 0.9, 0, 0, 1, 1, 1);
     renderer.drawMesh(staticMeshes.safeHouse, m);
+  }
+
+  for (const bn of BARN_FINDS) {
+    if (Math.hypot(bn.x - player.x, bn.z - player.z) > 460) continue;
+    const found = !!(save.barnsFound && save.barnsFound[bn.id]);
+    Mat4.fromTransform(m, bn.x, 0, bn.z, bn.yaw, 0, 0, 1, 1, 1);
+    renderer.drawMesh(staticMeshes.barn, m, found ? [0.6, 0.65, 0.7] : [1, 1, 1]);
+    if (!found) {
+      const sp = CAR_MAP[bn.carId];
+      Mat4.fromTransform(m, bn.x + Math.sin(bn.yaw) * 1.4, 0.08, bn.z + Math.cos(bn.yaw) * 1.4, bn.yaw, 0, 0, 1, 1, 1);
+      renderer.drawMesh(getCarMeshCached(sp, bn.custom, false), m);
+    }
+  }
+
+  for (const tr of SPEED_TRAPS) {
+    if (Math.hypot(tr.x - player.x, tr.z - player.z) > 420) continue;
+    Mat4.fromTransform(m, tr.x, 0, tr.z, tr.yaw, 0, 0, 1, 1, 1);
+    renderer.drawMesh(staticMeshes.speedTrap, m);
+  }
+
+  if (supplyDrop && !activeRace && !activeChallenge) {
+    if (Math.hypot(supplyDrop.x - player.x, supplyDrop.z - player.z) < 620) {
+      Mat4.fromTransform(m, supplyDrop.x, 0, supplyDrop.z, state.time * 1.2, 0, 0, 1, 1, 1);
+      renderer.drawMesh(staticMeshes.supplyDrop, m);
+    }
+  }
+
+  if (activeChallenge && activeChallenge.chal.kind === 'speed_blitz') {
+    const g = activeChallenge.chal.gates[activeChallenge.gateIdx];
+    if (g) {
+      const ng = activeChallenge.chal.gates[activeChallenge.gateIdx + 1] || g;
+      const gYaw = Math.atan2(ng[0] - g[0], ng[1] - g[1]);
+      Mat4.fromTransform(m, g[0], 0, g[1], gYaw, 0, 0, 1.1, 1.1, 1.1);
+      renderer.drawMesh(staticMeshes.gate, m, [1.0, 0.85, 0.2]);
+      const arrowYaw = Math.atan2(g[0] - player.x, g[1] - player.z);
+      Mat4.fromTransform(m, player.x, player.y + 2.8 + Math.sin(state.time * 5) * 0.18, player.z, arrowYaw, 0, 0, 1, 1, 1);
+      renderer.drawMesh(staticMeshes.arrow, m, [1.0, 0.85, 0.2]);
+    }
+  }
+
+  for (const tc of trafficCars) {
+    if (Math.hypot(tc.x - player.x, tc.z - player.z) > 340) continue;
+    Mat4.fromTransform(m, tc.x, 0.08, tc.z, tc.yaw, 0, 0, 1, 1, 1);
+    renderer.drawMesh(getCarMeshCached(tc.spec, tc.custom, false), m);
+  }
+
+  for (const rm of roamingRacers) {
+    if (Math.hypot(rm.x - player.x, rm.z - player.z) > 420) continue;
+    Mat4.fromTransform(m, rm.x, 0.08, rm.z, rm.yaw, 0, 0, 1, 1, 1);
+    renderer.drawMesh(getCarMeshCached(rm.spec, {}, false), m);
+    Mat4.fromTransform(m, rm.x, 0.10, rm.z, 0, 0, 0, 2.8, 0.3, 2.8);
+    renderer.drawMesh(staticMeshes.waveRing, m, [0.88, 0.35, 1.0]);
   }
 
   if (activeRace) {
@@ -6694,6 +7539,14 @@ function bindEvents() {
       if (e.code === 'KeyR') openRaceMenu();
       if (e.code === 'KeyC') { state.camView = (state.camView + 1) % 3; toast(['🎥 追蹤視角', '🎥 廣角遠距', '🎥 車頭第一人稱'][state.camView]); }
       if (e.code === 'KeyE' && storyQueue.length > 0) openStoryChapter(storyQueue.shift());
+      if (e.code === 'KeyF' && !activeRace && !activeChallenge) {
+        const bn = BARN_FINDS.find(b => !(save.barnsFound && save.barnsFound[b.id]) && Math.hypot(player.x - b.x, player.z - b.z) < 24);
+        if (bn) { openBarnFind(bn); return; }
+        const rm = roamingRacers.find(r => Math.hypot(player.x - r.x, player.z - r.z) < 38);
+        if (rm) { startImpromptuDuel(rm); return; }
+      }
+    } else if (state.mode === 'barn_find') {
+      if (e.code === 'Escape') closeBarnFindModal();
     } else if (state.mode === 'story') {
       if (e.code === 'Enter' || e.code === 'Space') {
         const line = activeStory && activeStory.data.lines[storyLineIdx];
@@ -6884,6 +7737,16 @@ function bindEvents() {
     }
   };
   $('btnSkipRaceIntro').onclick = () => finishRaceIntro();
+  $('btnCloseBarn').onclick = () => closeBarnFindModal();
+  $('btnAbortChal').onclick = () => finishChallenge(false, '（已手動放棄挑戰）');
+  $('barnPrompt').onclick = () => {
+    const bn = BARN_FINDS.find(b => !(save.barnsFound && save.barnsFound[b.id]) && Math.hypot(player.x - b.x, player.z - b.z) < 24);
+    if (bn) openBarnFind(bn);
+  };
+  $('duelPrompt').onclick = () => {
+    const rm = roamingRacers.find(r => Math.hypot(player.x - r.x, player.z - r.z) < 38);
+    if (rm) startImpromptuDuel(rm);
+  };
   $('btnResetSave').onclick = () => {
     if (!confirm('確定要重置《極速沒收 2》的所有進度與車庫？（不影響 1 代存檔）')) return;
     SaveStore.clearAll();
@@ -6909,6 +7772,7 @@ SaveStore.readIdb().then(raw => {
 bindEvents();
 syncPlayerStats(true);
 ensurePatrolUnits(true);
+ensureTrafficAndRoamers(true);
 updateTitleUI();
 
 let lastTs = null;
@@ -6922,9 +7786,13 @@ function loop(ts) {
 
   if (state.mode === 'driving') {
     updateDriving(dt);
+    updateOpenWorldAndChallenge(dt);
     updateHud();
   } else if (state.mode === 'story') {
     storyCutsceneTime += dt;
+    audio.update(0, false, false, 0, state.time, false);
+  } else if (state.mode === 'barn_find') {
+    barnShowcaseTime += dt;
     audio.update(0, false, false, 0, state.time, false);
   } else if (state.mode === 'race_intro' && raceIntro) {
     raceIntro.timer += dt;
