@@ -370,20 +370,20 @@
       <div class="text-xs font-mono font-black tracking-widest text-rose-400">SIGNAL TOWER CORE // 106.9 MHz 主控終端</div>
       <h2 class="text-2xl sm:text-3xl font-black text-white">⚡ 你已衝進中央訊號塔核心！</h2>
       <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-        眼前就是正在向整座城市發射神經脈衝的 **SIGNAL ZERO 主發射核心**，旁邊停著尚未上塗裝的 **Prototype #00**。法案元年的歷史就在你的指尖——你要怎麼做？
+        眼前就是正在向整座城市發射神經脈衝的 <strong class="text-rose-300">SIGNAL ZERO 主發射核心</strong>，旁邊停著神諭交通署用來採集極限數據的 <strong class="text-cyan-300">SIGNAL-00 實驗測試車</strong>。一旦今夜數據採集完成，他們就要正式立項研發未來的終極戰車藍圖——你要怎麼做？
       </p>
       <div class="grid grid-cols-1 gap-2.5">
         <button id="btnChooseEnd1" class="btn-press text-left p-4 rounded-2xl bg-emerald-950/75 hover:bg-emerald-900/80 border border-emerald-400/65 cursor-pointer space-y-1">
           <div class="text-sm font-black text-emerald-300">★ 結局 I《斷訊者（改寫歷史）》— 發射反相脈衝燒毀全城晶片！</div>
-          <div class="text-xs text-slate-300">徹底摧毀訊號塔與所有改裝 ECU，讓市民從極速催眠中甦醒，阻止《極速沒收》百年輪迴的誕生。</div>
+          <div class="text-xs text-slate-300">徹底摧毀訊號塔與所有改裝 ECU，讓市民從極速催眠中甦醒，讓《幽靈計畫》永遠胎死腹中！</div>
         </button>
         <button id="btnChooseEnd2" class="btn-press text-left p-4 rounded-2xl bg-amber-950/75 hover:bg-amber-900/80 border border-amber-400/65 cursor-pointer space-y-1">
-          <div class="text-sm font-black text-amber-300">★ 結局 II《法案元年（正史接軌 1 & 2 代）》— 接管權限、讓閉環繼續運轉</div>
-          <div class="text-xs text-slate-300">沒有摧毀發射台，反而將 106.9 MHz 與 Prototype #00 收歸己有；銀藍幽靈正式駛向街頭，開啟 1、2 代的瘋狂時代……</div>
+          <div class="text-sm font-black text-amber-300">★ 結局 II《法案元年：幽靈計畫立項（正史接軌 2 代）》— 保留閉環、啟動五張藍圖研發</div>
+          <div class="text-xs text-slate-300">沒有摧毀發射台，106.9 MHz 正式覆蓋全城；神諭交通署依據今夜採集的數據立項《幽靈計畫》五張禁忌藍圖，無縫接軌 2 代與 1 代時代……</div>
         </button>
         <button id="btnChooseEnd3" class="btn-press text-left p-4 rounded-2xl bg-fuchsia-950/75 hover:bg-fuchsia-900/80 border border-fuchsia-400/65 cursor-pointer space-y-1">
           <div class="text-sm font-black text-fuchsia-300">★ 結局 III《300 km/h 的首位實驗體》— 放棄抵抗，把神經同步率推至 100%！</div>
-          <div class="text-xs text-slate-300">關掉斷電開關、擁抱那股讓人上癮的極速衝動，笑著把油門踩穿地板，成為法案元年第一個永遠消失在午夜裡的幽靈。</div>
+          <div class="text-xs text-slate-300">關掉斷電開關、擁抱那股讓人上癮的極速衝動，笑著把油門踩穿地板，成為法案元年第一個永遠消失在午夜裡的實驗樣本。</div>
         </button>
       </div>
     </div>
@@ -3617,8 +3617,8 @@ const FM_STATIONS = [
   {
     id: 'st_1069', freq: 1069, label: '106.9 MHz', name: 'SIGNAL ZERO（禁忌主載波）', reqDeduction: 3,
     lines: [
-      '「……滋滋……全城載波強度 94%……Prototype #00 正在灣岸海角進行最終測試……」',
-      '「年輕王牌護衛車已就位。一週後正式把原型車漆上銀藍塗裝投入實戰。」',
+      '「……滋滋……全城神經數據採集進度 94%……SIGNAL-00 實驗車正在灣岸海角發射主載波……」',
+      '「年輕王牌護衛車已就位。數據一旦達標，立刻立項繪製『幽靈計畫』五張終極藍圖！」',
       '「不要停下來……再快一點……300 km/h 才是真相……」'
     ]
   }
@@ -3663,15 +3663,15 @@ const EVIDENCE_LIST = [
   },
   {
     id: 'ev_7', num: '07', pair: 'ded_4', kind: 'convoy', stage: 3, convoyId: 'convoy_ace',
-    title: '年輕王牌護衛黑盒子', short: '年輕特勤先鋒（未來的第一代王牌）正奉命護送主發射原型車！',
+    title: '年輕王牌護衛黑盒子', short: '年輕特勤先鋒（未來的第一代王牌）正奉命護送神諭交通署的 00 號訊號實驗車！',
     reqFreq: 1069,
     hint: '調至 106.9 MHz 追蹤「年輕王牌護衛車」，關頭燈(L)尾隨下載黑盒子！'
   },
   {
     id: 'ev_8', num: '08', pair: 'ded_4', kind: 'photo', stage: 3,
-    title: 'Prototype #00 實拍照', short: '未上銀藍塗裝的原型黑曜幽靈，車體正以 106.9 MHz 向全城發射衝動脈衝！',
+    title: 'SIGNAL-00 實驗測試車照', short: '神諭交通署用來向全城發射 106.9 MHz 脈衝並採集數據的黑色實驗車——機密簡報寫著「幽靈計畫五張藍圖籌備中」！',
     x: -720, z: 862, district: '外環灣岸高速', highPulse: true,
-    hint: '前往灣岸海角機庫 (X=-720, Z=862)，按住 X 抵抗強脈衝並按 P 拍下原型車！'
+    hint: '前往灣岸海角機庫 (X=-720, Z=862)，按住 X 抵抗強脈衝並按 P 拍下實驗測試車！'
   }
 ];
 const EV_MAP = Object.fromEntries(EVIDENCE_LIST.map(e => [e.id, e]));
@@ -3715,13 +3715,13 @@ const DEDUCTIONS = [
   },
   {
     id: 'ded_4', num: 4, pair: ['ev_7', 'ev_8'],
-    title: '終極真相：Prototype #00 就是一切詛咒的起點',
+    title: '終極真相：採集數據是為了立項《幽靈計畫》！',
     unlocksText: '解鎖最終突襲任務《切斷 106.9 MHz》！',
     rewardCash: 50000, unlockCar: null,
-    summary: '未上塗裝的 Prototype #00（未來的 Obsidian Phantom）正是整座城市脈衝閉環的移動主發射台，由年輕的「第一代王牌」親自護衛。法案元年的最後機會——就在中央訊號塔！',
+    summary: 'SIGNAL-00 實驗車正把全城車手的極限神經反應送往中央訊號塔，一旦達標，神諭交通署就要正式立項研發「幽靈計畫」五張禁忌藍圖（未來 2 代傳說戰車的起點）！',
     storyLines: [
-      { sp: '調查員（你）', txt: '這台原型車……它就是所有脈衝的母體「SIGNAL ZERO」。而負責護送它的那個年輕特勤，正是特勤局最狂熱的新星。' },
-      { sp: '調查員（你）', txt: '如果今晚不衝進市中心中央訊號塔切斷 106.9 MHz，這個瘋狂的沒收輪迴就會永遠吞噬這座城市……' },
+      { sp: '調查員（你）', txt: '機庫裡的簡報寫著……今夜採集完極限數據後，他們就會啟動代號《幽靈計畫》的五張終極戰車藍圖研發，並分交五大勢力保管。' },
+      { sp: '調查員（你）', txt: '而護送 SIGNAL-00 實驗車的那個年輕特勤，正是未來的第一代王牌。今晚必須衝進中央訊號塔切斷 106.9 MHz，阻止這場惡夢誕生！' },
       { sp: '系統警告', txt: '最終突襲任務《切斷 106.9 MHz》已解鎖！點擊推理牆下方紅色按鈕即可發起決戰！' }
     ]
   }
@@ -3746,18 +3746,18 @@ const ENDING_SCENES = {
     id: 'ending_1', badge: 'ENDING I // 改寫歷史', title: '★ 結局 I《斷訊者：沉默的黎明》',
     diorama: 'end1',
     lines: [
-      { sp: '中央訊號塔', txt: '反相電磁脈衝貫穿整個夜空——106.9 MHz 的主發射核心在刺眼的青藍電弧中徹底熔毀。' },
+      { sp: '中央訊號塔', txt: '反相電磁脈衝貫穿整個夜空——106.9 MHz 的主發射核心與 SIGNAL-00 數據庫在刺眼的青藍電弧中徹底熔毀。' },
       { sp: '午夜街道', txt: '全城數百台正在瘋狂超速的車輛同時熄火滑行。車手們茫然推開車門，看著自己手裡緊握的方向盤，像從一場集體噩夢中驚醒。' },
-      { sp: '黎明廣播', txt: '隔天早晨，《極速沒收法案》因秘密神經實驗曝光而被緊急廢止。那個原本會延續數年的幽靈傳說，在法案元年第一週就被你親手終結。' }
+      { sp: '黎明廣播', txt: '隔天早晨，《極速沒收法案》因秘密神經實驗曝光而被緊急廢止——傳聞中的《幽靈計畫》五張藍圖從未誕生，歷史在法案元年第一週就被你親手改寫。' }
     ]
   },
   ending_2: {
-    id: 'ending_2', badge: 'ENDING II // 正史接軌 1 & 2 代', title: '★ 結局 II《法案元年：幽靈誕生》',
+    id: 'ending_2', badge: 'ENDING II // 正史接軌 2 代與 1 代', title: '★ 結局 II《法案元年：幽靈計畫立項》',
     diorama: 'end2',
     lines: [
-      { sp: '主控終端', txt: '你的手指停在銷毀鍵前——最終卻改寫了管理員權限。106.9 MHz 載波全功率鎖定整座城市，訊號塔亮起深邃的幽靈藍光。' },
-      { sp: '地下整備庫', txt: '一週後，Prototype #00 漆上了標誌性的銀底皇家藍塗裝，正式定名為「Obsidian Phantom」；而那名年輕的特勤先鋒，戴上了「第一代王牌」徽章。' },
-      { sp: '時代序幕', txt: '從今夜起，這座城市再也沒有人停得下來——歡迎來到《極速沒收 1》與《極速沒收 2》的無限輪迴。' }
+      { sp: '主控終端', txt: '你的手指停在銷毀鍵前——最終沒有切斷訊號。106.9 MHz 載波全功率鎖定整座城市，源源不絕的極限神經數據湧入神諭交通署主機。' },
+      { sp: '神諭研發總部', txt: '數週後，根據這批完美數據繪製而成的五張禁忌藍圖——「底盤、雙渦輪引擎、主動空力、電控四驅、神經超頻核心」——正式定案為《幽靈計畫》，分發給五大勢力保管；年輕的特勤先鋒則獲授「第一代王牌」徽章。' },
+      { sp: '時代序幕', txt: '多年後，一名地下改裝師將把那五張藍圖親手拼出真正的傳說戰車——從此開啟《極速沒收 2》與《極速沒收 1》的無限輪迴。' }
     ]
   },
   ending_3: {
@@ -4145,12 +4145,12 @@ function triggerCleanersAlert(reasonText, count = 2, includeAce = false) {
   while (alertState.cleaners.length < count) {
     const isAce = includeAce && !alertState.cleaners.some(c => c.isAce);
     const isProto = includeAce && alertState.cleaners.length === count - 1 && !alertState.cleaners.some(c => c.isProto);
-    const cid = isProto ? 'obsidian_phantom' : (isAce ? 'chiron_x' : 'autobahn_m');
+    const cid = isProto ? 'valkyrie_rs' : (isAce ? 'chiron_x' : 'autobahn_m');
     const ang = player.yaw + Math.PI + (Math.random() - 0.5) * 0.9;
     const dist = 78 + Math.random() * 45;
     alertState.cleaners.push({
       spec: CAR_MAP[cid],
-      custom: isProto ? { paintHex: 0x334155, livery: 'none', spoiler: 'stock' } : { paintHex: 0x05070d, livery: 'none', spoiler: 'stock' },
+      custom: isProto ? { paintHex: 0x111827, livery: 'carbon_hood', spoiler: 'stock' } : { paintHex: 0x05070d, livery: 'none', spoiler: 'stock' },
       isPolice: isAce,
       isAce, isProto,
       x: clamp(player.x + Math.sin(ang) * dist, -850, 850),
@@ -4315,7 +4315,7 @@ function startFinalMission() {
   player.headlightsOn = true;
   syncPlayerCar(true);
   finalMission = { cpIdx: 0 };
-  triggerCleanersAlert('106.9 MHz 全城發射啟動！Prototype #00 與年輕王牌全面圍剿——', 4, true);
+  triggerCleanersAlert('106.9 MHz 全城發射啟動！SIGNAL-00 實驗車與年輕王牌全面圍剿——', 4, true);
   toast('⚡ 最終突襲開始！衝過 5 座訊號中繼站直搗中央訊號塔（按住 X 抵抗 100% 衝動）！', 'rose');
 }
 
@@ -4618,7 +4618,7 @@ function updateDriving(dt) {
   state.radioStation = rInfo.st;
   state.radioSignal = rInfo.sig;
 
-  // Compulsion buildup from Pulse Gate, Signal Tower, Prototype #00, or 106.9 MHz!
+  // Compulsion buildup from Pulse Gate, Signal Tower, SIGNAL-00 test mule, or 106.9 MHz!
   const shieldMul = 1 - (save.tech.shield || 0) * 0.16;
   let compRate = -6.5;
   const nearPulseGate = Math.hypot(player.x - 120, player.z - 120) < 65;
@@ -5047,14 +5047,14 @@ function render3DScene() {
     renderer.beginFrame(eye, target, 46, NOIR_ENV_LIT, { time: state.time, wetness: 0.9, headPos: [0, 0.75, 2.2], headDir: [0.3, -0.08, 0.95] });
     Mat4.identity(m);
     renderer.drawMesh(staticMeshes.garageStage, m);
-    const showProto = state.mode === 'title' || state.mode === 'final_choice' || (state.mode === 'story' && activeStory && activeStory.data.diorama === 'end2');
-    const dispSpec = showProto ? CAR_MAP.obsidian_phantom : st.spec;
-    const dispCust = showProto ? { paintHex: state.mode === 'title' ? 0x334155 : 0xcbd5e1, livery: state.mode === 'title' ? 'none' : 'phantom', spoiler: 'stock' } : st.cfg.custom;
+    const showSignalCar = state.mode === 'title' || state.mode === 'final_choice' || (state.mode === 'story' && activeStory && activeStory.data.diorama === 'end2');
+    const dispSpec = showSignalCar ? CAR_MAP.valkyrie_rs : st.spec;
+    const dispCust = showSignalCar ? { paintHex: 0x111827, livery: 'carbon_hood', spoiler: 'stock', rimHex: 0xef4444 } : st.cfg.custom;
     Mat4.fromTransform(m, 0, 0.14, 0, 0.35, 0, 0, 1, 1, 1);
     renderer.drawMesh(getCarMeshCached(dispSpec, dispCust, false), m);
     const scanY = 0.25 + (Math.sin(state.time * 2.4) * 0.5 + 0.5) * 1.3;
     Mat4.fromTransform(m, 0, scanY, 0, 0, 0, 0, 3.4, 0.25, 3.4);
-    renderer.drawMesh(staticMeshes.waveRing, m, showProto ? [0.95, 0.22, 0.35] : [0.15, 0.85, 1.0]);
+    renderer.drawMesh(staticMeshes.waveRing, m, showSignalCar ? [0.95, 0.22, 0.35] : [0.15, 0.85, 1.0]);
     return;
   }
 
@@ -5097,7 +5097,7 @@ function render3DScene() {
     renderer.drawMesh(staticMeshes.safeHouse, m);
   }
 
-  // Pulse Gate at (120, 120) & Secret Refurbish Barn at (620, -720) & Mountain Bunker (-620, -720) & Proto Hangar (-720, 862)
+  // Pulse Gate at (120, 120) & Secret Refurbish Barn at (620, -720) & Mountain Bunker (-620, -720) & Signal-00 Hangar (-720, 862)
   if (Math.hypot(120 - player.x, 120 - player.z) < 420) {
     Mat4.fromTransform(m, 120, 0, 120, 0, 0, 0, 1, 1, 1);
     renderer.drawMesh(staticMeshes.speedTrap, m, [0.85, 0.35, 1.0]);
@@ -5105,7 +5105,7 @@ function render3DScene() {
   const secretBarns = [
     { x: 620, z: -720, yaw: -Math.PI * 0.5, car: 'rosso_corsa', cust: { paintHex: 0xdc2626 } },
     { x: -620, z: -720, yaw: Math.PI * 0.5, car: 'stuttgart_rs', cust: { paintHex: 0x0f172a } },
-    { x: -720, z: 862, yaw: Math.PI, car: 'obsidian_phantom', cust: { paintHex: 0x334155 } }
+    { x: -720, z: 862, yaw: Math.PI, car: 'valkyrie_rs', cust: { paintHex: 0x111827, livery: 'carbon_hood', rimHex: 0xef4444 } }
   ];
   for (const sb of secretBarns) {
     if (Math.hypot(sb.x - player.x, sb.z - player.z) > 460) continue;
