@@ -3846,68 +3846,36 @@ function buildPartCrateMesh(renderer) {
   return b.build(renderer);
 }
 
-const BARN_FINDS = [
-  {
-    id: 'barn_t1', tier: 1, name: '港區廢棄船塢穀倉', district: '工業港區與貨櫃場',
-    x: 620, z: -720, yaw: -Math.PI * 0.5,
-    carId: 'kaze_86', tuneLv: 2, bonusCash: 15000,
-    custom: { paintHex: 0x10b981, livery: 'carbon_hood', spoiler: 'ducktail', rimHex: 0xfacc15, flameHex: 0x34d399 },
-    parts: [
-      { name: '高轉自然進氣引擎', x: 360, z: -600 },
-      { name: '輕量化甩尾懸吊組', x: 600, z: -120 },
-      { name: '碳纖空力鈑件組', x: 120, z: -600 }
-    ],
-    clue: '工業港區東北角貨櫃道路旁（X≈600, Z≈-720），停著一台生鏽廢棄的 T1 甩尾車，需尋回 3 件零件修復！'
-  },
-  {
-    id: 'barn_t2', tier: 2, name: '東環舊鐵工廠穀倉', district: '工業港區與貨櫃場',
-    x: 816, z: -240, yaw: Math.PI * 0.5,
-    carId: 'ryujin_mk4', tuneLv: 2, bonusCash: 25000,
-    custom: { paintHex: 0xdc2626, livery: 'stripes', spoiler: 'stock', rimHex: 0xfacc15, flameHex: 0xf97316 },
-    parts: [
-      { name: '直列六缸雙渦輪引擎', x: 600, z: 120 },
-      { name: '強化序列式變速箱', x: 360, z: -360 },
-      { name: '寬體拱翼車殼套件', x: 840, z: 360 }
-    ],
-    clue: '東側外環工業區鐵皮廠房邊（X≈840, Z≈-240），藏有廢棄的 T2 拱翼寬體神車，集齊 3 件零件即可復活！'
-  },
-  {
-    id: 'barn_t3', tier: 3, name: '山道密林老木倉', district: '山道彎區',
-    x: -620, z: -720, yaw: Math.PI * 0.5,
-    carId: 'stuttgart_rs', tuneLv: 3, bonusCash: 45000,
-    custom: { paintHex: 0xf8fafc, livery: 'slash', spoiler: 'swan_neck', rimHex: 0xfacc15, flameHex: 0x38bdf8 },
-    parts: [
-      { name: '水平對臥六缸心臟', x: -360, z: -360 },
-      { name: '陶瓷煞車與賽道避震', x: -840, z: -120 },
-      { name: '天鵝頸碳纖空力組', x: -120, z: -840 }
-    ],
-    clue: '西北山道密林深處（X≈-600, Z≈-720），沉睡著一台殘破的 T3 蛙眼賽道超跑，尋找 3 件零件運回修復！'
-  },
-  {
-    id: 'barn_t4', tier: 4, name: '市中心霓虹舊地庫', district: '商業霓虹市中心',
-    x: -380, z: 240, yaw: Math.PI * 0.5,
-    carId: 'titan_armored', tuneLv: 3, bonusCash: 65000,
-    custom: { paintHex: 0x0f172a, livery: 'checker', spoiler: 'stock', rimHex: 0xfacc15, flameHex: 0xf97316 },
-    parts: [
-      { name: '雙渦輪 V8 重型引擎', x: -120, z: 600 },
-      { name: '三軸六輪傳動差速器', x: -600, z: 360 },
-      { name: '複合裝甲防彈車體', x: 120, z: 120 }
-    ],
-    clue: '商業霓虹市中心西側舊倉（X≈-360, Z≈240），封存著一台損毀的 T4 六輪重甲巨獸，帶回 3 件核心零件重啟！'
-  },
-  {
-    id: 'barn_t5', tier: 5, name: '灣岸海角廢棄機庫', district: '外環灣岸高速',
-    x: -720, z: 862, yaw: Math.PI,
-    carId: 'zefiro_v12', tuneLv: 4, bonusCash: 100000,
-    custom: { paintHex: 0x9333ea, livery: 'carbon_hood', spoiler: 'stock', rimHex: 0xfacc15, flameHex: 0xc084fc },
-    parts: [
-      { name: '雙渦輪 V12 藝術引擎', x: -120, z: 840 },
-      { name: '鈦合金中置四出系統', x: -600, z: 120 },
-      { name: '四片主動空力電控組', x: 360, z: 840 }
-    ],
-    clue: '西南灣岸高速最深處的海角（X≈-720, Z≈840），藏著待修復的 T5 紫金 V12 藝術超跑，湊齊 3 件零件並突圍護送！'
-  }
+const BARN_SITES = [
+  { siteId: 'site_port_ne', name: '港區東北廢棄船塢', district: '工業港區與貨櫃場', x: 620, z: -720, yaw: -Math.PI * 0.5 },
+  { siteId: 'site_port_se', name: '貨櫃碼頭舊維修棚', district: '工業港區與貨櫃場', x: 620, z: 420, yaw: -Math.PI * 0.5 },
+  { siteId: 'site_ind_e',   name: '東環舊鐵工廠穀倉', district: '工業港區與貨櫃場', x: 816, z: -240, yaw: Math.PI * 0.5 },
+  { siteId: 'site_ind_se',  name: '東岸發電廠老倉庫', district: '工業港區與貨櫃場', x: 816, z: 480, yaw: Math.PI * 0.5 },
+  { siteId: 'site_mtn_nw',  name: '山道密林老木倉',   district: '山道彎區',         x: -620, z: -720, yaw: Math.PI * 0.5 },
+  { siteId: 'site_mtn_w',   name: '松林溪谷廢棄伐木場', district: '山道彎區',       x: -816, z: -240, yaw: -Math.PI * 0.5 },
+  { siteId: 'site_mtn_n',   name: '北山觀景舊車棚',   district: '山道彎區',         x: -240, z: -862, yaw: 0 },
+  { siteId: 'site_dt_w',    name: '市中心霓虹舊地庫', district: '商業霓虹市中心',   x: -380, z: 240, yaw: Math.PI * 0.5 },
+  { siteId: 'site_dt_c',    name: '商業區廢棄地鐵機庫', district: '商業霓虹市中心', x: 380, z: 240, yaw: -Math.PI * 0.5 },
+  { siteId: 'site_dt_n',    name: '舊歌劇院地下貨倉', district: '商業霓虹市中心',   x: -142, z: -480, yaw: Math.PI * 0.5 },
+  { siteId: 'site_bay_sw',  name: '灣岸海角廢棄機庫', district: '外環灣岸高速',     x: -720, z: 862, yaw: Math.PI },
+  { siteId: 'site_bay_s',   name: '南環跨海修船倉',   district: '外環灣岸高速',     x: 240, z: 862, yaw: Math.PI },
+  { siteId: 'site_bay_w',   name: '西岸燈塔老貨棚',   district: '外環灣岸高速',     x: -816, z: 480, yaw: -Math.PI * 0.5 },
+  { siteId: 'site_north_e', name: '北環舊收費機庫',   district: '外環灣岸高速',     x: 240, z: -862, yaw: 0 }
 ];
+
+const BARN_TIER_META = {
+  1: { tuneLv: 2, bonusCash: 15000, partPool: ['高轉自然進氣引擎', '輕量化甩尾懸吊組', '碳纖空力鈑件組', '強化限滑差速器', '競技鋁圈與熱熔胎'] },
+  2: { tuneLv: 2, bonusCash: 25000, partPool: ['雙渦輪直列引擎', '強化序列式變速箱', '寬體空力車殼組', '賽道全可調避震', '高流量中冷進氣組'] },
+  3: { tuneLv: 3, bonusCash: 45000, partPool: ['高轉賽道核心引擎', '碳陶煞車與避震組', '天鵝頸碳纖尾翼組', '鎂合金輕量底盤件', '鈦合金競技排氣管'] },
+  4: { tuneLv: 3, bonusCash: 65000, partPool: ['雙渦輪 V8 重型引擎', '強化四驅／傳動差速器', '複合裝甲空力車體', '賽用雙離合變速箱', '電子主動懸吊模組'] },
+  5: { tuneLv: 4, bonusCash: 100000, partPool: ['雙渦輪 V12 頂級引擎', '鈦合金中置四出系統', '主動空力電控套件', '碳纖單體座艙強化件', '賽道級 ERS 動能模組'] }
+};
+const BARN_SPECIAL_PAINTS = [0x10b981, 0xdc2626, 0xf8fafc, 0x0f172a, 0x9333ea, 0x06b6d4, 0xf59e0b, 0xec4899, 0x3b82f6, 0x84cc16];
+const BARN_SPECIAL_LIVERIES = ['carbon_hood', 'stripes', 'slash', 'checker', 'none'];
+const BARN_SPECIAL_SPOILERS = ['stock', 'ducktail', 'gt_wing', 'swan_neck'];
+const BARN_SPECIAL_RIMS = [0xfacc15, 0xf8fafc, 0x22d3ee, 0xf97316, 0x1e293b];
+const BARN_SPECIAL_FLAMES = [0x38bdf8, 0x34d399, 0xf97316, 0xc084fc, 0xfacc15];
+
 
 const SPEED_TRAPS = [
   { id: 'trap_bay_s', x: 0, z: 840, yaw: Math.PI * 0.5, name: '灣岸南線極速雷達', baseTarget: 260 },
@@ -4234,6 +4202,8 @@ function createInitialSave() {
     completedRaces: {},
     barnsFound: {},
     barnProgress: {},
+    barnSlots: {},
+    barnsRescued: 0,
     speedRecords: {},
     challengesWon: {},
     phantomBuilt: false,
@@ -4266,6 +4236,8 @@ function sanitizeSave(p) {
   s.completedRaces = (p.completedRaces && typeof p.completedRaces === 'object') ? p.completedRaces : {};
   s.barnsFound = (p.barnsFound && typeof p.barnsFound === 'object') ? p.barnsFound : {};
   s.barnProgress = (p.barnProgress && typeof p.barnProgress === 'object') ? p.barnProgress : {};
+  s.barnSlots = (p.barnSlots && typeof p.barnSlots === 'object') ? p.barnSlots : {};
+  s.barnsRescued = Math.max(Number.isFinite(+p.barnsRescued) ? Math.max(0, Math.round(+p.barnsRescued)) : 0, Object.keys(s.barnsFound).length);
   s.speedRecords = (p.speedRecords && typeof p.speedRecords === 'object') ? p.speedRecords : {};
   s.challengesWon = (p.challengesWon && typeof p.challengesWon === 'object') ? p.challengesWon : {};
   for (const r of RACES) {
@@ -4397,6 +4369,103 @@ let barnExtraction = null;
 let barnShowcaseTime = 0;
 let nearMissToastCd = 0;
 
+function getUnlockedTier() {
+  return clamp(Object.keys(save.blueprints || {}).length + 1, 1, 5);
+}
+
+function rollBarnSlot(tier, excludeSiteId = null, excludeCarId = null) {
+  const usedSiteIds = new Set();
+  if (save && save.barnSlots) {
+    for (const k in save.barnSlots) {
+      const sl = save.barnSlots[k];
+      if (sl && sl.tier !== tier && sl.siteId) usedSiteIds.add(sl.siteId);
+    }
+  }
+  let siteCandidates = BARN_SITES.filter(s => s.siteId !== excludeSiteId && !usedSiteIds.has(s.siteId));
+  if (siteCandidates.length === 0) siteCandidates = BARN_SITES.filter(s => s.siteId !== excludeSiteId);
+  if (siteCandidates.length === 0) siteCandidates = BARN_SITES;
+  const site = siteCandidates[Math.floor(Math.random() * siteCandidates.length)];
+
+  const tierCars = CAR_CATALOG.filter(c => c.tier === tier && !c.policeOnly);
+  let carCandidates = tierCars.filter(c => c.id !== excludeCarId);
+  if (carCandidates.length === 0) carCandidates = tierCars;
+  const car = carCandidates[Math.floor(Math.random() * carCandidates.length)] || CAR_MAP.hachi_gt;
+
+  const meta = BARN_TIER_META[tier] || BARN_TIER_META[1];
+  const partNames = meta.partPool.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+  const parts = [];
+  for (let i = 0; i < 3; i++) {
+    let px = 120, pz = 120;
+    for (let tries = 0; tries < 40; tries++) {
+      const rx = ROAD_COORDS[Math.floor(Math.random() * ROAD_COORDS.length)];
+      const rz = ROAD_COORDS[Math.floor(Math.random() * ROAD_COORDS.length)];
+      if (Math.hypot(rx - site.x, rz - site.z) < 200) continue;
+      if (SAFE_HOUSES.some(sh => Math.hypot(rx - sh.x, rz - sh.z) < 90)) continue;
+      if (parts.some(p => Math.hypot(rx - p.x, rz - p.z) < 220)) continue;
+      px = rx; pz = rz; break;
+    }
+    parts.push({ name: partNames[i], x: px, z: pz });
+  }
+
+  const custom = {
+    paintHex: BARN_SPECIAL_PAINTS[Math.floor(Math.random() * BARN_SPECIAL_PAINTS.length)],
+    livery: BARN_SPECIAL_LIVERIES[Math.floor(Math.random() * BARN_SPECIAL_LIVERIES.length)],
+    spoiler: BARN_SPECIAL_SPOILERS[Math.floor(Math.random() * BARN_SPECIAL_SPOILERS.length)],
+    rimHex: BARN_SPECIAL_RIMS[Math.floor(Math.random() * BARN_SPECIAL_RIMS.length)],
+    flameHex: BARN_SPECIAL_FLAMES[Math.floor(Math.random() * BARN_SPECIAL_FLAMES.length)]
+  };
+  const rxHint = Math.round(site.x / 20) * 20;
+  const rzHint = Math.round(site.z / 20) * 20;
+  return {
+    id: 'barn_t' + tier,
+    tier,
+    siteId: site.siteId,
+    name: site.name,
+    district: site.district,
+    x: site.x,
+    z: site.z,
+    yaw: site.yaw,
+    carId: car.id,
+    tuneLv: meta.tuneLv,
+    bonusCash: meta.bonusCash,
+    custom,
+    parts,
+    clue: `位於【${site.district}】道路旁（X≈${rxHint}, Z≈${rzHint}），偵測到廢棄 T${tier}【${car.name}】，尋回 3 件零件即可復活！`
+  };
+}
+
+function ensureBarnSlots() {
+  if (!save.barnSlots || typeof save.barnSlots !== 'object') save.barnSlots = {};
+  let changed = false;
+  for (let t = 1; t <= 5; t++) {
+    const sl = save.barnSlots[t];
+    const valid = sl && sl.id === ('barn_t' + t) && sl.siteId && CAR_MAP[sl.carId] && Array.isArray(sl.parts) && sl.parts.length === 3;
+    if (!valid) {
+      save.barnSlots[t] = rollBarnSlot(t);
+      if (save.barnProgress && save.barnProgress['barn_t' + t] && !sl) {
+        // Keep fresh progress aligned with newly rolled parts
+        save.barnProgress['barn_t' + t] = { started: false, parts: [false, false, false] };
+      }
+      changed = true;
+    }
+  }
+  if (changed) saveNow();
+}
+
+function getAllBarnSlots() {
+  ensureBarnSlots();
+  return [1, 2, 3, 4, 5].map(t => save.barnSlots[t]).filter(Boolean);
+}
+
+function getActiveBarns() {
+  const maxT = getUnlockedTier();
+  return getAllBarnSlots().filter(b => b.tier <= maxT);
+}
+
+function getBarnById(barnId) {
+  return getActiveBarns().find(b => b.id === barnId) || null;
+}
+
 function getBarnProg(barnId) {
   if (!save.barnProgress || typeof save.barnProgress !== 'object') save.barnProgress = {};
   const p = save.barnProgress[barnId];
@@ -4411,9 +4480,36 @@ function getBarnPartsDone(barnId) {
   return p.parts.filter(Boolean).length;
 }
 
+function refreshBarnTier(tier, silent = false) {
+  ensureBarnSlots();
+  if (tier > getUnlockedTier()) {
+    if (!silent) toast(`🔒 T${tier} 穀倉尚未解鎖！請先擊敗 T${tier - 1} 頭目取得藍圖！`, 'amber');
+    return null;
+  }
+  if (barnExtraction && barnExtraction.barn.tier === tier) {
+    if (!silent) toast('🚨 該階穀倉車正在最高通緝護送中，無法刷新！', 'rose');
+    return null;
+  }
+  const prev = save.barnSlots[tier];
+  const next = rollBarnSlot(tier, prev ? prev.siteId : null, prev ? prev.carId : null);
+  save.barnSlots[tier] = next;
+  save.barnProgress[next.id] = { started: false, parts: [false, false, false] };
+  if (carryingPart && carryingPart.barnId === next.id) carryingPart = null;
+  if (activeBarnProject === next.id && silent) activeBarnProject = null;
+  saveNow();
+  if (!silent) {
+    const sp = CAR_MAP[next.carId];
+    toast(`🔄 T${tier} 穀倉已刷新！新廢棄車【${sp.name}】出現於新地點【${next.name}】（${next.district}）！`, 'amber');
+    audio.beep(780, 0.18, 'triangle', 0.11);
+  }
+  return next;
+}
+
 function restoreActiveBarnProjectFromSave() {
-  if (activeBarnProject && !(save.barnsFound && save.barnsFound[activeBarnProject])) return;
-  const started = BARN_FINDS.find(b => !(save.barnsFound && save.barnsFound[b.id]) && save.barnProgress && save.barnProgress[b.id] && save.barnProgress[b.id].started);
+  ensureBarnSlots();
+  const activeList = getActiveBarns();
+  if (activeBarnProject && activeList.some(b => b.id === activeBarnProject)) return;
+  const started = activeList.find(b => save.barnProgress && save.barnProgress[b.id] && save.barnProgress[b.id].started);
   activeBarnProject = started ? started.id : null;
 }
 
@@ -4441,15 +4537,29 @@ function ensureTrafficAndRoamers(init = false) {
       nearMissCd: 0
     });
   }
-  const roamerPool = [
+  const unlockedTier = getUnlockedTier();
+  // Purge any roaming racers above current unlocked tier
+  for (let i = roamingRacers.length - 1; i >= 0; i--) {
+    if ((roamingRacers[i].spec && roamingRacers[i].spec.tier > unlockedTier)) {
+      roamingRacers.splice(i, 1);
+    }
+  }
+  const allRoamers = [
     { carId: 'kaze_86', driver: '街頭浪客・阿翔', tier: 1 },
+    { carId: 'iron_pony', driver: '港區肌肉・老傑', tier: 1 },
+    { carId: 'rally_x', driver: '藍金拉力・阿凱', tier: 2 },
     { carId: 'ryujin_mk4', driver: '灣岸夜行・阿龍', tier: 2 },
+    { carId: 'kaiju_r35', driver: '工業戰神・雷恩', tier: 2 },
+    { carId: 'venom_z06', driver: '毒蛇直線・強尼', tier: 3 },
     { carId: 'stuttgart_rs', driver: '山道幽影・凱恩', tier: 3 },
+    { carId: 'apex_720', driver: '霓虹流星・艾米', tier: 4 },
     { carId: 'rosso_corsa', driver: '赤紅閃電・莉娜', tier: 4 },
     { carId: 'apex_f1x', driver: '方程式浪人・零', tier: 5 },
-    { carId: 'zefiro_v12', driver: '西風旅人・米蘭', tier: 5 }
+    { carId: 'zefiro_v12', driver: '西風旅人・米蘭', tier: 5 },
+    { carId: 'chiron_x', driver: '極速黑影・薩克', tier: 5 }
   ];
-  while (roamingRacers.length < 4) {
+  const roamerPool = allRoamers.filter(r => r.tier <= unlockedTier);
+  while (roamingRacers.length < 4 && roamerPool.length > 0) {
     const pick = roamerPool[Math.floor(Math.random() * roamerPool.length)];
     const horiz = Math.random() < 0.5;
     const rc = ROAD_COORDS[Math.floor(Math.random() * ROAD_COORDS.length)];
@@ -4485,7 +4595,7 @@ function spawnSupplyDrop() {
 }
 
 function startBarnExtraction(barn) {
-  if (!barn || save.barnsFound[barn.id] || barnExtraction) return;
+  if (!barn || barn.tier > getUnlockedTier() || barnExtraction) return;
   const done = getBarnPartsDone(barn.id);
   if (done < 3) {
     toast(`🔧 零件尚未齊全（${done}/3），請先將 3 件零件運回此穀倉修復！`, 'amber');
@@ -4494,7 +4604,7 @@ function startBarnExtraction(barn) {
   const sp = CAR_MAP[barn.carId];
   const tempEntry = createCarEntry(barn.carId, barn.custom);
   tempEntry.tune = { engine: barn.tuneLv, turbo: barn.tuneLv, nitro: barn.tuneLv, armor: barn.tuneLv, tires: barn.tuneLv };
-  barnExtraction = { barn, tempEntry, prevActiveUid: save.activeUid };
+  barnExtraction = { barn: Object.assign({}, barn), tempEntry, prevActiveUid: save.activeUid };
   carryingPart = null;
   activeBarnProject = barn.id;
 
@@ -4524,13 +4634,17 @@ function completeBarnExtraction(safeHouse) {
   const sp = CAR_MAP[bn.carId];
 
   clearChase();
-  save.barnsFound[bn.id] = true;
+  save.barnsFound[bn.carId] = true;
+  save.barnsRescued = (save.barnsRescued || 0) + 1;
   save.fleet.push(ex.tempEntry);
   save.activeUid = ex.tempEntry.uid;
   save.cash += bn.bonusCash || 0;
   save.stats.carsWon++;
   save.stats.escapes++;
   if (activeBarnProject === bn.id) activeBarnProject = null;
+
+  // Automatically refresh this Tier's Barn Find at a brand-new location with a fresh derelict car!
+  const nextSlot = refreshBarnTier(bn.tier, true);
   restoreActiveBarnProjectFromSave();
   syncPlayerStats(true);
   saveNow();
@@ -4541,11 +4655,12 @@ function completeBarnExtraction(safeHouse) {
   vfx.flashAlpha = 0.36;
   vfx.flashCol = '#34d399';
   audio.beep(1040, 0.40, 'triangle', 0.15);
-  toast(`🏠 成功突破 Heat Lv.5 護送回【${safeHouse.name}】！${sp.name}（LV.${bn.tuneLv} 特仕版）已永久入庫，加贈修復獎金 ${fmtCash(bn.bonusCash)}（${Object.keys(save.barnsFound).length}/${BARN_FINDS.length}）！`, 'emerald');
+  const nextMsg = nextSlot ? ` · 🔄 新 T${bn.tier} 穀倉已於【${nextSlot.name}】刷新！` : '';
+  toast(`🏠 成功突破 Heat Lv.5 護送回【${safeHouse.name}】！${sp.name}（LV.${bn.tuneLv} 特仕版）已永久入庫（+${fmtCash(bn.bonusCash)}）${nextMsg}`, 'emerald');
 }
 
 function openBarnFind(barn) {
-  if (!barn || save.barnsFound[barn.id] || barnExtraction) return;
+  if (!barn || barn.tier > getUnlockedTier() || barnExtraction) return;
   const prog = getBarnProg(barn.id);
   const done = getBarnPartsDone(barn.id);
   activeBarn = barn;
@@ -4590,7 +4705,7 @@ function openBarnFind(barn) {
     $('bfDesc').innerHTML = `
       <p>你在【${barn.district}】的穀倉裡發現一台鏽跡斑斑、缺件報廢的 <strong class="text-amber-300">T${sp.tier} ${sp.name}</strong>！必須在城內找齊下方 <strong>3 件關鍵零件</strong>，每次拾取後<strong>親自運回這座穀倉安裝</strong>才能啟動它。</p>
       <div class="grid grid-cols-1 gap-1.5 mt-2">${partListHtml}</div>
-      <p class="text-[11px] text-slate-300 mt-1.5">💡 追蹤後，小地圖會標出橘色零件箱位置、車頂會顯示 3D 導航箭頭；運回所有零件後需突破 Heat Lv.5 開回安全屋入庫！</p>
+      <p class="text-[11px] text-slate-300 mt-1.5">💡 追蹤後，小地圖會標出橘色零件箱位置、車頂會顯示 3D 導航箭頭；若想找別台 T${barn.tier} 車，也可刷新穀倉至全新地點！</p>
     `;
   }
 
@@ -4608,6 +4723,7 @@ function openBarnFind(barn) {
       <button id="btnTrackBarnParts" class="btn-press flex-1 py-3 rounded-xl font-black text-xs sm:text-sm cursor-pointer bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 shadow-lg">
         ${isTracking ? '🧭 持續追蹤此穀倉零件（返回街道尋找）' : '🔧 啟動尋件修復！（地圖與箭頭標記 3 件零件）'}
       </button>
+      <button id="btnRerollBarnHere" class="btn-press px-3 py-3 rounded-xl bg-cyan-900/80 hover:bg-cyan-700 text-cyan-200 border border-cyan-400/50 font-bold text-xs cursor-pointer">🔄 刷新車輛與地點</button>
       <button id="btnLeaveBarn" class="btn-press px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer">先離開</button>
     `;
   }
@@ -4624,6 +4740,10 @@ function openBarnFind(barn) {
       saveNow();
       closeBarnFindModal();
       toast(`🔧 已啟動【${barn.name}】尋件修復（${done}/3）！請依橘色光柱與頭頂箭頭尋找零件並運回本穀倉！`, 'amber');
+    };
+    $('btnRerollBarnHere').onclick = () => {
+      closeBarnFindModal();
+      refreshBarnTier(barn.tier, false);
     };
   }
   $('btnLeaveBarn').onclick = closeBarnFindModal;
@@ -4782,7 +4902,7 @@ function updateOpenWorldAndChallenge(dt) {
   } else if (!activeRace && !activeChallenge) {
     // Carrying a scavenged part -> deliver it back to THAT exact Barn
     if (carryingPart) {
-      const targetBarn = BARN_FINDS.find(b => b.id === carryingPart.barnId);
+      const targetBarn = getBarnById(carryingPart.barnId);
       if (targetBarn && Math.hypot(player.x - targetBarn.x, player.z - targetBarn.z) < 23) {
         const prog = getBarnProg(targetBarn.id);
         prog.started = true;
@@ -4804,9 +4924,8 @@ function updateOpenWorldAndChallenge(dt) {
         }
       }
     } else {
-      // Scavenge uncollected part crates for started / tracked barns
-      for (const bn of BARN_FINDS) {
-        if (save.barnsFound && save.barnsFound[bn.id]) continue;
+      // Scavenge uncollected part crates for unlocked, started / tracked barns
+      for (const bn of getActiveBarns()) {
         const prog = getBarnProg(bn.id);
         if (!prog.started && activeBarnProject !== bn.id) continue;
         let picked = false;
@@ -5875,12 +5994,12 @@ function openRaceMenu(tierOpt = null) {
 
 function renderRaceMenu() {
   const tabsEl = $('raceTierTabs');
-  const barnCount = Object.keys(save.barnsFound || {}).length;
+  const rescuedCount = save.barnsRescued || 0;
   const tierLabels = [
     { t: 1, lbl: 'T1 港區' }, { t: 2, lbl: 'T2 工業區' }, { t: 3, lbl: 'T3 山道' },
     { t: 4, lbl: 'T4 市中心' }, { t: 5, lbl: 'T5 灣岸' }, { t: 6, lbl: '⚔️ 最終決戰' },
     { t: 'challenges', lbl: '🔥 特色挑戰' },
-    { t: 'barns', lbl: `🏚️ 穀倉尋寶 (${barnCount}/5)` }
+    { t: 'barns', lbl: `🏚️ 穀倉尋寶 (${rescuedCount}台)` }
   ];
   tabsEl.innerHTML = tierLabels.map(item => {
     const on = raceMenuTier === item.t;
@@ -5941,43 +6060,61 @@ function renderRaceMenu() {
   }
 
   if (raceMenuTier === 'barns') {
+    const unlockedTier = getUnlockedTier();
+    const bpCount = Object.keys(save.blueprints || {}).length;
+    const allSlots = getAllBarnSlots();
     list.innerHTML = `
       <div class="bg-amber-950/45 border border-amber-400/50 rounded-xl p-3 text-xs text-amber-100 space-y-1">
-        <div class="font-black text-amber-300">🏚️ 全城 5 座廢棄穀倉修復＆最高通緝護送（T1 ～ T5 特仕車！）</div>
-        <div class="text-[11px] text-slate-300">每座穀倉藏有一台生鏽廢棄車，須先開啟追蹤並至城內尋找 <strong>3 件關鍵零件</strong>，每次拾取後<strong>運回該座穀倉安裝</strong>！3/3 修復完工後發動引擎，將立刻觸發 <strong class="text-rose-300">HEAT LV.5 最高通緝（禁止按鍵回車庫）</strong>，必須親自將車開回任一綠色安全屋才能正式入庫！</div>
+        <div class="font-black text-amber-300">🏚️ 動態廢棄穀倉修復＆最高通緝護送（已解鎖至 T${unlockedTier} · 累計護送 ${rescuedCount} 台）</div>
+        <div class="text-[11px] text-slate-300">每擊敗 1 名頭目取得藍圖解鎖下一階穀倉與漫遊車手！收集 <strong>3 件零件運回該穀倉</strong>修復完工後，須突破 <strong class="text-rose-300">HEAT LV.5（禁止按鍵回車庫）</strong>親自開回安全屋！每次護送完成或點擊 <strong>🔄 刷新車輛與位置</strong>，都會在<strong>全城 14 處不同地點</strong>隨機刷新全新廢棄車！</div>
       </div>
-      ${BARN_FINDS.map(bn => {
-        const found = !!(save.barnsFound && save.barnsFound[bn.id]);
+      ${allSlots.map(bn => {
+        const locked = bn.tier > unlockedTier;
+        const sp = CAR_MAP[bn.carId];
+        if (locked) {
+          const reqBp = bn.tier - 1;
+          return `
+            <div class="rounded-xl p-3.5 bg-slate-950/75 border border-slate-800 opacity-75 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-black px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">T${bn.tier} 穀倉</span>
+                  <span class="text-sm font-black text-slate-400">🔒 尚未偵測到高階穀倉訊號</span>
+                </div>
+                <div class="text-xs text-slate-400">須先擊敗 T${reqBp} 勢力頭目並取得 <strong>${reqBp} 張幽靈藍圖</strong>（目前 ${bpCount}/${reqBp}）才會開放 T${bn.tier} 廢棄穀倉尋寶！</div>
+              </div>
+              <span class="text-[11px] font-bold text-slate-500 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800 shrink-0">🔒 藍圖 ${bpCount}/${reqBp}</span>
+            </div>
+          `;
+        }
         const prog = getBarnProg(bn.id);
         const done = getBarnPartsDone(bn.id);
         const tracking = activeBarnProject === bn.id;
-        const sp = CAR_MAP[bn.carId];
-        const statusCls = found
-          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
-          : (done >= 3
-            ? 'bg-rose-500/25 text-rose-200 border border-rose-400/60'
-            : (prog.started ? 'bg-orange-500/20 text-orange-300 border border-orange-400/50' : 'bg-amber-500/20 text-amber-300 border border-amber-400/40'));
-        const statusTxt = found
-          ? `✓ 已護送入庫：${sp.name}`
-          : (done >= 3
-            ? '🔥 3/3 修復完工・待 Heat Lv.5 突圍！'
-            : (prog.started ? `🔧 尋件修復中（${done}/3）` : '🔍 尚未發掘（0/3）'));
-        const partsMini = found ? '' : `<div class="flex flex-wrap gap-1 pt-0.5">${bn.parts.map((pt, i) => `<span class="text-[10px] px-1.5 py-0.5 rounded ${prog.parts[i] ? 'bg-emerald-950/70 text-emerald-300 border border-emerald-500/40 line-through' : 'bg-slate-950/80 text-slate-300 border border-slate-700'}">${prog.parts[i] ? '✓' : '○'} ${pt.name}</span>`).join('')}</div>`;
+        const statusCls = done >= 3
+          ? 'bg-rose-500/25 text-rose-200 border border-rose-400/60'
+          : (prog.started ? 'bg-orange-500/20 text-orange-300 border border-orange-400/50' : 'bg-amber-500/20 text-amber-300 border border-amber-400/40');
+        const statusTxt = done >= 3
+          ? '🔥 3/3 修復完工・待 Heat Lv.5 突圍！'
+          : (prog.started ? `🔧 尋件修復中（${done}/3）` : '🔍 待發掘（0/3）');
+        const partsMini = `<div class="flex flex-wrap gap-1 pt-0.5">${bn.parts.map((pt, i) => `<span class="text-[10px] px-1.5 py-0.5 rounded ${prog.parts[i] ? 'bg-emerald-950/70 text-emerald-300 border border-emerald-500/40 line-through' : 'bg-slate-950/80 text-slate-300 border border-slate-700'}">${prog.parts[i] ? '✓' : '○'} ${pt.name}</span>`).join('')}</div>`;
         return `
-          <div class="rounded-xl p-3.5 bg-slate-900/85 border ${found ? 'border-emerald-500/60' : (tracking ? 'border-orange-400/80' : 'border-amber-400/45')} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="rounded-xl p-3.5 bg-slate-900/85 border ${tracking ? 'border-orange-400/80' : 'border-amber-400/45'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-[11px] font-black px-1.5 py-0.5 rounded bg-amber-400 text-slate-950">T${bn.tier} 穀倉</span>
                 <span class="text-sm font-black text-white">${bn.name}</span>
+                <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">🚗 ${sp.name}</span>
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${statusCls}">${statusTxt}</span>
               </div>
-              <div class="text-xs text-slate-300">${found ? `已突破最高通緝入庫：<strong>${sp.name}</strong>（預調校 LV.${bn.tuneLv} 特仕版）` : `📍 ${bn.clue}`}</div>
+              <div class="text-xs text-slate-300">📍 ${bn.clue}</div>
               ${partsMini}
               <div class="text-[11px] text-emerald-300 font-bold">🎁 免費修復・全性能 LV.${bn.tuneLv} 特仕版 · 安全屋護送獎金 +${fmtCash(bn.bonusCash)}</div>
             </div>
             <div class="flex flex-col items-end gap-1.5 shrink-0">
               <div class="text-[11px] font-mono text-amber-300 bg-slate-950/80 px-2.5 py-1 rounded-lg border border-slate-800">${bn.district}</div>
-              ${!found ? `<button data-track-barn="${bn.id}" class="btn-track-barn btn-press px-3 py-1.5 rounded-lg text-[11px] font-black cursor-pointer ${tracking ? 'bg-orange-400 text-slate-950' : 'bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-amber-300 border border-amber-400/50'}">${tracking ? '🧭 追蹤導航中' : (done >= 3 ? '🧭 導航回穀倉突圍' : '🔧 追蹤尋件修復')}</button>` : ''}
+              <div class="flex flex-wrap justify-end gap-1.5">
+                <button data-track-barn="${bn.id}" class="btn-track-barn btn-press px-2.5 py-1.5 rounded-lg text-[11px] font-black cursor-pointer ${tracking ? 'bg-orange-400 text-slate-950' : 'bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-amber-300 border border-amber-400/50'}">${tracking ? '🧭 追蹤導航中' : (done >= 3 ? '🧭 導航回穀倉突圍' : '🔧 追蹤尋件')}</button>
+                <button data-refresh-barn="${bn.tier}" class="btn-refresh-barn btn-press px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer bg-cyan-950/80 hover:bg-cyan-400 hover:text-slate-950 text-cyan-300 border border-cyan-400/50">🔄 刷新車輛與位置</button>
+              </div>
             </div>
           </div>
         `;
@@ -5985,7 +6122,7 @@ function renderRaceMenu() {
     `;
     list.querySelectorAll('.btn-track-barn').forEach(btn => {
       btn.onclick = () => {
-        const bn = BARN_FINDS.find(b => b.id === btn.dataset.trackBarn);
+        const bn = getBarnById(btn.dataset.trackBarn);
         if (!bn) return;
         const prog = getBarnProg(bn.id);
         prog.started = true;
@@ -5999,6 +6136,15 @@ function renderRaceMenu() {
         toast(done >= 3
           ? `🧭 已導航回【${bn.name}】！開到門口按 F 發動引擎突破 Heat Lv.5！`
           : `🔧 已鎖定追蹤【${bn.name}】（${done}/3）！跟著橘色箭頭與光柱找零件運回穀倉！`, 'amber');
+      };
+    });
+    list.querySelectorAll('.btn-refresh-barn').forEach(btn => {
+      btn.onclick = () => {
+        const tier = parseInt(btn.dataset.refreshBarn, 10);
+        const done = getBarnPartsDone('barn_t' + tier);
+        if (done > 0 && !confirm(`T${tier} 穀倉目前已有 ${done}/3 修復進度，確定要刷新為新車輛與全新地點嗎？（將重置該階進度）`)) return;
+        refreshBarnTier(tier, false);
+        renderRaceMenu();
       };
     });
     return;
@@ -7157,7 +7303,7 @@ function updateHud() {
 
   const chalCard = $('challengeCard');
   const abortBtn = $('btnAbortChal');
-  const trackedBarn = activeBarnProject ? BARN_FINDS.find(b => b.id === activeBarnProject && !(save.barnsFound && save.barnsFound[b.id])) : null;
+  const trackedBarn = activeBarnProject ? getBarnById(activeBarnProject) : null;
   if (activeChallenge) {
     chalCard.classList.remove('hidden');
     abortBtn.classList.remove('hidden');
@@ -7196,7 +7342,7 @@ function updateHud() {
   } else if (!activeRace && carryingPart) {
     chalCard.classList.remove('hidden');
     abortBtn.classList.add('hidden');
-    const targetBn = BARN_FINDS.find(b => b.id === carryingPart.barnId);
+    const targetBn = getBarnById(carryingPart.barnId);
     const dBn = targetBn ? Math.round(Math.hypot(player.x - targetBn.x, player.z - targetBn.z)) : 0;
     const done = targetBn ? getBarnPartsDone(targetBn.id) : 0;
     $('chalName').textContent = `📦 運回零件 → ${targetBn ? targetBn.name : ''}`;
@@ -7249,8 +7395,7 @@ function updateHud() {
   if (nearSh && freeRoam) $('safeHousePrompt').textContent = `🏠 ${nearSh.name}：點擊或按 G 進入車庫${chase.heat > 0 ? '並消星' : ''}`;
 
   let closestBarn = null, closestBarnDist = 1e9;
-  for (const bn of BARN_FINDS) {
-    if (save.barnsFound && save.barnsFound[bn.id]) continue;
+  for (const bn of getActiveBarns()) {
     const d = Math.hypot(player.x - bn.x, player.z - bn.z);
     if (d < closestBarnDist) { closestBarnDist = d; closestBarn = bn; }
   }
@@ -7306,8 +7451,7 @@ function drawMinimap() {
     miniCtx.beginPath(); miniCtx.moveTo(hx1, hy1); miniCtx.lineTo(hx2, hy2); miniCtx.stroke();
   }
 
-  for (const bn of BARN_FINDS) {
-    if (save.barnsFound && save.barnsFound[bn.id]) continue;
+  for (const bn of getActiveBarns()) {
     const prog = getBarnProg(bn.id);
     const isTargetBarn = (carryingPart && carryingPart.barnId === bn.id) || activeBarnProject === bn.id;
     const [mx, my] = toMap(bn.x, bn.z);
@@ -7762,21 +7906,20 @@ function render3DScene(env) {
     renderer.drawMesh(staticMeshes.safeHouse, m);
   }
 
-  for (const bn of BARN_FINDS) {
-    const found = !!(save.barnsFound && save.barnsFound[bn.id]);
+  for (const bn of getActiveBarns()) {
     const prog = getBarnProg(bn.id);
     const done = getBarnPartsDone(bn.id);
     const isBeingDriven = barnExtraction && barnExtraction.barn.id === bn.id;
     if (Math.hypot(bn.x - player.x, bn.z - player.z) <= 460) {
       Mat4.fromTransform(m, bn.x, 0, bn.z, bn.yaw, 0, 0, 1, 1, 1);
-      renderer.drawMesh(staticMeshes.barn, m, found ? [0.6, 0.65, 0.7] : [1, 1, 1]);
-      if (!found && !isBeingDriven) {
+      renderer.drawMesh(staticMeshes.barn, m, [1, 1, 1]);
+      if (!isBeingDriven) {
         const sp = CAR_MAP[bn.carId];
         Mat4.fromTransform(m, bn.x + Math.sin(bn.yaw) * 1.4, 0.08, bn.z + Math.cos(bn.yaw) * 1.4, bn.yaw, 0, 0, 1, 1, 1);
         renderer.drawMesh(getCarMeshCached(sp, bn.custom, false), m, done >= 3 ? [1, 1, 1] : [0.48, 0.36, 0.28]);
       }
     }
-    if (!found && !barnExtraction && !carryingPart && (prog.started || activeBarnProject === bn.id)) {
+    if (!barnExtraction && !carryingPart && (prog.started || activeBarnProject === bn.id)) {
       for (let i = 0; i < bn.parts.length; i++) {
         if (prog.parts[i]) continue;
         const pt = bn.parts[i];
@@ -7819,10 +7962,10 @@ function render3DScene(env) {
       navTarget = nearInfo.sh;
       navCol = [0.22, 1.0, 0.58];
     } else if (carryingPart) {
-      navTarget = BARN_FINDS.find(b => b.id === carryingPart.barnId);
+      navTarget = getBarnById(carryingPart.barnId);
       navCol = [1.0, 0.82, 0.20];
-    } else if (activeBarnProject && !(save.barnsFound && save.barnsFound[activeBarnProject])) {
-      const bn = BARN_FINDS.find(b => b.id === activeBarnProject);
+    } else if (activeBarnProject) {
+      const bn = getBarnById(activeBarnProject);
       if (bn) {
         const prog = getBarnProg(bn.id);
         const done = getBarnPartsDone(bn.id);
@@ -7983,7 +8126,7 @@ function bindEvents() {
       if (e.code === 'KeyC') { state.camView = (state.camView + 1) % 3; toast(['🎥 追蹤視角', '🎥 廣角遠距', '🎥 車頭第一人稱'][state.camView]); }
       if (e.code === 'KeyE' && storyQueue.length > 0 && !barnExtraction) openStoryChapter(storyQueue.shift());
       if (e.code === 'KeyF' && !activeRace && !activeChallenge && !barnExtraction) {
-        const bn = BARN_FINDS.find(b => !(save.barnsFound && save.barnsFound[b.id]) && Math.hypot(player.x - b.x, player.z - b.z) < 24);
+        const bn = getActiveBarns().find(b => Math.hypot(player.x - b.x, player.z - b.z) < 24);
         if (bn) { openBarnFind(bn); return; }
         const rm = roamingRacers.find(r => Math.hypot(player.x - r.x, player.z - r.z) < 38);
         if (rm) { startImpromptuDuel(rm); return; }
@@ -8174,6 +8317,7 @@ function bindEvents() {
       carryingPart = null;
       activeBarnProject = null;
       restoreActiveBarnProjectFromSave();
+      ensureTrafficAndRoamers(true);
       saveNow();
       syncPlayerStats(true);
       updateTitleUI();
@@ -8190,7 +8334,7 @@ function bindEvents() {
   $('btnAbortChal').onclick = () => finishChallenge(false, '（已手動放棄挑戰）');
   $('barnPrompt').onclick = () => {
     if (barnExtraction) return;
-    const bn = BARN_FINDS.find(b => !(save.barnsFound && save.barnsFound[b.id]) && Math.hypot(player.x - b.x, player.z - b.z) < 24);
+    const bn = getActiveBarns().find(b => Math.hypot(player.x - b.x, player.z - b.z) < 24);
     if (bn) openBarnFind(bn);
   };
   $('duelPrompt').onclick = () => {
@@ -8206,6 +8350,8 @@ function bindEvents() {
     barnExtraction = null;
     carryingPart = null;
     activeBarnProject = null;
+    ensureBarnSlots();
+    ensureTrafficAndRoamers(true);
     saveNow();
     syncPlayerStats(true);
     updateTitleUI();
@@ -8218,7 +8364,7 @@ SaveStore.readIdb().then(raw => {
   try {
     const parsed = sanitizeSave(JSON.parse(raw));
     if (parsed && (!hasLoadedSave || (parsed.savedAt || 0) > (save.savedAt || 0))) {
-      save = parsed; hasLoadedSave = true; restoreActiveBarnProjectFromSave(); syncPlayerStats(true); updateTitleUI();
+      save = parsed; hasLoadedSave = true; restoreActiveBarnProjectFromSave(); ensureTrafficAndRoamers(true); syncPlayerStats(true); updateTitleUI();
     }
   } catch (e) {}
 });
