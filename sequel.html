@@ -4705,7 +4705,7 @@ function openBarnFind(barn) {
     $('bfDesc').innerHTML = `
       <p>你在【${barn.district}】的穀倉裡發現一台鏽跡斑斑、缺件報廢的 <strong class="text-amber-300">T${sp.tier} ${sp.name}</strong>！必須在城內找齊下方 <strong>3 件關鍵零件</strong>，每次拾取後<strong>親自運回這座穀倉安裝</strong>才能啟動它。</p>
       <div class="grid grid-cols-1 gap-1.5 mt-2">${partListHtml}</div>
-      <p class="text-[11px] text-slate-300 mt-1.5">💡 追蹤後，小地圖會標出橘色零件箱位置、車頂會顯示 3D 導航箭頭；若想找別台 T${barn.tier} 車，也可刷新穀倉至全新地點！</p>
+      <p class="text-[11px] text-slate-300 mt-1.5">💡 追蹤後，小地圖與街道上會出現橘色零件箱光柱標記；若想找別台 T${barn.tier} 車，也可刷新穀倉至全新地點！</p>
     `;
   }
 
@@ -4721,7 +4721,7 @@ function openBarnFind(barn) {
     const isTracking = activeBarnProject === barn.id && prog.started;
     acts.innerHTML = `
       <button id="btnTrackBarnParts" class="btn-press flex-1 py-3 rounded-xl font-black text-xs sm:text-sm cursor-pointer bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 shadow-lg">
-        ${isTracking ? '🧭 持續追蹤此穀倉零件（返回街道尋找）' : '🔧 啟動尋件修復！（地圖與箭頭標記 3 件零件）'}
+        ${isTracking ? '🧭 持續追蹤此穀倉零件（返回街道尋找）' : '🔧 啟動尋件修復！（地圖標記 3 件零件位置）'}
       </button>
       <button id="btnRerollBarnHere" class="btn-press px-3 py-3 rounded-xl bg-cyan-900/80 hover:bg-cyan-700 text-cyan-200 border border-cyan-400/50 font-bold text-xs cursor-pointer">🔄 刷新車輛與地點</button>
       <button id="btnLeaveBarn" class="btn-press px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer">先離開</button>
@@ -4739,7 +4739,7 @@ function openBarnFind(barn) {
       activeBarnProject = barn.id;
       saveNow();
       closeBarnFindModal();
-      toast(`🔧 已啟動【${barn.name}】尋件修復（${done}/3）！請依橘色光柱與頭頂箭頭尋找零件並運回本穀倉！`, 'amber');
+      toast(`🔧 已啟動【${barn.name}】尋件修復（${done}/3）！請依小地圖與街道橘色光柱尋找零件並運回本穀倉！`, 'amber');
     };
     $('btnRerollBarnHere').onclick = () => {
       closeBarnFindModal();
@@ -6134,8 +6134,8 @@ function renderRaceMenu() {
         applyTouchVisibility();
         const done = getBarnPartsDone(bn.id);
         toast(done >= 3
-          ? `🧭 已導航回【${bn.name}】！開到門口按 F 發動引擎突破 Heat Lv.5！`
-          : `🔧 已鎖定追蹤【${bn.name}】（${done}/3）！跟著橘色箭頭與光柱找零件運回穀倉！`, 'amber');
+          ? `🧭 已鎖定【${bn.name}】！開到門口按 F 發動引擎突破 Heat Lv.5！`
+          : `🔧 已鎖定追蹤【${bn.name}】（${done}/3）！請依小地圖與街道橘色光柱找零件運回穀倉！`, 'amber');
       };
     });
     list.querySelectorAll('.btn-refresh-barn').forEach(btn => {
@@ -7338,7 +7338,7 @@ function updateHud() {
     $('chalMetric').textContent = `最近安全屋：${nearInfo.sh.name}`;
     $('chalTarget').textContent = '🔒 禁止按鍵回車庫';
     $('chalBar').style.width = `${clamp((1 - nearInfo.dist / 900) * 100, 8, 100)}%`;
-    $('chalHint').textContent = '跟著頭頂綠箭頭，親自開進任一綠色安全屋即刻入庫！';
+    $('chalHint').textContent = '依小地圖綠色安全屋標記，親自開進去即可正式入庫！';
   } else if (!activeRace && carryingPart) {
     chalCard.classList.remove('hidden');
     abortBtn.classList.add('hidden');
@@ -7350,7 +7350,7 @@ function updateHud() {
     $('chalMetric').textContent = `載運中：${carryingPart.name}`;
     $('chalTarget').textContent = `修復 ${done}/3`;
     $('chalBar').style.width = `${((done + 0.5) / 3) * 100}%`;
-    $('chalHint').textContent = '跟著頭頂金色箭頭開回該座穀倉自動安裝！';
+    $('chalHint').textContent = '依小地圖標記開回該座穀倉自動安裝！';
   } else if (!activeRace && trackedBarn) {
     chalCard.classList.remove('hidden');
     abortBtn.classList.add('hidden');
@@ -7377,7 +7377,7 @@ function updateHud() {
       $('chalMetric').textContent = bestPt ? `最近零件：${bestPt.name}` : '尋找零件';
       $('chalTarget').textContent = `進度 ${done}/3`;
       $('chalBar').style.width = `${(done / 3) * 100}%`;
-      $('chalHint').textContent = '依頭頂橘色箭頭與光柱拾取零件，運回穀倉安裝！';
+      $('chalHint').textContent = '依小地圖橘色標記與街道光柱拾取零件，運回穀倉安裝！';
     }
   } else {
     chalCard.classList.add('hidden');
@@ -7953,41 +7953,6 @@ function render3DScene(env) {
       const arrowYaw = Math.atan2(g[0] - player.x, g[1] - player.z);
       Mat4.fromTransform(m, player.x, player.y + 2.8 + Math.sin(state.time * 5) * 0.18, player.z, arrowYaw, 0, 0, 1, 1, 1);
       renderer.drawMesh(staticMeshes.arrow, m, [1.0, 0.85, 0.2]);
-    }
-  } else if (!activeRace && !activeChallenge) {
-    // 3D overhead directional arrow for Barn Extraction / Part Delivery / Part Scavenging
-    let navTarget = null, navCol = null;
-    if (barnExtraction) {
-      const nearInfo = getNearestSafeHouse(player.x, player.z);
-      navTarget = nearInfo.sh;
-      navCol = [0.22, 1.0, 0.58];
-    } else if (carryingPart) {
-      navTarget = getBarnById(carryingPart.barnId);
-      navCol = [1.0, 0.82, 0.20];
-    } else if (activeBarnProject) {
-      const bn = getBarnById(activeBarnProject);
-      if (bn) {
-        const prog = getBarnProg(bn.id);
-        const done = getBarnPartsDone(bn.id);
-        if (done >= 3) {
-          navTarget = bn;
-          navCol = [1.0, 0.85, 0.25];
-        } else {
-          let bestPt = null, bestD = 1e9;
-          for (let i = 0; i < bn.parts.length; i++) {
-            if (prog.parts[i]) continue;
-            const d = Math.hypot(player.x - bn.parts[i].x, player.z - bn.parts[i].z);
-            if (d < bestD) { bestD = d; bestPt = bn.parts[i]; }
-          }
-          navTarget = bestPt;
-          navCol = [1.0, 0.52, 0.16];
-        }
-      }
-    }
-    if (navTarget && navCol) {
-      const arrowYaw = Math.atan2(navTarget.x - player.x, navTarget.z - player.z);
-      Mat4.fromTransform(m, player.x, player.y + 2.8 + Math.sin(state.time * 5.5) * 0.18, player.z, arrowYaw, 0, 0, 1.05, 1.05, 1.05);
-      renderer.drawMesh(staticMeshes.arrow, m, navCol);
     }
   }
 
