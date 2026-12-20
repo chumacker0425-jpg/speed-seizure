@@ -3651,7 +3651,12 @@ const FM_STATIONS = [
     ]
   },
   {
-    id: 'st_947', freq: 947, label: '94.7 MHz', name: '特勤拖吊調度台（加密）', reqDeduction: 1,
+    id: 'st_947', freq: 947, label: '94.7 MHz', name: '特勤拖吊調度台（類比倒頻）', reqDeduction: 1,
+    sourceClue: '扣押場值班室簽收條手寫頻段',
+    decryptSteps: ['對齊拖吊行類比倒頻載波', '鎖定 94.7 MHz 清晰語音通道'],
+    scrambledLines: [
+      '「……吱吱喀啦……[語音倒頻雜訊]……04 號……轉運……船塢……（點下方 🔒 破譯 94.7 調校濾波器）」'
+    ],
     lines: [
       '「……調度中心呼叫 04 號裝甲拖車，今晚沒收的 12 台跑車不要進官方扣押場……」',
       '「重複：直接轉送港區東北廢棄船塢，夜班技師組已經在裡面等著裝黑盒子。」',
@@ -3659,7 +3664,12 @@ const FM_STATIONS = [
     ]
   },
   {
-    id: 'st_1013', freq: 1013, label: '101.3 MHz', name: '變電所與內部調度頻道', reqDeduction: 2,
+    id: 'st_1013', freq: 1013, label: '101.3 MHz', name: '變電所內部切換頻道（加密）', reqDeduction: 2,
+    sourceClue: '港區黑盒子雷射銘牌 RX-101.3',
+    decryptSteps: ['比對黑盒子雷射頻段銘牌', '濾除離峰變電所高壓干擾'],
+    scrambledLines: [
+      '「……嗡嗡脈衝……[電網加密遙測]……03:14……變電所……（點下方 🔒 破譯 101.3 解除干擾）」'
+    ],
     lines: [
       '「03:14 夜間離峰變電所切換完成，三百萬瓦備載電力已秘密轉供至全城測速線圈。」',
       '「第 7 天重複廣播帶播放正常，所有加裝無編號黑盒子的車輛同步率穩定上升。」',
@@ -3668,6 +3678,11 @@ const FM_STATIONS = [
   },
   {
     id: 'st_1069', freq: 1069, label: '106.9 MHz', name: 'SIGNAL ZERO（主載波）', reqDeduction: 3,
+    sourceClue: '山道 00 號黑盒子石英震盪器印記',
+    decryptSteps: ['比對 00 號石英震盪器基準', '同步 106.9 MHz 主載波相位'],
+    scrambledLines: [
+      '「……刺耳高頻耳鳴……[主載波相位鎖定中]……神諭……數據……（點下方 🔒 破譯 106.9 反相同步）」'
+    ],
     lines: [
       '「……滋滋……神諭交通署回報：全城極限神經數據採集進度 96%……」',
       '「SIGNAL-00 實驗測試車正於灣岸海角發射主載波，年輕特勤先鋒護衛中。」',
@@ -3679,9 +3694,9 @@ const FM_STATIONS = [
 const EVIDENCE_LIST = [
   {
     id: 'ev_1', num: '01', pair: 'ded_1', kind: 'photo', stage: 0,
-    title: '空無一車的官方扣押場照', short: '新聞說今晚沒收了 47 台車，但官方扣押場裡竟然連一台車都沒有！',
+    title: '空蕩扣押場與拖吊簽收條', short: '扣押場連一台沒收車都沒有！但值班室桌上遺留一張拖吊簽收條，手寫著備用調度頻道「94.7 MHz」！',
     x: 360, z: 360, district: '商業霓虹市中心',
-    qteTitle: '翻越扣押場圍牆偷拍！', qteSteps: ['撬開側門鐵鎖', '對準空蕩車位按下快門'],
+    qteTitle: '翻越扣押場圍牆偷拍空車位與簽收條！', qteSteps: ['撬開值班室側門鐵鎖', '拍下空蕩場地與 94.7 MHz 簽收條'],
     hint: '【第 1 夜】前往東南「官方扣押場」(X=360, Z=360) 38m 內按 P，完成潛入偷拍 QTE！'
   },
   {
@@ -3695,33 +3710,33 @@ const EVIDENCE_LIST = [
     id: 'ev_3', num: '03', pair: 'ded_2', kind: 'convoy', stage: 1, convoyId: 'convoy_seizure',
     title: '94.7 MHz 拖吊車隊加密調度單', short: '所有沒收車根本沒開進扣押場，而是被秘密轉運到港區東北廢棄船塢！',
     reqFreq: 947,
-    hint: '【第 3 夜】調至 94.7 MHz 追蹤「裝甲押運車隊」，關頭燈(L)保持 25–88m 尾隨下載並通過破譯 QTE！'
+    hint: '【第 3 夜】先破譯並調至 94.7 MHz，關頭燈(L)保持 25–88m 尾隨裝甲拖車收齊封包後按 P 破譯！'
   },
   {
     id: 'ev_4', num: '04', pair: 'ded_2', kind: 'photo', stage: 1,
-    title: '港區穀倉翻新與無編號黑盒子照', short: '阿凱的車就在穀倉裡！有人正重新烤漆，並往引擎室焊入一顆「無編號黑盒子」！',
+    title: '港區穀倉翻新與黑盒子銘牌照', short: '阿凱的車就在穀倉裡！有人正重新烤漆，並往引擎室焊入無編號黑盒子，外殼雷射印著「RX-101.3 MHz」！',
     x: 620, z: -720, district: '工業港區與貨櫃場', stealthReq: true,
-    qteTitle: '關燈潛入港區翻新穀倉偷拍！', qteSteps: ['貼牆避開手電筒光束', '特寫拍下無編號黑盒子'],
+    qteTitle: '關燈潛入港區翻新穀倉偷拍！', qteSteps: ['貼牆避開手電筒光束', '特寫拍下黑盒子與 RX-101.3 銘牌'],
     hint: '【第 3 夜】關頭燈(L)潛近港區東北船塢 (X=620, Z=-720) 38m 內按 P 完成潛拍 QTE！'
   },
   {
     id: 'ev_5', num: '05', pair: 'ded_3', kind: 'radio', stage: 2,
-    title: '03:14 離峰電網與七日重複廣播錄音', short: '89.4 MHz 已連播七天同一捲預錄帶，並在 03:14 離峰變電切換時注入刺激油門衝動的次聲波！',
+    title: '03:14 離峰電網與七日重複廣播錄音', short: '對照 101.3 MHz 電網切換時序，89.4 MHz 已連播七天同一捲預錄帶，在 03:14 注入刺激油門的次聲波！',
     x: 360, z: -120, district: '商業霓虹市中心', reqFreq: 894,
     hint: '【第 7 夜】調至 89.4 MHz，開至東側變電中繼塔 (X=360, Z=-120) 附近完成 100% 波形錄音！'
   },
   {
     id: 'ev_6', num: '06', pair: 'ded_3', kind: 'photo', stage: 2,
-    title: '山道貨櫃場 00 號黑盒子實物拆解', short: '拆開黑盒子才發現它直接跨接在油門訊號線與車廂共振喇叭上，而且發貨方是「神諭交通署」！',
+    title: '山道貨櫃場 00 號黑盒子實物拆解', short: '拆開黑盒子發現它跨接在油門線與喇叭上，發貨方是「神諭交通署」，石英震盪器印著主頻「106.9 MHz」！',
     x: -620, z: -720, district: '山道彎區', ambush: true,
-    qteTitle: '火速撬開山道機密貨櫃拆解黑盒子！', qteSteps: ['剪斷貨櫃警報線', '拆下 00 號核心板拍下編號'],
+    qteTitle: '火速撬開山道機密貨櫃拆解黑盒子！', qteSteps: ['剪斷貨櫃警報線', '拆下核心板拍下 106.9 MHz 震盪器'],
     hint: '【第 7 夜】前往山道密林秘密貨櫃倉 (X=-620, Z=-720) 按 P 拆解取證（小心伏擊！）'
   },
   {
     id: 'ev_7', num: '07', pair: 'ded_4', kind: 'convoy', stage: 3, convoyId: 'convoy_ace',
     title: '年輕王牌護衛車隊黑盒子密電', short: '神諭交通署同時掌控特勤局與地下車商，利用「沒收恐懼」逼車手飆出 350 km/h 採集極限神經數據！',
     reqFreq: 1069,
-    hint: '【第 14 夜】調至 106.9 MHz 追蹤「年輕王牌護衛車」，關頭燈(L)尾隨下載並完成破譯 QTE！'
+    hint: '【第 14 夜】先破譯並調至 106.9 MHz，關頭燈(L)尾隨年輕王牌護衛車收齊封包後按 P 破譯！'
   },
   {
     id: 'ev_8', num: '08', pair: 'ded_4', kind: 'photo', stage: 3,
@@ -3736,39 +3751,39 @@ const EV_MAP = Object.fromEntries(EVIDENCE_LIST.map(e => [e.id, e]));
 const DEDUCTIONS = [
   {
     id: 'ded_1', num: 1, pair: ['ev_1', 'ev_2'],
-    title: '第 1 夜推論：扣押場是空的，測速門沒有鏡頭',
-    unlocksText: '推進至【第 3 夜】· 解鎖 94.7 MHz 拖吊頻道 ＋ Ryujin MK4 ＋ $15,000',
+    title: '第 1 夜推論：扣押場是空的，簽收條指向 94.7 MHz',
+    unlocksText: '推進至【第 3 夜】· 發現 94.7 MHz 倒頻訊號（需在調頻器破譯）＋ Ryujin MK4 ＋ $15,000',
     rewardCash: 15000, unlockCar: 'ryujin_mk4',
-    summary: '官方宣稱沒收的 47 台車憑空消失，而害阿凱失控狂飆的測速門裡根本不是相機而是通電線圈——這絕對不是單純的執法！',
+    summary: '官方扣押場空無一車、測速門裡只有高壓線圈——而值班室簽收條手寫的「94.7 MHz」正好是民間道路救援頻段改裝的類比倒頻台！',
     storyLines: [
-      { sp: '大夜班技師（你）', txt: '新聞播報今晚沒收了 47 台車，可官方扣押場連個輪胎印都沒有。那阿凱的車被拖去哪了？' },
-      { sp: '大夜班技師（你）', txt: '更怪的是阿凱出事路段的測速門——我拆開外殼，裡面根本沒有鏡頭，只有一組冒著熱氣的高壓線圈。' },
-      { sp: '第 3 夜・03:14 AM', txt: '兩天後，我用修車廠的舊零件焊出一台掃描器，切進了特勤拖吊隊的加密頻道 94.7 MHz。今晚我要親自跟著拖車，看他們把車藏去哪！' }
+      { sp: '大夜班技師（你）', txt: '新聞播報今晚沒收了 47 台車，可官方扣押場連個輪胎印都沒有；阿凱出事路段的測速門裡更沒有鏡頭，只有一組通電線圈。' },
+      { sp: '大夜班技師（你）', txt: '好在我在值班室鐵桌上拍到一張拖吊隊忘記帶走的簽收條，上面手寫著備用頻道「94.7 MHz」——那本來就是民間道路救援常用的頻段，他們只加了一層簡單的類比倒頻！' },
+      { sp: '第 3 夜・03:14 AM', txt: '兩天後，我把修車廠的舊對講機接上車載收音機。今晚先在右上角調頻器點擊「🔒 破譯 94.7」調齊倒頻濾波，再跟著裝甲拖車看他們把車藏去哪！' }
     ]
   },
   {
     id: 'ded_2', num: 2, pair: ['ev_3', 'ev_4'],
-    title: '第 3 夜推論：沒收車被裝上「黑盒子」投回街頭',
-    unlocksText: '推進至【第 7 夜】（⚠️ 黑盒子異常覺醒！）· 解鎖 101.3 MHz ＋ Stuttgart RS ＋ $25,000',
+    title: '第 3 夜推論：沒收車被裝上「RX-101.3」黑盒子投回街頭',
+    unlocksText: '推進至【第 7 夜】（⚠️ 黑盒子異常覺醒！）· 發現 101.3 MHz（需破譯）＋ Stuttgart RS ＋ $25,000',
     rewardCash: 25000, unlockCar: 'stuttgart_rs',
-    summary: '被沒收的超跑根本沒報廢，而是被送進港區廢棄穀倉重新烤漆、焊入一顆「無編號黑盒子」再低價流回街頭。就在第 7 夜輪休的凌晨 03:14，你莫名驚醒……',
+    summary: '被沒收的車在港區船塢被改色並焊入標著「RX-101.3 MHz」的黑盒子再放回街頭。第 7 夜輪休的凌晨 03:14，你莫名驚醒，撬開自己的引擎蓋……',
     storyLines: [
-      { sp: '大夜班技師（你）', txt: '我在港區船塢看到阿凱的車了。他們不是在拆車賣錢——而是把它噴成別的顏色、在引擎室焊進一顆無編號的黑色鐵盒，然後準備再放回郊區穀倉與黑市。' },
+      { sp: '大夜班技師（你）', txt: '我在港區船塢看到阿凱的車了。他們不是在拆車賣錢——而是把它重新烤漆、在引擎室焊進一顆雷射標著「RX-101.3 MHz」的無編號黑盒子，準備投回郊區穀倉與黑市。' },
       { sp: '第 7 夜・輪休凌晨 03:14 AM', txt: '今晚明明排休沒值班，我卻在 03:14 分準時驚醒，心跳狂飆、雙手莫名發抖地想抓方向盤……等等，為什麼偏偏是 03:14？' },
-      { sp: '大夜班技師（你）', txt: '我衝進車庫撬開自己這台車的引擎蓋——整個人瞬間涼到腳底。那顆無編號黑盒子……不知道什麼時候早就焊在我的車裡了！' },
-      { sp: '系統警告', txt: '⚠️【心理異常覺醒】從第 7 夜起，靠近變電中繼站或強頻率時，你車裡的黑盒子將開始拉扯油門！務必隨時準備按住 X 或完成 QTE 奪回控制權！' }
+      { sp: '大夜班技師（你）', txt: '我衝進車庫撬開自己這台車的引擎蓋——整個人瞬間涼到腳底。那顆印著「RX-101.3 MHz」的黑盒子……不知道什麼時候早就焊在我的車裡了！' },
+      { sp: '系統警告', txt: '⚠️【黑盒子覺醒】我拿示波器鎖定了銘牌上的 101.3 MHz 雜訊（可在調頻器點擊破譯）！從第 7 夜起，靠近變電中繼站或強頻率時，車裡的黑盒子會開始拉扯油門！' }
     ]
   },
   {
     id: 'ded_3', num: 3, pair: ['ev_5', 'ev_6'],
-    title: '第 7 夜推論：03:14 離峰電網與強制加速真相',
-    unlocksText: '推進至【第 14 夜】· 解鎖 106.9 MHz 主載波 ＋ Apex 720 ＋ $40,000',
+    title: '第 7 夜推論：03:14 離峰電網與 106.9 MHz 主載波',
+    unlocksText: '推進至【第 14 夜】· 發現 106.9 MHz 主載波（需破譯）＋ Apex 720 ＋ $40,000',
     rewardCash: 40000, unlockCar: 'apex_720',
-    summary: '03:14 正是全城切換至夜間離峰變電所的時段！神諭交通署趁機把上百萬瓦電力轉供測速線圈與重複七天的 89.4 MHz 廣播，透過黑盒子逼車手生理上無法鬆開油門！',
+    summary: '03:14 正是夜間離峰變電所切換時段！神諭交通署偷接百萬瓦電力進測速線圈與 89.4 MHz 預錄帶，而拆解出的 00 號黑盒子石英震盪器印著最終主頻「106.9 MHz」！',
     storyLines: [
-      { sp: '大夜班技師（你）', txt: '難怪一切都在凌晨 03:14 發生……那正是全城切換到「夜間離峰變電所」的時間點！只有在這個空窗，他們才能偷接百萬瓦電力進測速線圈而不被電力局發現。' },
-      { sp: '大夜班技師（你）', txt: '89.4 MHz 交通台根本是重複播了七天的預錄帶，底層藏著觸發黑盒子的次聲波——難怪阿凱說他明明想踩煞車，身體卻像著魔一樣踩死油門！' },
-      { sp: '第 14 夜・03:14 AM', txt: '拆解出來的黑盒子銘牌寫著「神諭交通署」。他們同時付錢給特勤局與地下車商……到底想從這些拚命飆車的人身上得到什麼？頻率鎖定 106.9 MHz！' }
+      { sp: '大夜班技師（你）', txt: '難怪一切都在凌晨 03:14 發生……那正是全城切換到「夜間離峰變電所」的空窗！他們偷接百萬瓦電力進測速線圈，再靠連播七天的 89.4 MHz 預錄帶觸發黑盒子。' },
+      { sp: '大夜班技師（你）', txt: '拆開山道貨櫃搶來的 00 號黑盒子，電路板不只印著發貨方「神諭交通署」，核心石英震盪器上更清清楚楚刻著主載波頻率「106.9 MHz」！' },
+      { sp: '第 14 夜・03:14 AM', txt: '他們同時付錢給特勤局與地下車商，逼著整座城市在凌晨飆車到底圖什麼？先在調頻器點擊「🔒 破譯 106.9」同步主載波，今晚直接追查源頭！' }
     ]
   },
   {
@@ -3943,6 +3958,7 @@ function createInitialSave() {
     tech: { stealth: 0, shield: 0, antenna: 0, engine: 0 },
     evidence: {},
     deductions: {},
+    decryptedFreqs: { 894: true },
     endings: {},
     introSeen: false,
     savedAt: Date.now()
@@ -3958,6 +3974,7 @@ function sanitizeSave(p) {
   for (const k of ['stealth', 'shield', 'antenna', 'engine']) s.tech[k] = clamp(Math.round(+s.tech[k] || 0), 0, 4);
   s.evidence = (p.evidence && typeof p.evidence === 'object') ? p.evidence : {};
   s.deductions = (p.deductions && typeof p.deductions === 'object') ? p.deductions : {};
+  s.decryptedFreqs = Object.assign({ 894: true }, (p.decryptedFreqs && typeof p.decryptedFreqs === 'object') ? p.decryptedFreqs : {});
   s.endings = (p.endings && typeof p.endings === 'object') ? p.endings : {};
   s.introSeen = !!p.introSeen;
   return s;
@@ -4094,13 +4111,13 @@ const convoys = [
     id: 'convoy_seizure', evId: 'ev_3', reqDed: 1, reqFreq: 947, name: '裝甲沒收車押運隊',
     carId: 'titan_armored', custom: { paintHex: 0x0f172a, livery: 'none', spoiler: 'stock' }, isPolice: false,
     route: [[600, -600], [600, 600], [-360, 600], [-360, -600]],
-    wpIdx: 0, x: 600, z: -200, yaw: 0, speed: 24, progress: 0
+    wpIdx: 0, x: 600, z: -200, yaw: 0, speed: 24, progress: 0, readyToDecrypt: false
   },
   {
     id: 'convoy_ace', evId: 'ev_7', reqDed: 3, reqFreq: 1069, name: '年輕王牌護衛車',
     carId: 'chiron_x', custom: { paintHex: 0xcbd5e1, livery: 'stripes', spoiler: 'stock' }, isPolice: true,
     route: [[-840, -840], [840, -840], [840, 840], [-840, 840]],
-    wpIdx: 0, x: -840, z: 0, yaw: 0, speed: 34, progress: 0
+    wpIdx: 0, x: -840, z: 0, yaw: 0, speed: 34, progress: 0, readyToDecrypt: false
   }
 ];
 
@@ -4151,11 +4168,12 @@ function startQte(cfg) {
   activeQte = Object.assign({
     step: 0,
     totalSteps: (cfg.steps && cfg.steps.length) || (cfg.seqKeys && cfg.seqKeys.length) || 1,
-    timeLeft: cfg.timeLimit || 6.0,
-    maxTime: cfg.timeLimit || 6.0,
+    timeLeft: cfg.timeLimit || 6.5,
+    maxTime: cfg.timeLimit || 6.5,
+    graceLeft: 0.45,
     cursor: 0.12,
     dir: 1,
-    speed: cfg.speed || 1.15,
+    speed: cfg.speed || 1.12,
     zoneStart: 0.34,
     zoneW: clamp(0.24 + (save.tech.shield || 0) * 0.03, 0.24, 0.36),
     mashCount: 0,
@@ -4228,7 +4246,7 @@ function finishQte(passed) {
 }
 
 function handleQteTimingStrike() {
-  if (!activeQte || activeQte.mode !== 'timing') return;
+  if (!activeQte || activeQte.mode !== 'timing' || activeQte.graceLeft > 0.15) return;
   const q = activeQte;
   const hit = q.cursor >= q.zoneStart - 0.025 && q.cursor <= q.zoneStart + q.zoneW + 0.025;
   if (hit) {
@@ -4238,7 +4256,7 @@ function handleQteTimingStrike() {
       finishQte(true);
     } else {
       q.zoneStart = 0.18 + Math.random() * (0.64 - q.zoneW);
-      q.speed = Math.min(1.65, q.speed + 0.18);
+      q.speed = Math.min(1.65, q.speed + 0.16);
       q.timeLeft = q.maxTime;
       renderQteUI();
     }
@@ -4248,7 +4266,7 @@ function handleQteTimingStrike() {
 }
 
 function handleQteMashHit() {
-  if (!activeQte || activeQte.mode !== 'mash') return;
+  if (!activeQte || activeQte.mode !== 'mash' || activeQte.graceLeft > 0.15) return;
   activeQte.mashCount++;
   audio.beep(520 + activeQte.mashCount * 65, 0.07, 'square', 0.09);
   renderQteUI();
@@ -4256,7 +4274,7 @@ function handleQteMashHit() {
 }
 
 function handleQteSeqInput(letter) {
-  if (!activeQte || activeQte.mode !== 'sequence') return;
+  if (!activeQte || activeQte.mode !== 'sequence' || activeQte.graceLeft > 0.15) return;
   const q = activeQte;
   const expected = q.seqKeys[q.seqIdx];
   if (letter.toUpperCase() === expected) {
@@ -4273,6 +4291,10 @@ function handleQteSeqInput(letter) {
 function updateQte(dt) {
   if (!activeQte) return;
   const q = activeQte;
+  if (q.graceLeft > 0) {
+    q.graceLeft = Math.max(0, q.graceLeft - dt);
+    return;
+  }
   q.timeLeft -= dt;
   if (q.mode === 'timing') {
     q.cursor += q.dir * q.speed * dt;
@@ -4289,6 +4311,7 @@ function getDedCount() { return Object.keys(save.deductions || {}).length; }
 function getEvCount() { return Object.keys(save.evidence || {}).length; }
 function getCurrentNightInfo() { return NIGHT_META[clamp(getDedCount(), 0, NIGHT_META.length - 1)]; }
 function isBlackBoxAwakened() { return getDedCount() >= 2; } // Night 7+ only!
+function isFreqDecrypted(freq) { return freq === 894 || !!(save.decryptedFreqs && save.decryptedFreqs[freq]); }
 
 function getPlayerCarConfig() {
   const cfg = AGENT_CARS.find(c => c.id === save.carId) || AGENT_CARS[0];
@@ -4366,6 +4389,31 @@ function collectEvidence(evId, bonus = 0) {
   }
 }
 
+function startConvoyDecryptQte(cv) {
+  if (!cv || state.mode !== 'driving') return;
+  player.speed *= 0.25;
+  const pool = ['Q', 'E', 'F'];
+  const seqKeys = [pool[Math.floor(Math.random() * 3)], pool[Math.floor(Math.random() * 3)], pool[Math.floor(Math.random() * 3)]];
+  startQte({
+    mode: 'sequence',
+    badge: '📻 密電封包破譯 QTE',
+    title: `破譯【${cv.name}】防竊聽鎖！`,
+    desc: '依序按下顯示的 3 個按鍵（鍵盤 Q/E/F 或點擊按鈕）解開剛剛截取的加密封包！',
+    timeLimit: 7.5,
+    seqKeys,
+    seqChoices: pool,
+    onSuccess: () => {
+      cv.progress = 100;
+      cv.readyToDecrypt = false;
+      collectEvidence(cv.evId, 3000);
+    },
+    onFail: () => {
+      toast('⚠️ 密電破譯失手觸發反向追蹤！甩開敵車後可隨時按 P 重新破譯已截取封包！', 'rose');
+      triggerCleanersAlert('頻率破譯失敗觸發反向追蹤！', 2, cv.reqDed >= 3);
+    }
+  });
+}
+
 function attemptDashcamPhoto() {
   if (state.mode !== 'driving' || finalMission) return;
   const ded = getDedCount();
@@ -4396,6 +4444,11 @@ function attemptDashcamPhoto() {
       return;
     }
   }
+  const readyCv = convoys.find(cv => cv.reqDed <= ded && cv.readyToDecrypt && !save.evidence[cv.evId]);
+  if (readyCv) {
+    startConvoyDecryptQte(readyCv);
+    return;
+  }
   vfx.flashAlpha = 0.18;
   vfx.flashCol = '#ffffff';
   audio.beep(1180, 0.06, 'sine', 0.08);
@@ -4415,18 +4468,52 @@ function setRadioFreq(val) {
   renderRadioPresets();
 }
 
+function startFreqDecryptQte(st) {
+  if (!st || isFreqDecrypted(st.freq) || state.mode !== 'driving') return;
+  setRadioFreq(st.freq);
+  player.speed *= 0.2;
+  startQte({
+    mode: 'timing',
+    badge: `📻 類比調頻破譯 // ${st.label}`,
+    title: `破譯 ${st.label}（${st.name}）`,
+    steps: st.decryptSteps || ['對齊濾波頻寬', `鎖定 ${st.label} 清晰語音`],
+    desc: `根據線索「${st.sourceClue || '實地抄錄頻段'}」，游標進入綠區時按 Space 或點擊按鈕對齊載波！`,
+    timeLimit: 7.5,
+    speed: 0.92 + st.reqDeduction * 0.10,
+    onSuccess: () => {
+      save.decryptedFreqs[st.freq] = true;
+      saveNow();
+      setRadioFreq(st.freq);
+      toast(`📻 成功破譯 ${st.label}（${st.name}）！雜訊消散，通訊清晰鎖定！`, 'emerald');
+    },
+    onFail: () => {
+      toast(`📡 濾波未對齊，${st.label} 仍為倒頻雜訊——隨時可再點擊「🔒 破譯」重試！`, 'amber');
+    }
+  });
+}
+
 function renderRadioPresets() {
   const ded = getDedCount();
   const wrap = $('radioPresets');
   wrap.innerHTML = FM_STATIONS.filter(st => st.reqDeduction <= ded).map(st => {
+    const dec = isFreqDecrypted(st.freq);
     const on = Math.abs(state.radioFreq - st.freq) <= 2;
+    if (!dec) {
+      return `<button data-freq="${st.freq}" data-decrypt="1" class="btn-rfreq btn-press px-2 py-0.5 rounded text-[10px] font-mono font-black cursor-pointer bg-amber-400/95 hover:bg-amber-300 text-slate-950 border border-amber-200 animate-pulse">🔒 破譯 ${(st.freq / 10).toFixed(1)}</button>`;
+    }
     return `<button data-freq="${st.freq}" class="btn-rfreq btn-press px-1.5 py-0.5 rounded text-[10px] font-mono font-black cursor-pointer ${on ? 'bg-cyan-400 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-slate-700'}">${(st.freq / 10).toFixed(1)}</button>`;
   }).join('');
   wrap.querySelectorAll('.btn-rfreq').forEach(b => {
     b.onclick = () => {
       audio.init();
-      setRadioFreq(parseInt(b.dataset.freq, 10));
-      audio.beep(740, 0.07, 'sine', 0.08);
+      const freq = parseInt(b.dataset.freq, 10);
+      const stObj = FM_STATIONS.find(s => s.freq === freq);
+      if (b.dataset.decrypt === '1' && stObj && !isFreqDecrypted(freq)) {
+        startFreqDecryptQte(stObj);
+      } else {
+        setRadioFreq(freq);
+        audio.beep(740, 0.07, 'sine', 0.08);
+      }
     };
   });
 }
@@ -4970,42 +5057,38 @@ function updateDriving(dt) {
       const detectDist = (player.headlightsOn ? 78 : 20) * stealthDetectMul + (nitroHeld ? 35 : 0);
       if (d < detectDist && !alertState.active) {
         triggerCleanersAlert(`你被【${cv.name}】發現了！（${player.headlightsOn ? '未關車頭燈' : '靠得太近或開氮氣'}）`, 2 + Math.min(2, cv.reqDed), cv.reqDed >= 3);
+      } else if (cv.readyToDecrypt) {
+        if (d < 130) {
+          dlActive = true;
+          dlTitle = `✅ 【${cv.name}】密電封包已截取完畢！`;
+          dlPct = 100;
+          dlSub = '拉開安全距離後，點擊下方提示或按 P 自行啟動破譯 QTE！';
+        }
       } else if (d >= 20 && d <= 92 + (save.tech.antenna || 0) * 18 && !alertState.active) {
-        if (!player.headlightsOn && rInfo.st && rInfo.st.freq === cv.reqFreq && rInfo.sig > 0.55) {
+        const freqReady = isFreqDecrypted(cv.reqFreq);
+        if (!player.headlightsOn && freqReady && rInfo.st && rInfo.st.freq === cv.reqFreq && rInfo.sig > 0.55) {
           cv.progress = Math.min(100, cv.progress + 18 * dlSpeedMul * dt);
           dlActive = true;
           dlTitle = `📡 潛行擷取【${cv.name}】密電…`;
           dlPct = cv.progress;
-          dlSub = `距離 ${Math.round(d)}m · 保持熄燈並維持 22–90m！`;
+          dlSub = cv.progress >= 80
+            ? `距離 ${Math.round(d)}m · 封包即將收齊！（滿 100% 後將開放自行按 P 破譯）`
+            : `距離 ${Math.round(d)}m · 保持熄燈並維持 22–90m！`;
           tension = Math.max(tension, 0.72);
           if (cv.progress >= 100) {
-            cv.progress = 85;
-            const pool = ['Q', 'E', 'F'];
-            const seqKeys = [pool[Math.floor(Math.random() * 3)], pool[Math.floor(Math.random() * 3)], pool[Math.floor(Math.random() * 3)]];
-            startQte({
-              mode: 'sequence',
-              badge: '📻 加密頻率破譯 QTE',
-              title: `破譯【${cv.name}】防竊聽鎖！`,
-              desc: '依序按下顯示的 3 個按鍵（鍵盤 Q/E/F 或直接點擊按鈕）完成下載！',
-              timeLimit: 5.5,
-              seqKeys,
-              seqChoices: pool,
-              onSuccess: () => {
-                cv.progress = 100;
-                collectEvidence(cv.evId, 3000);
-              },
-              onFail: () => {
-                cv.progress = 55;
-                triggerCleanersAlert('頻率破譯失敗觸發反向追蹤！', 2, cv.reqDed >= 3);
-              }
-            });
-            return;
+            cv.readyToDecrypt = true;
+            audio.beep(920, 0.18, 'triangle', 0.12);
+            toast(`📦 已截取【${cv.name}】加密封包！隨時點擊下方提示或按 P 啟動破譯 QTE！`, 'emerald');
           }
         } else if (d < 95) {
           dlActive = true;
           dlTitle = `⚠️ 無法擷取【${cv.name}】`;
           dlPct = cv.progress;
-          dlSub = player.headlightsOn ? '請按 L 關閉車頭燈以免暴露！' : `請將收音機調至 ${(cv.reqFreq / 10).toFixed(1)} MHz 進行竊聽！`;
+          dlSub = player.headlightsOn
+            ? '請按 L 關閉車頭燈以免暴露！'
+            : (!freqReady
+              ? `請先點擊右上調頻器「🔒 破譯 ${(cv.reqFreq / 10).toFixed(1)}」解開倒頻雜訊！`
+              : `請將收音機調至 ${(cv.reqFreq / 10).toFixed(1)} MHz 進行竊聽！`);
         }
       }
     }
@@ -5172,8 +5255,13 @@ function updateHud() {
   }
 
   const nextPendingEv = EVIDENCE_LIST.find(e => e.stage <= ded && !save.evidence[e.id]);
+  const readyConvoy = !finalMission ? convoys.find(cv => cv.reqDed <= ded && cv.readyToDecrypt && !save.evidence[cv.evId]) : null;
   if (finalMission) {
     $('hudObjective').textContent = '⚡ 第 30 夜最終突襲：衝過中繼站直搗市中心 (0,0) 中央訊號塔！';
+  } else if (readyConvoy) {
+    $('hudObjective').textContent = `📦 【${readyConvoy.name}】密電封包已收齊！駛離危險後按 P 或點擊下方提示進行破譯！`;
+  } else if (nextPendingEv && nextPendingEv.reqFreq && !isFreqDecrypted(nextPendingEv.reqFreq)) {
+    $('hudObjective').textContent = `📻 先點擊右上調頻器「🔒 破譯 ${(nextPendingEv.reqFreq / 10).toFixed(1)}」完成頻率調校，再進行【${nextPendingEv.title}】！`;
   } else if (nextPendingEv) {
     $('hudObjective').textContent = `🎯 ${nextPendingEv.hint}`;
   } else if (ded < 4) {
@@ -5190,9 +5278,12 @@ function updateHud() {
       }
     }
   }
-  $('photoPrompt').classList.toggle('hidden', !nearPhotoEv);
+  const showActionPrompt = !!nearPhotoEv || !!readyConvoy;
+  $('photoPrompt').classList.toggle('hidden', !showActionPrompt);
   if (nearPhotoEv) {
     $('photoPrompt').textContent = `📸 發現線索【${nearPhotoEv.title}】！點擊或按 P 啟動現場取證 QTE${nearPhotoEv.stealthReq && player.headlightsOn ? '（建議先按 L 關燈！）' : ''}`;
+  } else if (readyConvoy) {
+    $('photoPrompt').textContent = `📻 【${readyConvoy.name}】加密封包就緒！安全時點擊或按 P 啟動密電破譯 QTE`;
   }
 
   const nearSh = SAFE_HOUSES.find(sh => Math.hypot(player.x - sh.x, player.z - sh.z) < 38);
@@ -5205,9 +5296,15 @@ function updateHud() {
     bars[i].className = `w-1 ${['h-1', 'h-1.5', 'h-2', 'h-2.5', 'h-3'][i]} rounded-sm ${i < lit ? (state.radioStation && state.radioStation.freq === 1069 ? 'bg-rose-400' : 'bg-cyan-400') : 'bg-slate-700'}`;
   }
   if (state.radioStation && state.radioSignal > 0.55) {
-    $('radioStationName').textContent = state.radioStation.name;
-    const lIdx = Math.floor(state.time / 5.5) % state.radioStation.lines.length;
-    $('radioTranscript').textContent = state.radioStation.lines[lIdx];
+    const dec = isFreqDecrypted(state.radioStation.freq);
+    if (!dec) {
+      $('radioStationName').textContent = `🔒 ${state.radioStation.name}（待破譯）`;
+      $('radioTranscript').textContent = (state.radioStation.scrambledLines && state.radioStation.scrambledLines[0]) || '（加密雜訊……請點擊下方 🔒 破譯按鈕調校濾波器）';
+    } else {
+      $('radioStationName').textContent = state.radioStation.name;
+      const lIdx = Math.floor(state.time / 5.5) % state.radioStation.lines.length;
+      $('radioTranscript').textContent = state.radioStation.lines[lIdx];
+    }
   } else {
     $('radioStationName').textContent = '……雜訊干擾……';
     $('radioTranscript').textContent = '（滋滋沙沙……試著微調旋鈕或點擊下方已知頻率）';
@@ -5255,7 +5352,7 @@ function drawMinimap() {
 
   for (const cv of convoys) {
     if (cv.reqDed > ded) continue;
-    const tuned = state.radioStation && state.radioStation.freq === cv.reqFreq && state.radioSignal > 0.5;
+    const tuned = isFreqDecrypted(cv.reqFreq) && state.radioStation && state.radioStation.freq === cv.reqFreq && state.radioSignal > 0.5;
     if (!tuned && Math.hypot(player.x - cv.x, player.z - cv.z) > 260) continue;
     const [mx, my] = toMap(cv.x, cv.z);
     miniCtx.fillStyle = (Math.floor(state.time * 5) % 2 === 0) ? '#f59e0b' : '#ef4444';
