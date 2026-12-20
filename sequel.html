@@ -396,7 +396,7 @@
         <button id="btnCloseRaceMenu" class="btn-press px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">關閉 ✕</button>
       </div>
       <div class="text-xs text-slate-300 bg-slate-900/75 border border-slate-700/60 rounded-xl px-3 py-2">
-        鐵則：每階須先贏下 <strong class="text-sky-300">2 場前置小比賽</strong>才能挑戰該區 <strong class="text-amber-300">頭目戰</strong>；奪第 1 名<strong class="text-emerald-300">通吃全場對手車</strong>，但<strong class="text-rose-300">只要不是第 1 名，你出賽的車一樣會被冠軍搶走！</strong>
+        鐵則：每階須先贏下 <strong class="text-sky-300">2 場前置小比賽</strong>才能挑戰該區 <strong class="text-amber-300">頭目戰</strong>；比賽全程有警車追逐，奪第 1 名<strong class="text-emerald-300">實車全收所有未被警抓走的對手車</strong>（若對手先被警車逮捕，該車會被警察搶走！），<strong class="text-rose-300">非第 1 名你的愛車則會被冠軍搶走！</strong>
       </div>
       <div id="raceTierTabs" class="flex flex-wrap gap-1.5"></div>
       <div id="raceMenuList" class="flex-1 overflow-y-auto scroll-thin space-y-2.5 pr-1"></div>
@@ -1880,7 +1880,7 @@ const RACES = [
     portal: { x: 600, z: -120 },
     opponents: [
       { carId: 'swift_r', driver: '港區車手・阿凱', speedMul: 0.85 },
-      { carId: 'swift_r', driver: '碼頭小子・阿哲', speedMul: 0.89, paintHex: 0xfacc15 }
+      { carId: 'drift_k', driver: '碼頭小子・阿哲', speedMul: 0.89, paintHex: 0xfacc15 }
     ],
     checkpoints: [[600, 120], [600, 360], [840, 360], [840, -120], [600, -120]]
   },
@@ -2762,7 +2762,7 @@ function escalateHeat(targetLevel, opts = {}) {
     }
   }
   if (opts.graceSec) chase.graceTimer = Math.max(chase.graceTimer, opts.graceSec);
-  const desiredCops = Math.min(5, chase.heat + (hard ? 1 : 0));
+  const desiredCops = Math.min(5, Math.max(opts.minCops || 0, chase.heat + (hard ? 1 : 0)));
   while (chase.cops.length < desiredCops) {
     const isAceSlot = chase.heat >= 5 && !chase.cops.some(c => c.isAce);
     const role = isAceSlot ? 'ace' : (chase.heat >= 4 ? 'heavy' : (chase.heat >= 2 ? 'interceptor' : 'patrol'));
@@ -3025,6 +3025,7 @@ function startRace(raceId) {
     const spec = op.isAceRival ? POLICE_SPECS.ace : CAR_MAP[op.carId];
     const side = (i % 2 === 0 ? -1 : 1) * 4.2;
     const back = (i + 1) * 7.5;
+    const rHp = op.isAceRival ? 900 : (spec.hp || 160);
     return {
       op, spec,
       custom: { paintHex: op.paintHex ?? spec.color, spoiler: op.spoiler || 'gt_carbon' },
@@ -3034,6 +3035,10 @@ function startRace(raceId) {
       yaw: startYaw,
       speed: 25,
       cpIdx: 0,
+      hp: rHp,
+      maxHp: rHp,
+      bustMeter: 0,
+      bustedByCop: false,
       finished: false,
       finishTime: 0,
       topSpeed: (op.isAceRival ? 462 : spec.topSpeed) * op.speedMul * hardMul,
@@ -3054,7 +3059,9 @@ function startRace(raceId) {
     escalateHeat(5, { postRace: true, graceSec: 5.0 });
     toast('⚔️ 最終決戰開始！贏下比賽決定核心命運，若被第一代王牌抓到則觸發結局 I！', 'rose');
   } else {
-    toast(`🏁 ${race.name} 開跑！奪第 1 名全拿對手車！`, 'amber');
+    const raceHeat = Math.max(1, race.heatGain);
+    escalateHeat(raceHeat, { postRace: true, graceSec: 5.0, silent: true, minCops: Math.max(2, raceHeat + 1) });
+    toast(`🏁 ${race.name} 開跑！警車同步展開追捕（對手被警抓走會被搶車！）`, 'amber');
   }
   audio.beep(660, 0.25, 'triangle', 0.12);
 }
@@ -3095,6 +3102,8 @@ function finishRace(place) {
 
   let cashEarned = place === 1 ? race.rewardCash : Math.round(race.rewardCash * 0.25);
   const wonCarsHtml = [];
+  let wonCarCount = 0;
+  let copStolenCount = 0;
   let bpUnlocked = null;
   let bossJustUnlocked = null;
 
@@ -3105,19 +3114,18 @@ function finishRace(place) {
     if (race.kind === 'prelim' && prevPrelimDone < 2 && getTierPrelimDone(race.tier).done >= 2) {
       bossJustUnlocked = RACES.find(r => r.tier === race.tier && r.kind === 'boss');
     }
-    for (const op of race.opponents) {
-      if (op.isAceRival) continue;
-      const spec = CAR_MAP[op.carId];
+    for (const r of ar.rivals) {
+      if (r.op.isAceRival) continue;
+      const spec = CAR_MAP[r.op.carId];
       if (!spec) continue;
-      const alreadyHas = save.fleet.some(f => f.carId === spec.id);
-      if (!alreadyHas) {
-        save.fleet.push(createCarEntry(spec.id, { paintHex: op.paintHex ?? spec.color, spoiler: op.spoiler || 'gt_carbon' }));
-        save.stats.carsWon++;
-        wonCarsHtml.push(`<span class="inline-block px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-bold">+ 新車入庫：${spec.name} (T${spec.tier})</span>`);
+      if (r.bustedByCop) {
+        copStolenCount++;
+        wonCarsHtml.push(`<span class="inline-block px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/60 text-rose-200 text-xs font-bold">🚔 遭警方搶先沒收：${spec.name}（${r.op.driver} 被捕）</span>`);
       } else {
-        const dupBonus = Math.round(spec.price * 0.35);
-        cashEarned += dupBonus;
-        wonCarsHtml.push(`<span class="inline-block px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-bold">${spec.name} 已擁有 → 折抵 ${fmtCash(dupBonus)}</span>`);
+        save.fleet.push(createCarEntry(spec.id, { paintHex: r.op.paintHex ?? spec.color, spoiler: r.op.spoiler || 'gt_carbon' }));
+        save.stats.carsWon++;
+        wonCarCount++;
+        wonCarsHtml.push(`<span class="inline-block px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-bold">+ 實車入庫：${spec.name} (T${spec.tier})</span>`);
       }
     }
     if (race.blueprintId && !save.blueprints[race.blueprintId]) {
@@ -3160,15 +3168,18 @@ function finishRace(place) {
 
   state.mode = 'result';
   applyTouchVisibility();
-  $('rrBadge').textContent = place === 1 ? '1ST PLACE // 全場通吃！' : `FINISH #${place} // 賭車落敗・愛車被搶！`;
-  $('rrTitle').textContent = place === 1 ? `🏆 第 1 名！贏走全場對手車輛！` : `💔 第 ${place} 名！愛車被冠軍搶走了！`;
+  $('rrBadge').textContent = place === 1 ? '1ST PLACE // 奪冠結算！' : `FINISH #${place} // 賭車落敗・愛車被搶！`;
+  const winHeadline = wonCarCount === 0 && copStolenCount > 0
+    ? `🏆 第 1 名！（但 ${copStolenCount} 台對手車都被警察搶走了！）`
+    : (copStolenCount > 0 ? `🏆 第 1 名！收編 ${wonCarCount} 台車（${copStolenCount} 台遭警搶走）` : `🏆 第 1 名！全收 ${wonCarCount} 台對手車輛！`);
+  $('rrTitle').textContent = place === 1 ? winHeadline : `💔 第 ${place} 名！愛車被冠軍搶走了！`;
   $('rrBody').innerHTML = `
     <div class="flex items-center justify-between bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs">
-      <span>${place === 1 ? '賽事獎金與折抵收入' : '遙測數據保底津貼'}</span>
+      <span>${place === 1 ? '賽事獎金收入' : '遙測數據保底津貼'}</span>
       <strong class="text-emerald-400 text-base tabular-nums">+${fmtCash(cashEarned)}</strong>
     </div>
     ${place === 1
-      ? `<div class="space-y-1.5"><div class="text-xs font-bold text-cyan-300">🚗 沒收對手車輛戰利品：</div><div class="flex flex-wrap gap-1.5">${wonCarsHtml.join('')}</div></div>`
+      ? `<div class="space-y-1.5"><div class="text-xs font-bold text-cyan-300">🚗 本場對手車輛結算（現有車庫 ${save.fleet.length} 台）：</div><div class="flex flex-wrap gap-1.5">${wonCarsHtml.join('')}</div></div>`
       : `<div class="bg-rose-950/75 border border-rose-500/70 rounded-xl p-3 space-y-1.5 text-xs text-rose-100">
           <div class="font-black text-rose-300">🚨 地下賭車生死約：未奪第 1 名，車輛遭贏家開走！</div>
           <div>你出賽的 <strong class="text-white">${lostCarSpec ? lostCarSpec.name : '愛車'}</strong> 已從車庫永久移交給本場冠軍！</div>
@@ -3177,7 +3188,7 @@ function finishRace(place) {
         </div>`}
     ${bossJustUnlocked ? `<div class="bg-amber-950/65 border border-amber-400/70 rounded-xl p-3 text-xs text-amber-200 font-bold">🔓 本區 2 場前置小比賽已全勝！已解鎖【${bossJustUnlocked.name}】！</div>` : ''}
     ${bpUnlocked ? `<div class="bg-fuchsia-950/60 border border-fuchsia-400/60 rounded-xl p-3 text-xs text-fuchsia-200 font-bold">🧬 解鎖《幽靈計畫》核心藍圖：${bpUnlocked.name}（目前 ${Object.keys(save.blueprints).length} / 5）！</div>` : ''}
-    ${place === 1 ? `<div class="text-xs text-rose-300 font-bold">🚨 警隊正從後方趕來（Heat Lv.${chase.heat}）！出發後享有 6 秒脫逃緩衝，踩緊油門甩開或衝進綠色安全屋！</div>` : ''}
+    ${place === 1 ? `<div class="text-xs text-rose-300 font-bold">🚨 警隊仍在緊追不捨（Heat Lv.${chase.heat}）！出發享有 6 秒脫逃緩衝，快甩開追捕或衝進綠色安全屋！</div>` : ''}
   `;
   $('rrActions').innerHTML = place === 1 ? `
     <button id="btnRrContinue" class="btn-press flex-1 py-3 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs sm:text-sm cursor-pointer">踩油門甩開警察！</button>
@@ -3846,14 +3857,14 @@ function updateRaceLogic(dt) {
     activeRace.cpIdx++;
     audio.beep(880, 0.10, 'triangle', 0.1);
     if (activeRace.cpIdx >= cps.length) {
-      const ahead = activeRace.rivals.filter(r => r.finished).length;
+      const ahead = activeRace.rivals.filter(r => r.finished && !r.bustedByCop).length;
       finishRace(ahead + 1);
       return;
     }
   }
 
   for (const r of activeRace.rivals) {
-    if (r.finished) continue;
+    if (r.finished || r.bustedByCop) continue;
     const cp = cps[r.cpIdx];
     const dx = cp[0] - r.x, dz = cp[1] - r.z;
     const dist = Math.hypot(dx, dz);
@@ -3861,9 +3872,10 @@ function updateRaceLogic(dt) {
     const diff = wrapAngle(desiredYaw - r.yaw);
     r.yaw = wrapAngle(r.yaw + clamp(diff, -2.6 * dt, 2.6 * dt));
     const cornerSlow = 1 - clamp(Math.abs(diff) / 1.8, 0, 0.42);
-    const maxS = (r.topSpeed / 3.6) * cornerSlow;
+    const dmgSlow = r.hp <= 0 ? 0.34 : (r.hp < r.maxHp * 0.4 ? 0.76 : 1.0);
+    const maxS = (r.topSpeed / 3.6) * cornerSlow * dmgSlow;
     if (r.speed < maxS) r.speed = Math.min(maxS, r.speed + (r.accel / 3.6) * dt);
-    else r.speed = lerp(r.speed, maxS, dt * 2);
+    else r.speed = lerp(r.speed, maxS, dt * 2.4);
 
     r.x += Math.sin(r.yaw) * r.speed * dt;
     r.z += Math.cos(r.yaw) * r.speed * dt;
@@ -3893,6 +3905,7 @@ function updateRaceLogic(dt) {
   const pScore = prog(activeRace.cpIdx, player.x, player.z);
   let pos = 1;
   for (const r of activeRace.rivals) {
+    if (r.bustedByCop) continue;
     if (r.finished || prog(r.cpIdx, r.x, r.z) > pScore) pos++;
   }
   activeRace.playerPos = pos;
@@ -3914,38 +3927,60 @@ function updatePoliceLogic(dt, playerSt) {
 
   let closestDist = 1e9;
   let closeCops = 0;
+  const activeRivals = (activeRace && !activeRace.race.isFinal)
+    ? activeRace.rivals.filter(r => !r.bustedByCop && !r.finished && !r.op.isAceRival)
+    : [];
 
-  for (const cop of chase.cops) {
-    const dx = player.x - cop.x, dz = player.z - cop.z;
-    const dist = Math.hypot(dx, dz);
-    if (dist < closestDist) closestDist = dist;
-    if (dist < 18) closeCops++;
+  for (let ci = 0; ci < chase.cops.length; ci++) {
+    const cop = chase.cops[ci];
+    const pdx = player.x - cop.x, pdz = player.z - cop.z;
+    const pdist = Math.hypot(pdx, pdz);
+    if (pdist < closestDist) closestDist = pdist;
+    if (pdist < 18) closeCops++;
 
-    const leadT = clamp(dist / 50, 0, 1.2);
-    const tx = player.x + Math.sin(player.yaw) * player.speed * leadT * 0.5;
-    const tz = player.z + Math.cos(player.yaw) * player.speed * leadT * 0.5;
+    let targetEnt = player;
+    let chasingRival = null;
+    if (activeRivals.length > 0 && !cop.isAce) {
+      let bestR = null, bestRD = 1e9;
+      for (const r of activeRivals) {
+        const rd = Math.hypot(r.x - cop.x, r.z - cop.z);
+        if (rd < bestRD) { bestRD = rd; bestR = r; }
+      }
+      if (bestR && (ci % 2 === 1 || bestRD < pdist * 0.92)) {
+        targetEnt = bestR;
+        chasingRival = bestR;
+      }
+    }
+
+    const tdx = targetEnt.x - cop.x, tdz = targetEnt.z - cop.z;
+    const tdist = Math.hypot(tdx, tdz);
+    const leadT = clamp(tdist / 50, 0, 1.2);
+    const tx = targetEnt.x + Math.sin(targetEnt.yaw) * targetEnt.speed * leadT * 0.5;
+    const tz = targetEnt.z + Math.cos(targetEnt.yaw) * targetEnt.speed * leadT * 0.5;
     const desiredYaw = Math.atan2(tx - cop.x, tz - cop.z);
     const diff = wrapAngle(desiredYaw - cop.yaw);
-    cop.yaw = wrapAngle(cop.yaw + clamp(diff, -2.5 * dt, 2.5 * dt));
+    cop.yaw = wrapAngle(cop.yaw + clamp(diff, -2.6 * dt, 2.6 * dt));
 
-    const copCapKmh = (cop.isAce ? 445 : (cop.role === 'heavy' ? 355 : (cop.role === 'interceptor' ? 340 : 255))) * (hard ? 1.09 : 1.0);
-    const targetSpeed = Math.min(copCapKmh / 3.6, Math.max(26, Math.abs(player.speed) * (dist > 35 ? 1.18 : 1.03)));
-    cop.speed = lerp(cop.speed, targetSpeed, dt * 1.9);
+    const copCapKmh = (cop.isAce ? 445 : (cop.role === 'heavy' ? 355 : (cop.role === 'interceptor' ? 340 : 265))) * (hard ? 1.09 : 1.0);
+    const baseRefSpeed = Math.abs(targetEnt.speed);
+    const targetSpeed = Math.min(copCapKmh / 3.6, Math.max(28, baseRefSpeed * (tdist > 30 ? 1.22 : 1.06)));
+    cop.speed = lerp(cop.speed, targetSpeed, dt * 2.1);
     cop.x += Math.sin(cop.yaw) * cop.speed * dt;
     cop.z += Math.cos(cop.yaw) * cop.speed * dt;
     resolveBuildingCollisions(cop, 1.7);
 
-    if (dist > 280) {
-      const ang = player.yaw + (Math.random() - 0.5) * 1.1;
-      cop.x = clamp(player.x + Math.sin(ang) * 135, -850, 850);
-      cop.z = clamp(player.z + Math.cos(ang) * 135, -850, 850);
-      cop.speed = Math.max(30, Math.abs(player.speed) * 0.9);
+    if (pdist > 290 && (!chasingRival || tdist > 260)) {
+      const anchor = chasingRival || player;
+      const ang = anchor.yaw + Math.PI + (Math.random() - 0.5) * 0.9;
+      cop.x = clamp(anchor.x + Math.sin(ang) * 115, -850, 850);
+      cop.z = clamp(anchor.z + Math.cos(ang) * 115, -850, 850);
+      cop.speed = Math.max(30, Math.abs(anchor.speed) * 0.92);
     }
 
     cop.ramCd = Math.max(0, cop.ramCd - dt);
-    if (dist < 3.8 && !player.airborne && cop.ramCd <= 0) {
+    if (pdist < 3.8 && !player.airborne && cop.ramCd <= 0) {
       cop.ramCd = 0.85;
-      const nx = dx / (dist || 1), nz = dz / (dist || 1);
+      const nx = pdx / (pdist || 1), nz = pdz / (pdist || 1);
       player.x += nx * 1.2; player.z += nz * 1.2;
       const dmg = (cop.isAce ? 22 : (cop.role === 'heavy' ? 18 : 11)) * (hard ? 1.35 : 1.0);
       player.hp = Math.max(0, player.hp - dmg);
@@ -3953,7 +3988,35 @@ function updatePoliceLogic(dt, playerSt) {
       audio.beep(160, 0.14, 'sawtooth', 0.11);
     }
 
-    if (cop.isAce && dist < 34) {
+    if (activeRivals.length > 0 && chase.graceTimer <= 0) {
+      for (const r of activeRivals) {
+        if (r.bustedByCop) continue;
+        const rdx = r.x - cop.x, rdz = r.z - cop.z;
+        const rdist = Math.hypot(rdx, rdz);
+        if (rdist < 4.5 && cop.ramCd <= 0) {
+          cop.ramCd = 0.85;
+          const nx = rdx / (rdist || 1), nz = rdz / (rdist || 1);
+          r.x += nx * 1.4; r.z += nz * 1.4;
+          r.hp = Math.max(0, r.hp - (24 + chase.heat * 5));
+          r.speed *= 0.68;
+          r.bustMeter = Math.min(100, r.bustMeter + 26);
+        }
+        if (rdist < 17) {
+          const rKmh = Math.abs(r.speed * 3.6);
+          if (rKmh < 155 || r.hp <= r.maxHp * 0.45) {
+            r.bustMeter = Math.min(100, r.bustMeter + (24 + (r.hp <= 0 ? 34 : 0)) * dt);
+          }
+        }
+        if (r.bustMeter >= 100 && !r.bustedByCop) {
+          r.bustedByCop = true;
+          r.speed = 0;
+          audio.beep(520, 0.24, 'square', 0.11);
+          toast(`🚨 警察抓走了對手「${r.op.driver}」的 ${r.spec.name}！該車已被警方搶先沒收！`, 'rose');
+        }
+      }
+    }
+
+    if (cop.isAce && pdist < 34) {
       cop.empCd -= dt;
       if (cop.empCd <= 0) {
         cop.empCd = hard ? 8.5 : 12.5;
@@ -4030,7 +4093,7 @@ function updatePoliceLogic(dt, playerSt) {
     return;
   }
 
-  const escapedSight = closestDist > 145 && !inHeliSpot && !(activeRace && activeRace.race.isFinal);
+  const escapedSight = !activeRace && closestDist > 145 && !inHeliSpot;
   chase.evading = escapedSight;
   if (escapedSight) {
     chase.cooldownMeter = Math.min(100, chase.cooldownMeter + 13.5 * dt);
@@ -4101,12 +4164,18 @@ function updateHud() {
 
   $('raceCard').classList.toggle('hidden', !activeRace);
   if (activeRace) {
+    const aliveRivals = activeRace.rivals.filter(r => !r.bustedByCop).length;
+    const bustedRivals = activeRace.rivals.length - aliveRivals;
     $('raceTitleHud').textContent = activeRace.race.name;
     $('raceCheckHud').textContent = `檢查點 ${Math.min(activeRace.cpIdx + 1, activeRace.race.checkpoints.length)} / ${activeRace.race.checkpoints.length}`;
-    $('racePosHud').innerHTML = `${activeRace.playerPos}<span class="text-xs text-slate-400">/${activeRace.rivals.length + 1}</span>`;
+    $('racePosHud').innerHTML = `${activeRace.playerPos}<span class="text-xs text-slate-400">/${aliveRivals + 1}</span>`;
     const mins = Math.floor(activeRace.timer / 60), secs = (activeRace.timer % 60).toFixed(1).padStart(4, '0');
     $('raceTimerHud').textContent = `${String(mins).padStart(2, '0')}:${secs}`;
-    $('raceStakesHud').textContent = activeRace.race.isFinal ? '⚔️ 宿命對決：奪冠選擇結局 II/III · 被抓觸發結局 I' : '🏆 第 1 名通吃全場 · ⚠️ 非第 1 名愛車被搶！';
+    $('raceStakesHud').textContent = activeRace.race.isFinal
+      ? '⚔️ 宿命對決：奪冠選擇結局 II/III · 被抓觸發結局 I'
+      : (bustedRivals > 0
+        ? `🚔 警察已搶走 ${bustedRivals} 台對手車！剩餘 ${aliveRivals} 台可搶（非第 1 愛車被搶）`
+        : '🏆 第 1 名實車全收 · 🚔 警車同步搶車中 · ⚠️ 非第 1 愛車被搶');
   }
 
   const nearSh = SAFE_HOUSES.find(sh => Math.hypot(player.x - sh.x, player.z - sh.z) < 34);
@@ -4170,8 +4239,8 @@ function drawMinimap() {
     }
     for (const r of activeRace.rivals) {
       const [mx, my] = toMap(r.x, r.z);
-      miniCtx.fillStyle = '#fb923c';
-      miniCtx.beginPath(); miniCtx.arc(mx, my, 3.5, 0, Math.PI * 2); miniCtx.fill();
+      miniCtx.fillStyle = r.bustedByCop ? '#64748b' : '#fb923c';
+      miniCtx.beginPath(); miniCtx.arc(mx, my, r.bustedByCop ? 2.5 : 3.5, 0, Math.PI * 2); miniCtx.fill();
     }
   }
 
