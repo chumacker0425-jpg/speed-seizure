@@ -2082,6 +2082,12 @@ const CAR_CATALOG = [
     desc: '戰鬥機氣泡座艙＋中央直立魚鰭＋倒掛巨型主動尾翼。'
   },
   {
+    id: 'apex_f1x', name: 'Apex F1-X', tier: 5,
+    price: 720000, topSpeed: 422, accel: 118, handling: 1.48, hp: 700, weight: 0.88,
+    color: 0x06b6d4, secondary: 0xfacc15, style: 'formula',
+    desc: '開輪式街道方程式超跑！外露四輪＋雙A臂懸吊＋雙層前翼＋安全光環座艙＋DRS雙尾翼。'
+  },
+  {
     id: 'chiron_x', name: 'Chiron X', tier: 5,
     price: 850000, topSpeed: 432, accel: 112, handling: 1.24, hp: 920, weight: 1.48,
     color: 0x1d4ed8, secondary: 0x0f172a, style: 'chiron',
@@ -2764,6 +2770,107 @@ function buildCarMesh(renderer, spec, opts = {}) {
     for (const x of [-0.36, -0.18, 0.18, 0.36]) b.addExhaustTip(x, 0.26, -2.32, 0.056, 0.16, 'z', chrome);
     add4Wheels(0.99, 1.44, -1.38, 0.38, 0.32, chrome, 0x38bdf8, 'yspoke');
     addPoliceKit(1.24, -0.15, 2.32, 2.22);
+
+  } else if (style === 'formula') {
+    b.addContactShadow(2.24, 5.14);
+    b.addOrganicBody([
+      { z: -2.26, yBot: 0.22, yTop: 0.58, wBot: 0.42, wMid: 0.50, wTop: 0.34, crown: 0.05, zBow: -0.06 },
+      { z: -1.48, yBot: 0.17, yTop: 0.68, wBot: 0.58, wMid: 0.68, wTop: 0.52, crown: 0.07, zBow: -0.04 },
+      { z: -0.92, yBot: 0.16, yTop: 0.71, wBot: 1.24, wMid: 1.42, wTop: 1.16, crown: 0.07, zBow: -0.02 },
+      { z: -0.42, yBot: 0.16, yTop: 0.72, wBot: 1.56, wMid: 1.76, wTop: 1.48, crown: 0.07, zBow: -0.01 },
+      { z:  0.22, yBot: 0.16, yTop: 0.70, wBot: 1.58, wMid: 1.78, wTop: 1.48, crown: 0.06, zBow:  0.00 },
+      { z:  0.56, yBot: 0.16, yTop: 0.66, wBot: 1.32, wMid: 1.48, wTop: 1.18, crown: 0.06, zBow:  0.04 },
+      { z:  0.88, yBot: 0.18, yTop: 0.62, wBot: 0.72, wMid: 0.80, wTop: 0.64, crown: 0.06, zBow:  0.05 },
+      { z:  1.52, yBot: 0.21, yTop: 0.54, wBot: 0.50, wMid: 0.58, wTop: 0.44, crown: 0.05, zBow:  0.06 },
+      { z:  2.14, yBot: 0.25, yTop: 0.42, wBot: 0.34, wMid: 0.40, wTop: 0.28, crown: 0.04, zBow:  0.08 },
+      { z:  2.48, yBot: 0.27, yTop: 0.35, wBot: 0.22, wMid: 0.26, wTop: 0.16, crown: 0.03, zBow:  0.10 }
+    ], primary, { slices: 42, wheels: [], sideTile: TEX.DOOR, shoulderRound: 0.82, yMidFrac: 0.54 });
+    b.addBox(0, 0.155, -0.18, 1.88, 0.045, 2.38, carbon, 0, TEX.CARBON);
+    for (const sx of [-1, 1]) {
+      b.addBox(sx * 0.95, 0.172, -0.18, 0.042, 0.036, 2.32, sec, 0.18);
+      b.addPanel(sx * 0.62, 0.44, 0.59, 0.38, 0.26, 'front', 0x0f172a, 0, TEX.GRILLE);
+      b.addBox(sx * 0.62, 0.58, 0.57, 0.42, 0.035, 0.14, carbon, 0, TEX.CARBON);
+      b.addPanel(sx * 0.58, 0.74, -0.26, 0.24, 0.54, 'top', 0xcbd5e1, 0, TEX.VENT);
+    }
+    b.addDiffuser(-2.26, 1.38, 0.15, 5, -0.06);
+    b.addOrganicBody([
+      { z: -1.80, yBot: 0.62, yTop: 0.78, wBot: 0.22, wMid: 0.22, wTop: 0.06, crown: 0.02 },
+      { z: -1.06, yBot: 0.68, yTop: 1.05, wBot: 0.42, wMid: 0.44, wTop: 0.18, crown: 0.04 },
+      { z: -0.44, yBot: 0.68, yTop: 1.18, wBot: 0.50, wMid: 0.52, wTop: 0.30, crown: 0.05 },
+      { z: -0.20, yBot: 0.72, yTop: 1.15, wBot: 0.44, wMid: 0.46, wTop: 0.26, crown: 0.04, zBow: 0.04 }
+    ], primary, { slices: 18, topTile: TEX.PAINT, sideTile: TEX.PAINT, shoulderRound: 0.84, roundEnds: false });
+    b.addPanel(0, 1.04, -0.18, 0.24, 0.17, 'front', 0x0f172a, 0, TEX.GRILLE);
+    b.addOrganicBody([
+      { z: -1.82, yBot: 0.70, yTop: 0.90, wBot: 0.04, wMid: 0.04, wTop: 0.02, crown: 0.005 },
+      { z: -1.24, yBot: 0.86, yTop: 1.12, wBot: 0.05, wMid: 0.05, wTop: 0.02, crown: 0.005 },
+      { z: -0.58, yBot: 0.96, yTop: 1.16, wBot: 0.06, wMid: 0.06, wTop: 0.02, crown: 0.005 }
+    ], carbon, { slices: 10, topTile: TEX.CARBON, sideTile: TEX.CARBON, roundEnds: false });
+    b.addBox(0, 1.24, -0.34, 0.06, 0.09, 0.08, carbon, 0, TEX.CARBON);
+    b.addBox(0, 1.28, -0.34, 0.36, 0.036, 0.06, sec, 0.28);
+    b.addBox(0, 0.71, 0.14, 0.54, 0.08, 0.82, dark, 0);
+    b.addConformalStrip(-0.27, 0.27, 0.76, 0.62, 0.12, 0.34, 0.14, 0.10, 'front', glass, 0.08, TEX.GLASS);
+    b.addOrganicBody([
+      { z: -0.15, yBot: 0.76, yTop: 0.90, wBot: 0.22, wMid: 0.26, wTop: 0.18, crown: 0.04 },
+      { z: -0.02, yBot: 0.75, yTop: 0.96, wBot: 0.26, wMid: 0.30, wTop: 0.22, crown: 0.06 },
+      { z:  0.11, yBot: 0.76, yTop: 0.90, wBot: 0.22, wMid: 0.25, wTop: 0.18, crown: 0.04, zBow: 0.05 }
+    ], 0xf8fafc, { slices: 10, topTile: TEX.PAINT, sideTile: TEX.PAINT, shoulderRound: 0.92, roundEnds: false });
+    b.addConformalStrip(-0.12, 0.12, 0.88, 0.13, 0.06, 0.15, 0.08, 0.04, 'front', 0x0f172a, 0.15, TEX.GLASS);
+    b.addCurvedTube([[0, 0.68, 0.60], [0, 0.85, 0.54], [0, 0.98, 0.44]], 0.024, 0.028, 7, carbon, 0, TEX.CARBON);
+    b.addCurvedTube([
+      [-0.34, 0.82, -0.22],
+      [-0.33, 0.95,  0.12],
+      [-0.18, 0.98,  0.38],
+      [ 0.00, 0.98,  0.45],
+      [ 0.18, 0.98,  0.38],
+      [ 0.33, 0.95,  0.12],
+      [ 0.34, 0.82, -0.22]
+    ], 0.026, 0.024, 8, carbon, 0, TEX.CARBON);
+    b.addAeroMirrors(0.76, 0.78, 0.36, carbon);
+    for (const sx of [-1, 1]) {
+      b.addCurvedTube([[sx * 0.10, 0.32, 2.34], [sx * 0.11, 0.21, 2.40]], 0.020, 0.048, 6, carbon, 0, TEX.CARBON);
+    }
+    b.addAirfoilWing(0.21, 2.42, 2.16, 0.34, 0.020, -4, carbon, TEX.CARBON, primary, 0.22);
+    b.addAirfoilWing(0.28, 2.26, 2.02, 0.18, 0.025, -14, primary, TEX.PAINT, sec, 0.14);
+    for (const sx of [-1, 1]) {
+      b.addBox(sx * 0.20, 0.43, 2.12, 0.11, 0.055, 0.24, headCol, 0.95, TEX.HEADLIGHT);
+      b.addBox(sx * 1.08, 0.27, 2.44, 0.03, 0.14, 0.10, drlCol, 1.0);
+    }
+    for (const sx of [-1, 1]) {
+      b.addCurvedTube([[sx * 0.23, 0.47, 1.72], [sx * 0.88, 0.43, 1.54]], 0.018, 0.012, 6, carbon, 0, TEX.CARBON);
+      b.addCurvedTube([[sx * 0.29, 0.48, 1.24], [sx * 0.88, 0.43, 1.50]], 0.018, 0.012, 6, carbon, 0, TEX.CARBON);
+      b.addCurvedTube([[sx * 0.21, 0.25, 1.70], [sx * 0.88, 0.26, 1.54]], 0.018, 0.012, 6, carbon, 0, TEX.CARBON);
+      b.addCurvedTube([[sx * 0.27, 0.25, 1.22], [sx * 0.88, 0.26, 1.50]], 0.018, 0.012, 6, carbon, 0, TEX.CARBON);
+      b.addCurvedTube([[sx * 0.26, 0.50, 1.48], [sx * 0.84, 0.28, 1.52]], 0.014, 0.014, 6, sec, 0.10);
+      b.addCurvedTube([[sx * 0.34, 0.50, -1.14], [sx * 0.88, 0.46, -1.40]], 0.020, 0.013, 6, carbon, 0, TEX.CARBON);
+      b.addCurvedTube([[sx * 0.25, 0.48, -1.72], [sx * 0.88, 0.46, -1.44]], 0.020, 0.013, 6, carbon, 0, TEX.CARBON);
+      b.addCurvedTube([[sx * 0.32, 0.24, -1.14], [sx * 0.88, 0.26, -1.40]], 0.020, 0.013, 6, carbon, 0, TEX.CARBON);
+      b.addCurvedTube([[sx * 0.24, 0.24, -1.74], [sx * 0.88, 0.26, -1.44]], 0.020, 0.013, 6, carbon, 0, TEX.CARBON);
+      b.addCurvedTube([[sx * 0.28, 0.36, -1.42], [sx * 0.86, 0.37, -1.42]], 0.022, 0.022, 6, 0x334155, 0);
+    }
+    for (const sx of [-1, 1]) {
+      b.addCurvedTube([
+        [sx * 0.15, 0.56, -2.08],
+        [sx * 0.16, 0.88, -2.18],
+        [sx * 0.16, 1.14, -2.23]
+      ], 0.024, 0.064, 6, carbon, 0, TEX.CARBON);
+      b.addBox(sx * 0.94, 0.92, -2.28, 0.03, 0.26, 0.05, tailCol, 0.95);
+    }
+    b.addAirfoilWing(1.13, -2.24, 1.90, 0.34, 0.030, -8, carbon, TEX.CARBON, primary, 0.44);
+    b.addAirfoilWing(1.25, -2.31, 1.88, 0.16, 0.024, -16, sec, TEX.PAINT, null);
+    b.addBox(0, 0.34, -2.35, 0.10, 0.16, 0.06, tailCol, 1.0);
+    for (const sx of [-1, 1]) b.addBox(sx * 0.22, 0.46, -2.31, 0.05, 0.16, 0.05, tailCol, 0.95);
+    b.addExhaustTip( 0.00, 0.50, -2.35, 0.082, 0.22, 'z', chrome);
+    b.addExhaustTip(-0.12, 0.50, -2.33, 0.032, 0.18, 'z', chrome);
+    b.addExhaustTip( 0.12, 0.50, -2.33, 0.032, 0.18, 'z', chrome);
+    b.addWheel(-0.97, 0.36,  1.52, 0.36, 0.30, 0x1e293b, sec, 'yspoke');
+    b.addWheel( 0.97, 0.36,  1.52, 0.36, 0.30, 0x1e293b, sec, 'yspoke');
+    b.addWheel(-1.00, 0.38, -1.42, 0.38, 0.36, 0x1e293b, sec, 'yspoke');
+    b.addWheel( 1.00, 0.38, -1.42, 0.38, 0.36, 0x1e293b, sec, 'yspoke');
+    for (const sx of [-1, 1]) {
+      b.addCylinder(sx * 1.125, 0.36,  1.52, 0.055, 0.042, 0.04, 12, 'x', sec, 0.25);
+      b.addCylinder(sx * 1.185, 0.38, -1.42, 0.060, 0.046, 0.04, 12, 'x', sec, 0.25);
+    }
+    addPoliceKit(1.26, -0.34, 2.52, 1.72);
 
   } else if (style === 'm3gtr') {
     const wSpec = [
@@ -5678,7 +5785,7 @@ function renderDexTab(container) {
         ? `<button onclick="upgradeTools()" class="btn-press shrink-0 px-3.5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer">升級 (${fmtMoney(tCost)})</button>`
         : `<span class="text-xs font-black text-emerald-400">已滿級</span>`}
     </div>
-    <div class="text-xs font-bold text-slate-300">全 16 款車輛圖鑑（點擊任意車款可在 3D 轉盤預覽外型）</div>
+    <div class="text-xs font-bold text-slate-300">全 ${CAR_CATALOG.filter(c => c.tier >= 1).length} 款車輛圖鑑（點擊任意車款可在 3D 轉盤預覽外型）</div>
     <div class="space-y-1.5">${rows}</div>
   `;
 }
