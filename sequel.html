@@ -1947,6 +1947,7 @@ const CAR_CATALOG = [
 
   { id: 'valkyrie_rs', name: 'Valkyrie RS', tier: 5, price: 380000, topSpeed: 416, accel: 108, handling: 1.38, hp: 640, weight: 1.15, color: 0xf1f5f9, secondary: 0x10b981, style: 'valkyrie', desc: '戰鬥機氣泡座艙＋中央直立魚鰭＋倒掛巨型主動尾翼。' },
   { id: 'apex_f1x', name: 'Apex F1-X', tier: 5, price: 420000, topSpeed: 426, accel: 120, handling: 1.52, hp: 580, weight: 0.88, color: 0x06b6d4, secondary: 0xfacc15, style: 'formula', desc: '開輪式街道方程式超跑！外露四輪＋雙A臂懸吊＋雙層前翼＋安全光環座艙＋DRS雙尾翼，過彎與起步稱霸全場。' },
+  { id: 'zefiro_v12', name: 'Zefiro V12', tier: 5, price: 440000, topSpeed: 432, accel: 116, handling: 1.44, hp: 680, weight: 1.06, color: 0xd4a359, secondary: 0xe2e8f0, style: 'zefiro', desc: '橢圓大嘴格柵＋長柄葉片後視鏡＋前後四片主動空力襟翼＋標誌性中置四出圓排氣，義式極致工藝！' },
   { id: 'chiron_x', name: 'Chiron X', tier: 5, price: 460000, topSpeed: 436, accel: 114, handling: 1.30, hp: 760, weight: 1.48, color: 0x1d4ed8, secondary: 0x0f172a, style: 'chironx', desc: '銀色 C 字側拱＋馬蹄格柵＋貫穿超寬紅線尾燈。' },
 
   { id: 'obsidian_phantom', name: 'Obsidian Phantom', tier: 6, price: 2500000, topSpeed: 468, accel: 126, handling: 1.46, hp: 920, weight: 1.42, color: 0xcbd5e1, secondary: 0x1d4ed8, style: 'phantom', desc: '《幽靈計畫》銀底皇家藍斜切寬體戰車＋碳纖百葉蓋＋側出雙排氣＋神經超頻核心！' }
@@ -2828,6 +2829,106 @@ function buildCarMesh(renderer, spec, custom = {}, isPolice = false) {
     }
     addPoliceKit(1.26, -0.34, 2.52, 1.72);
 
+  } else if (style === 'zefiro') {
+    const wSpec = [
+      { z:  1.42, r: 0.36, xOff: 0.96, w: 0.30, flare: 0.088, crest: 0.034, lipCol: carbon },
+      { z: -1.36, r: 0.38, xOff: 1.00, w: 0.33, flare: 0.125, crest: 0.044, lipCol: carbon }
+    ];
+    b.addOrganicBody([
+      { z: -2.32, yBot: 0.22, yTop: 0.72, wBot: 1.96, wMid: 2.08, wTop: 1.88, crown: 0.065, zBow: -0.24 },
+      { z: -1.36, yBot: 0.17, yTop: 0.77, wBot: 2.10, wMid: 2.24, wTop: 2.00, crown: 0.075, zBow: -0.06 },
+      { z: -0.10, yBot: 0.17, yTop: 0.70, wBot: 1.94, wMid: 2.04, wTop: 1.84, crown: 0.065, zBow:  0.00 },
+      { z:  1.32, yBot: 0.17, yTop: 0.65, wBot: 2.02, wMid: 2.14, wTop: 1.88, crown: 0.055, zBow:  0.08 },
+      { z:  1.98, yBot: 0.19, yTop: 0.52, wBot: 1.90, wMid: 1.98, wTop: 1.66, crown: 0.045, zBow:  0.22 },
+      { z:  2.38, yBot: 0.22, yTop: 0.35, wBot: 1.56, wMid: 1.68, wTop: 1.24, crown: 0.035, zBow:  0.34 }
+    ], primary, { slices: 38, wheels: wSpec, sideTile: TEX.DOOR, shoulderRound: 0.95 });
+
+    b.addOrganicGreenhouse({
+      zR: -1.36, zRoofR: -0.54, zRoofF: 0.32, zF: 1.12,
+      yBase: 0.67, yRoof: 1.09, wBase: 1.56, wRoof: 1.06, roofCrown: 0.095,
+      glassBowF: 0.26, glassBowR: -0.22, roofCol: carbon, pillarCol: dark, glassCol: glass, bubble: true, fastback: true
+    });
+    b.addOrganicBody([
+      { z: -1.86, yBot: 0.73, yTop: 0.79, wBot: 0.76, wMid: 0.78, wTop: 0.62, crown: 0.025, zBow: -0.08 },
+      { z: -1.24, yBot: 0.76, yTop: 0.85, wBot: 0.96, wMid: 0.98, wTop: 0.78, crown: 0.035, zBow: -0.04 }
+    ], glass, { slices: 10, topTile: TEX.GLASS, sideTile: TEX.GLASS, roundEnds: false });
+    for (const sx of [-1, 1]) {
+      b.addBox(sx * 0.20, 0.78, -1.48, 0.14, 0.06, 0.66, 0xf59e0b, 0.18);
+      b.addBox(sx * 0.10, 0.76, -1.48, 0.04, 0.04, 0.60, chrome, 0.12);
+    }
+    addAeroKit(-2.32, 2.38, 2.12, 0.15, 0.34, -0.24, -1.36, 1.42);
+    b.addBox(0, 0.66, 1.48, 0.30, 0.018, 0.84, carbon, 0, TEX.CARBON);
+
+    b.addCurvedTube([
+      [-0.56, 0.28, 2.40],
+      [-0.46, 0.38, 2.44],
+      [ 0.00, 0.42, 2.47],
+      [ 0.46, 0.38, 2.44],
+      [ 0.56, 0.28, 2.40],
+      [ 0.44, 0.21, 2.43],
+      [ 0.00, 0.19, 2.46],
+      [-0.44, 0.21, 2.43],
+      [-0.56, 0.28, 2.40]
+    ], 0.022, 0.022, 8, chrome, 0.22);
+    b.addConformalStrip(-0.50, 0.50, 0.30, 2.44, 0.30, 0.86, 0.18, 0.05, 'front', 0x0f172a, 0, TEX.GRILLE);
+    b.addConformalStrip(-0.48, 0.48, 0.30, 2.46, 0.30, 0.86, 0.026, 0.05, 'front', chrome, 0.15);
+
+    b.addConformalStrip(-0.82, -0.46, 0.47, 2.26, 0.34, 0.90, 0.085, 0.09, 'front', dark, 0);
+    b.addConformalStrip( 0.46,  0.82, 0.47, 2.26, 0.34, 0.90, 0.085, 0.09, 'front', dark, 0);
+    for (const sx of [-1, 1]) {
+      b.addCylinder(sx * 0.72, 0.48, 2.09, 0.044, 0.044, 0.06, 14, 'z', headCol, 1.0);
+      b.addCylinder(sx * 0.56, 0.46, 2.18, 0.042, 0.042, 0.06, 14, 'z', drlCol, 1.0);
+      b.addCurvedTube([
+        [sx * 0.76, 0.67, 1.04],
+        [sx * 0.94, 0.82, 0.92],
+        [sx * 1.09, 0.90, 0.78]
+      ], 0.017, 0.015, 7, chrome, 0.18);
+      b.addCurvedTube([
+        [sx * 1.05, 0.90, 0.80],
+        [sx * 1.15, 0.915, 0.76],
+        [sx * 1.24, 0.90, 0.74]
+      ], 0.048, 0.036, 8, carbon, 0, TEX.CARBON);
+      b.addBox(sx * 1.15, 0.91, 0.70, 0.13, 0.052, 0.02, glass, 0.22, TEX.GLASS);
+      b.addBox(sx * 1.04, 0.44, -0.58, 0.09, 0.26, 0.78, 0x0f172a, 0, TEX.VENT);
+      b.addCurvedTube([
+        [sx * 1.05, 0.58, -0.22],
+        [sx * 1.09, 0.48, -0.58],
+        [sx * 1.05, 0.30, -0.92]
+      ], 0.018, 0.018, 6, chrome, 0.15);
+    }
+
+    for (const sx of [-1, 1]) {
+      b.addBox(sx * 0.46, 0.585, 1.66, 0.40, 0.018, 0.24, carbon, 0, TEX.CARBON);
+      b.addBox(sx * 0.46, 0.602, 1.55, 0.38, 0.014, 0.04, chrome, 0.16);
+    }
+    if (!customSpoiler) {
+      for (const sx of [-1, 1]) {
+        b.addBox(sx * 0.55, 0.77, -1.98, 0.54, 0.022, 0.26, carbon, 0, TEX.CARBON);
+        b.addBox(sx * 0.55, 0.805, -2.12, 0.52, 0.020, 0.12, carbon, 0, TEX.CARBON);
+        b.addBox(sx * 0.55, 0.822, -2.17, 0.50, 0.014, 0.035, primary, 0);
+        b.addBox(sx * 0.55, 0.74, -1.96, 0.04, 0.07, 0.08, chrome, 0.16);
+      }
+    }
+
+    b.addCylinder(0, 0.65, -2.35, 0.215, 0.205, 0.09, 22, 'z', chrome, 0.22);
+    b.addCylinder(0, 0.65, -2.365, 0.180, 0.180, 0.08, 20, 'z', dark, 0);
+    for (const [ex, ey] of [[-0.068, 0.708], [0.068, 0.708], [-0.068, 0.592], [0.068, 0.592]]) {
+      b.addExhaustTip(ex, ey, -2.41, 0.046, 0.18, 'z', 0xe2e8f0);
+    }
+    for (const sx of [-1, 1]) {
+      const tz = -2.34 + 0.24 * Math.pow(0.76 / 1.00, 2);
+      b.addBox(sx * 0.76, 0.58, tz + 0.02, 0.18, 0.30, 0.06, carbon, 0, TEX.CARBON);
+      for (const ty of [0.49, 0.58, 0.67]) {
+        b.addCylinder(sx * 0.76, ty, tz - 0.01, 0.046, 0.046, 0.05, 14, 'z', tailCol, 1.0);
+      }
+    }
+    const zRim = effCustom.rimHex != null ? effCustom.rimHex : 0xe2e8f0;
+    b.addWheel(-0.96, 0.36,  1.42, 0.36, 0.30, zRim, 0xf59e0b, 'mesh');
+    b.addWheel( 0.96, 0.36,  1.42, 0.36, 0.30, zRim, 0xf59e0b, 'mesh');
+    b.addWheel(-1.00, 0.38, -1.36, 0.38, 0.33, zRim, 0xf59e0b, 'mesh');
+    b.addWheel( 1.00, 0.38, -1.36, 0.38, 0.33, zRim, 0xf59e0b, 'mesh');
+    addPoliceKit(1.16, -0.14, 2.44, 2.12);
+
   } else if (style === 'phantom') {
     const wSpec = [
       { z:  1.44, r: 0.38, xOff: 0.99, w: 0.30, flare: 0.135, crest: 0.036, lipCol: 0x1d4ed8, lipThick: 0.026 },
@@ -2906,6 +3007,7 @@ function buildCarMesh(renderer, spec, custom = {}, isPolice = false) {
       rosso:     { y: 0.74, z: -2.18, span: 1.90 },
       valkyrie:  { y: 0.77, z: -2.20, span: 1.94 },
       formula:   { y: 0.64, z: -2.18, span: 1.88 },
+      zefiro:    { y: 0.76, z: -2.16, span: 1.90 },
       chironx:   { y: 0.82, z: -2.10, span: 1.94 }
     };
     const dk = SPOILER_DECK[style] || { y: 0.82, z: -2.10, span: 1.82 };
@@ -3244,7 +3346,7 @@ const RACES = [
     district: '外環灣岸高速', rewardCash: 78000, blueprintId: null, heatGain: 3,
     portal: { x: -360, z: -840 },
     opponents: [
-      { carId: 'apex_f1x', driver: '方程式車手・零號', speedMul: 0.99, paintHex: 0xe11d48 },
+      { carId: 'zefiro_v12', driver: '西風車手・盧卡', speedMul: 1.00 },
       { carId: 'chiron_x', driver: '巨神・馬可', speedMul: 1.02, paintHex: 0xfacc15 }
     ],
     checkpoints: [[840, -840], [840, 360], [360, 360], [360, -840], [-360, -840]]
@@ -3256,7 +3358,8 @@ const RACES = [
     portal: { x: -120, z: 840 },
     opponents: [
       { carId: 'valkyrie_rs', driver: '女武神・維克多', speedMul: 0.98 },
-      { carId: 'apex_f1x', driver: '方程式車手・零號', speedMul: 1.01 },
+      { carId: 'apex_f1x', driver: '方程式車手・零號', speedMul: 1.00 },
+      { carId: 'zefiro_v12', driver: '西風車手・盧卡', speedMul: 1.02 },
       { carId: 'chiron_x', driver: '👑 頭目「白銀」', speedMul: 1.06, paintHex: 0xf8fafc }
     ],
     checkpoints: [[360, 840], [840, 840], [840, 120], [840, -840], [120, -840], [-840, -840], [-840, 120], [-840, 840], [-120, 840]]
