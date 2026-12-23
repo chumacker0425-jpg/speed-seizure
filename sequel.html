@@ -29,6 +29,14 @@
     .touch-btn.touch-active-brake { transform: scale(0.94); background: rgba(244, 63, 94, 0.48) !important; border-color: rgba(253, 164, 175, 0.95) !important; box-shadow: 0 0 18px rgba(244, 63, 94, 0.5); }
     .touch-btn.touch-active-nitro { transform: scale(0.94); background: rgba(14, 165, 233, 0.62) !important; border-color: rgba(186, 230, 253, 1) !important; box-shadow: 0 0 22px rgba(56, 189, 248, 0.8); }
     .touch-btn.touch-active-turbo { transform: scale(0.94); background: rgba(245, 158, 11, 0.68) !important; border-color: rgba(254, 240, 138, 1) !important; box-shadow: 0 0 26px rgba(251, 191, 36, 0.9); }
+    @media (max-width: 639px) {
+      #hudBottomRow { position: relative; }
+      #touchActionCluster { position: absolute; right: 0; bottom: calc(100% + 10px); white-space: nowrap; }
+      #touchActionCluster .touch-btn { height: 60px !important; padding-left: 12px; padding-right: 12px; }
+      #touchSteerCluster, #touchPedalCluster { gap: 8px; }
+      #tLeft, #tRight { width: 76px !important; height: 84px !important; }
+      #tBrake, #tGas { width: 78px !important; height: 96px !important; }
+    }
     @keyframes sirenFlash {
       0%, 100% { box-shadow: 0 0 14px rgba(239,68,68,0.8); border-color: rgba(239,68,68,0.9); }
       50% { box-shadow: 0 0 14px rgba(59,130,246,0.9); border-color: rgba(59,130,246,0.95); }
@@ -303,7 +311,7 @@
       </div>
     </div>
 
-    <div class="flex items-end justify-between gap-2 pb-1">
+    <div id="hudBottomRow" class="flex items-end justify-between gap-2 pb-1">
       <div class="flex flex-col items-start gap-2">
         <div id="desktopCarCard" class="hidden sm:flex flex-col gap-1.5 hud-glass rounded-xl px-3 py-2 min-w-[225px]">
           <div class="flex items-center justify-between gap-2">
